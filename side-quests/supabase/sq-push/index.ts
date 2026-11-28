@@ -393,6 +393,39 @@ async function wfRemTick() {
   return { wf: out };
 }
 
+// ---------- landing checklist (SQ 25.97, Oren 28.11.2026) ----------
+// 10 minutes before the landing of ANY flight in work_flights (leg.arr_est = updated landing if present, else leg.arr) until 2 hours after: one push with the full
+// checklist, repeated every tick (>= 3.5 min apart; pg_cron is every 5 min) until Oren confirms "took everything" in the app (settings/landing_ack {acks:{key:ISO}}).
+// Not quiet-hours gated. Same list as LAND_LIST in index.html.
+const LAND_LIST = ["🧳 מעל הראש: שקיות ופריטים שלא בתוך התיק או המזוודה", "💺 כיס המושב שלפניך", "📱 לנתק את המאונט עם הסקשן (MagSafe)", "👕 בגדים על הכיסא ודברים מתחת למושב", "🧥 מעיל", "😴 כרית צוואר"];
+async function landTick() {
+  const docs = (await listColl(APP, "work_flights")).filter((d: any) => !d._deleted && Array.isArray(d.legs));
+  const now = Date.now(), due: any[] = [];
+  const ack = ((await getDoc(APP, "settings", "landing_ack")) || {}).acks || {};
+  for (const d of docs) for (const l of d.legs) {
+    const eff = wfMsS(l.arr_est) || wfMsS(l.arr); if (!eff) continue;
+    const k = d.id + "|" + String(l.no || l.dep || "");
+    if (now < eff - 10 * 60000 || now > eff + 120 * 60000 || ack[k]) continue;
+    due.push({ k, eff, city: (l.to && l.to.city) || "" });
+  }
+  if (!due.length) return { land: 0 };
+  const st = (await getDoc(SRV, "state", "landrem")) || {};
+  const last: Record<string, any> = st.last || {};
+  const out: string[] = []; let list: any[] | null = null;
+  for (const x of due) {
+    const prev = last[x.k];
+    if (prev && now - prev.at < 3.5 * 60000) continue;
+    const n = (prev ? prev.n : 0) + 1, mins = Math.round((x.eff - now) / 60000);
+    const title = mins > 0 ? `🛬 נוחתים בעוד ${mins} דק׳: לאסוף את כל הציוד` : "🛬 נחתנו: לקחת את כל הציוד?";
+    list = list || (await subs());
+    await sendTo(list, { title, body: LAND_LIST.join(" · ") + " · לאישור: פתח את האפליקציה ← לקחתי הכול", tag: "sq-land-" + x.k + "-" + n, url: APP_URL });
+    last[x.k] = { at: now, n }; out.push(x.k);
+  }
+  for (const k of Object.keys(last)) if (now - last[k].at > 3 * 86400000) delete last[k];
+  await putDoc(SRV, "state", "landrem", { last, at: new Date().toISOString() });
+  return { land: out };
+}
+
 async function ctxTick(t: any) {
   const now = { date: t.date, mins: t.mins };
   const all = (await listColl(APP, "topics")).filter((x: any) => SQCtx.wants(x));
@@ -474,6 +507,7 @@ async function tick() {
   out.crit = await criticalTick(p, t);
   try { out.gates = await gateTick(p, t); } catch (e: any) { out.gates = { error: String(e?.message || e) }; }
   try { out.wf = await wfRemTick(); } catch (e: any) { out.wf = { error: String(e?.message || e) }; }
+  try { out.land = await landTick(); } catch (e: any) { out.land = { error: String(e?.message || e) }; }
   try { out.ev = await evTick(p, t); } catch (e: any) { out.ev = { error: String(e?.message || e) }; }
   return out;
 }
