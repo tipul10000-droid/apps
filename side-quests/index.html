@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <script>/* 21.0: phase-lock every "sqbeat" animation to the wall clock (same in dashboards via dash-sub.js) */(function(){var D=2400;function lk(a){try{if(a.animationName!=="sqbeat")return;var t=document.timeline;if(!t||t.currentTime==null)return;a.startTime=t.currentTime-(Date.now()%D);}catch(e){}}document.addEventListener("animationstart",function(e){if(e.animationName!=="sqbeat"||!e.target.getAnimations)return;e.target.getAnimations({subtree:!!e.pseudoElement}).forEach(lk);},true);})();</script>
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="25.96";window.SQ_BUILD_AT="28.11.2026 17:05";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="25.97";window.SQ_BUILD_AT="28.11.2026 20:10";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
 /* 8.1: if anything breaks while loading, show the real error on screen (with a reload button) instead of an endless "טוען…" */
 (function(){var shown=false;function bar(msg){if(shown||!document.body||/ResizeObserver|^Script error/.test(String(msg)))return;if(/Load failed|Failed to fetch|NetworkError|offline|aborted|AbortError/i.test(String(msg))||navigator.onLine===false)return;shown=true;var d=document.createElement("div");d.id="sqErr";d.setAttribute("role","alert");
 d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#B3261E;color:#fff;border-radius:14px;padding:12px 14px;font:15px/1.4 var(--f-body);direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.3)";
@@ -1179,6 +1179,15 @@ details.tv-wkc:not([open]){gap:0}
 .cr-own{display:grid;gap:6px;padding:9px 10px;border-radius:12px;border:1px dashed var(--line)}.cr-own>b{font-size:13px;color:var(--ink)}.cr-o small{font-size:11.5px;color:var(--muted)}.cr-o div{font-size:13px;color:var(--ink)}
 .cr-src summary{cursor:pointer;font-size:12.5px;color:var(--muted)}.cr-src a{display:block;font-size:12px;padding:3px 0;overflow-wrap:anywhere}
 .cr-at{font-size:11.5px;color:var(--muted)}
+.land-pop{position:fixed;inset:0;z-index:10000;background:rgba(120,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.land-pb{width:min(440px,100%);max-height:92vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px;padding:16px;display:grid;gap:10px;border:3px solid #D92D20;box-shadow:0 0 0 4px rgba(217,45,32,.35),0 12px 40px rgba(0,0,0,.45);animation:landpulse 1.6s ease-in-out infinite}
+@keyframes landpulse{50%{box-shadow:0 0 0 9px rgba(217,45,32,.15),0 12px 40px rgba(0,0,0,.45)}}
+.land-pe{font-size:13px;font-weight:800;color:#D92D20}.land-ph{font-size:19px}
+.land-l{list-style:none;margin:0;padding:0;display:grid;gap:7px}.land-l li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;background:var(--sunk);font-size:15px;font-weight:700}
+.land-pa{display:flex;gap:8px}.land-pa button{flex:1;min-width:0;font:inherit;font-weight:800;font-size:15px;padding:13px 10px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);cursor:pointer}
+.land-pa button.go{background:#D92D20;border-color:#D92D20;color:#fff}
+.land-bar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:10000;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#D92D20;color:#fff;font-weight:800;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.land-bar span{flex:1;min-width:0}.land-bar button{flex:none;font:inherit;font-weight:800;padding:8px 12px;border-radius:10px;border:0;background:#fff;color:#D92D20;cursor:pointer}
 .cr-pop{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .cr-pb{width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px;padding:16px;display:grid;gap:10px;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .cr-pe{font-size:12.5px;font-weight:700;color:var(--muted)}.cr-ph{font-size:18px}.cr-pb p{margin:0;font-size:13.5px;color:var(--muted)}
@@ -6157,6 +6166,36 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
     document.body.append(o);}
   setInterval(()=>{try{if(!document.hidden)crPop();}catch(e){}},60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{try{crPop();}catch(e){}},1500);});
+  // 25.97 (Oren 28.11.2026): LANDING CHECKLIST. After the last ITA flight he left a Lego bag, a coat and the MagSafe mount on the plane.
+  // 10 minutes before the (updated) landing of every flight in work_flights: a highlighted full-screen card with the whole checklist; "snooze 4 min" repeats
+  // until he taps "took everything" (landing delays just keep it going). The ack is shared (settings/landing_ack) so sq-push (landTick) stops its pushes too.
+  // Landing time = leg.arr_est (updated time, if Claude wrote one) else leg.arr. Same list is in supabase/sq-push/index.ts (LAND_LIST).
+  let landAck={};
+  const LAND_LIST=[["🧳","מעל הראש: שקיות ופריטים שלא בתוך התיק או המזוודה"],["💺","כיס המושב שלפניך"],["📱","לנתק את המאונט עם הסקשן (MagSafe) מהפלאפון"],["👕","בגדים על הכיסא, ודברים מתחת למושב"],["🧥","מעיל"],["😴","כרית צוואר"]];
+  const LAND_SNOOZE=4*60000;
+  function landSnz(){try{return JSON.parse(localStorage.getItem("sq_land_snz")||"{}")||{};}catch(e){return {};}}
+  function landSetSnz(k,u){const o=landSnz();o[k]=u;for(const x of Object.keys(o))if(o[x]<Date.now()-86400000)delete o[x];try{localStorage.setItem("sq_land_snz",JSON.stringify(o));}catch(e){}}
+  // pure: the leg whose landing check is on right now (10 min before landing until 2 h after), not yet confirmed
+  function landDue(now,docs,ack){let best=null;for(const d of docs||[]){if(!d||d._deleted||!Array.isArray(d.legs))continue;for(const l of d.legs){const eff=wfMs(l.arr_est)||wfMs(l.arr);if(!eff)continue;const k=d.id+"|"+String(l.no||l.dep||"");
+      if(now<eff-10*60000||now>eff+120*60000||(ack&&ack[k]))continue;if(!best||eff<best.eff)best={k,eff,city:(l.to&&l.to.city)||"",no:l.no||""};}}return best;}
+  function landAckSave(k){landAck={...landAck,[k]:new Date().toISOString()};if(db&&canWrite)db.collection("settings").doc("landing_ack").set({acks:landAck,updated_at:new Date().toISOString()}).catch(()=>toast("השמירה נכשלה"));}
+  let landBar=null;
+  function landClose(){document.querySelectorAll(".land-pop,.land-bar").forEach(x=>x.remove());landBar=null;}
+  function landTick(){if(!wfDocs)return;const now=Date.now(),L=landDue(now,wfDocs,landAck);
+    if(!L){if(document.querySelector(".land-pop,.land-bar"))landClose();return;}
+    const mins=Math.round((L.eff-now)/60000),sub=mins>0?"נוחתים בעוד "+mins+" דק׳":"נחתנו · עוד לא אישרת",snz=(landSnz()[L.k]||0)>now;
+    const done=()=>{landAckSave(L.k);landClose();toast("מעולה, לקחת הכול ✓");};
+    const later=()=>{landSetSnz(L.k,Date.now()+LAND_SNOOZE);landClose();try{landTick();}catch(e){}setTimeout(()=>{try{landTick();}catch(e){}},LAND_SNOOZE+500);};
+    if(!snz){const ex=document.querySelector(".land-pe");if(ex){ex.textContent="🛬 "+sub+(L.city?" · "+L.city:"");return;}landClose();
+      document.body.append(h("div",{class:"land-pop",role:"alertdialog","aria-modal":"true","aria-label":"לאסוף את כל הציוד לפני הנחיתה"},
+        h("div",{class:"land-pb"},h("div",{class:"land-pe"},"🛬 "+sub+(L.city?" · "+L.city:"")),h("b",{class:"land-ph"},"להתכונן לקיפול ולאסוף את כל הציוד"),
+          h("ul",{class:"land-l"},...LAND_LIST.map(x=>h("li",null,h("span",{"aria-hidden":"true"},x[0]),h("span",null,x[1])))),
+          h("div",{class:"land-pa"},h("button",{type:"button",class:"go",onclick:done},"✓ לקחתי הכול"),h("button",{type:"button",onclick:later},"⏰ סנוז 4 דק׳")))));
+    }else if(!document.querySelector(".land-bar")){landClose();
+      document.body.append(h("div",{class:"land-bar",role:"status"},h("span",null,"🛬 "+sub+" · לקחת הכול? מעיל, שקית, מאונט, כרית"),h("button",{type:"button",onclick:done},"✓ לקחתי")));}}
+  window.SQLand={due:landDue,list:LAND_LIST,test:(docs,ack)=>{wfDocs=docs;landAck=ack||{};landTick();}};
+  setInterval(()=>{try{if(!document.hidden)landTick();}catch(e){}},20000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{try{landTick();}catch(e){}},500);});
   let wsDocs=[];const wsUI={};const wsCalc={};
   const WS_AX={west:"🌊 חוף",mid:"🏞️ אמצע",east:"⛰️ מזרח"};
   function wsFmt(m){m=Math.round(m);if(m<60)return m+" דק׳";return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")+" ש׳";}
@@ -8104,7 +8143,7 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
     db.collection("settings").onSnapshot(s=>{const d=s.docs.find(x=>x.id==="quest_logos");const L=d?d.data():{};
       const rq=s.docs.find(x=>x.id==="sync_request"),ss=s.docs.find(x=>x.id==="sync_state");syncState={req:rq?rq.data():null,state:ss?ss.data():null};const gs=s.docs.find(x=>x.id==="gmail_scan");gmScan=gs?gs.data():null;fillGm();const wa=s.docs.find(x=>x.id==="whatsapp");waConn=wa?wa.data():null;const cp=s.docs.find(x=>x.id==="cashflow_ping");cfPing=cp?cp.data():null;const cr=s.docs.find(x=>x.id==="cashflow_refresh");cfReq=cr?cr.data():null;renderConn();{const ur=s.docs.find(x=>x.id==="upd_read");if(ur)rdLoad(ur.data());}const ni=s.docs.find(x=>x.id==="new_items"),nd=ni?ni.data():null;newItems=nd&&Array.isArray(nd.items)?nd.items:[];nwRender();try{syncItemNew();updDzBtn();renderDash();renderCtx();}catch(e){}
       const pc=s.docs.find(x=>x.id==="places");calPlaces=pc?pc.data():{};const ll=s.docs.find(x=>x.id==="loc_last");calLoc=ll?ll.data():null;
-      const th=s.docs.find(x=>x.id==="travel_hub");travelHub=th?th.data():null;const thx=s.docs.find(x=>x.id==="travel_history");travelHist=thx?thx.data():null;const ch=s.docs.find(x=>x.id==="chats");secChats=ch?ch.data():{};const crd=s.docs.find(x=>x.id==="car_rental");carRent=crd?crd.data():null;const afd=s.docs.find(x=>x.id==="abroad_food");abFood=afd?afd.data():null;{const wtt=s.docs.find(x=>x.id==="work_trip_types");wtTypes=wtt?wtt.data():null;}setTimeout(()=>{try{crPop();}catch(e){}},1500);const qi=s.docs.find(x=>x.id==="quest_info");const qiN=qi?qi.data():{};if(JSON.stringify(qiN)!==JSON.stringify(questInfo)){questInfo=qiN;try{renderMain();}catch(e){}}renderTravel();renderFun();renderDash();
+      const th=s.docs.find(x=>x.id==="travel_hub");travelHub=th?th.data():null;const thx=s.docs.find(x=>x.id==="travel_history");travelHist=thx?thx.data():null;const ch=s.docs.find(x=>x.id==="chats");secChats=ch?ch.data():{};const crd=s.docs.find(x=>x.id==="car_rental");carRent=crd?crd.data():null;const afd=s.docs.find(x=>x.id==="abroad_food");abFood=afd?afd.data():null;{const wtt=s.docs.find(x=>x.id==="work_trip_types");wtTypes=wtt?wtt.data():null;}{const la=s.docs.find(x=>x.id==="landing_ack");landAck=la?(la.data().acks||{}):{};try{landTick();}catch(e){}}setTimeout(()=>{try{crPop();}catch(e){}},1500);const qi=s.docs.find(x=>x.id==="quest_info");const qiN=qi?qi.data():{};if(JSON.stringify(qiN)!==JSON.stringify(questInfo)){questInfo=qiN;try{renderMain();}catch(e){}}renderTravel();renderFun();renderDash();
       for(const q of ["army","work"]){const img=$("logo-"+q),u=String(L[q]||"");const ok=u.startsWith("data:image/")||!!safeUrl(u);img.hidden=!ok;if(ok&&img.src!==u)img.src=u;}},()=>{});
     // 18.7: the work calendar shapes the automatic windows (never shown here; the details page is in settings)
     db.collection("work_calendar").onSnapshot(s=>{const ev=[];let pr={};s.docs.forEach(d=>{const v=d.data();if(d.id==="_profile")pr=v;else if(d.id==="_meta")wcMeta=v;else ev.push({...v,_id:d.id});});renderConn();
@@ -8120,7 +8159,7 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
     db.collection("housing").onSnapshot(s=>{houseDocs=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x._deleted);renderDash();},()=>{});
     db.collection("shopping").onSnapshot(s=>{shopDocs=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x._deleted);renderDash();},()=>{});
     db.collection("food").onSnapshot(s=>{foodDocs=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x._deleted);renderDash();},()=>{});
-    db.collection("work_flights").onSnapshot(s=>{wfDocs=s.docs.map(d=>({id:d.id,...d.data()}));try{renderQnav();}catch(e){}if(quest==="work")renderMain();try{renderAbBar();}catch(e){}if(quest==="travel")try{renderTravel();}catch(e){}if(!abLanded&&(!location.hash||location.hash==="#travel"))setTimeout(abLand,0);},()=>{});
+    db.collection("work_flights").onSnapshot(s=>{wfDocs=s.docs.map(d=>({id:d.id,...d.data()}));try{landTick();}catch(e){}try{renderQnav();}catch(e){}if(quest==="work")renderMain();try{renderAbBar();}catch(e){}if(quest==="travel")try{renderTravel();}catch(e){}if(!abLanded&&(!location.hash||location.hash==="#travel"))setTimeout(abLand,0);},()=>{});
     db.collection("workstops").onSnapshot(s=>{wsDocs=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x._deleted);renderTravel();},()=>{});
     db.collection("knowledge").onSnapshot(s=>{knowDocs=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x._deleted);renderDash();},()=>{});
     db.collection("work_knowledge").onSnapshot(s=>{wknowDocs=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x._deleted);renderDash();},()=>{});
