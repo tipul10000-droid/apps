@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <script>/* 21.0: phase-lock every "sqbeat" animation to the wall clock (same in dashboards via dash-sub.js) */(function(){var D=2400;function lk(a){try{if(a.animationName!=="sqbeat")return;var t=document.timeline;if(!t||t.currentTime==null)return;a.startTime=t.currentTime-(Date.now()%D);}catch(e){}}document.addEventListener("animationstart",function(e){if(e.animationName!=="sqbeat"||!e.target.getAnimations)return;e.target.getAnimations({subtree:!!e.pseudoElement}).forEach(lk);},true);})();</script>
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="25.95";window.SQ_BUILD_AT="28.11.2026 16:50";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="25.96";window.SQ_BUILD_AT="28.11.2026 17:05";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
 /* 8.1: if anything breaks while loading, show the real error on screen (with a reload button) instead of an endless "טוען…" */
 (function(){var shown=false;function bar(msg){if(shown||!document.body||/ResizeObserver|^Script error/.test(String(msg)))return;if(/Load failed|Failed to fetch|NetworkError|offline|aborted|AbortError/i.test(String(msg))||navigator.onLine===false)return;shown=true;var d=document.createElement("div");d.id="sqErr";d.setAttribute("role","alert");
 d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#B3261E;color:#fff;border-radius:14px;padding:12px 14px;font:15px/1.4 var(--f-body);direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.3)";
@@ -5054,10 +5054,12 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
   function winRest(key,R){const k=quest+":wm:"+key,op=folded[k]===true||R.some(t=>t.id===openId),nw=R.some(t=>isFresh(t));
     const d=h("details",{class:"wmore",open:op?"":null},h("summary",null,h("span",{class:"wm-ic","aria-hidden":"true"},"≡"),h("span",{class:"wm-t"},R.length===1?"עוד משימה אחת לחלון הזה":`עוד ${R.length} משימות לחלון הזה`),nw?h("span",{class:"wm-nw","aria-label":"יש משהו חדש"}):null,h("span",{class:"fc","aria-hidden":"true"},"‹")),h("div",{class:"glist"},orderL(R).map(row)));
     d.addEventListener("toggle",()=>{folded[k]=d.open;try{sessionStorage.setItem("sq_fold",JSON.stringify(folded));}catch(e){}});return d;}
+  const unprofT=t=>isOwn(t)&&!(t.fit&&Array.isArray(t.fit.how)&&t.fit.how.length)&&!(t.fit&&t.fit.owner==="claude");
   function winBox(e,l,tag,L,empty,o){o=o||{};
     if(!o.next&&!L.length)return h("div",{class:"wc-empty wc-none"},h("span",{"aria-hidden":"true"},e)," ",h("b",null,l)," · ",empty);
     if(!o.next){ // 25.94 (Oren 28.11.2026): the window is never just a drawer. Urgent first, then filled up to the 3 that fit this moment best; the rest behind "עוד N" (one leftover = shown)
-      const O=orderL(L),U0=O.filter(urgNow);let U=[...U0,...O.filter(t=>!U0.includes(t)).slice(0,Math.max(0,3-U0.length))];if(O.length-U.length===1)U=O;const R=O.filter(t=>!U.includes(t));
+      const O=orderL(L),U0=O.filter(urgNow),N0=O.filter(t=>!U0.includes(t)&&unprofT(t)).sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(0,3),H=[...U0,...N0]; // 25.96 (Oren 28.11.2026): a task he just typed is never buried behind "עוד N"
+      let U=[...H,...O.filter(t=>!H.includes(t)).slice(0,Math.max(0,3-H.length))];if(O.length-U.length===1)U=O;const R=O.filter(t=>!U.includes(t));
       return h("div",{class:"wcard"},h("div",{class:"wc-head"},h("span",{class:"e","aria-hidden":"true"},e),h("b",null,l),tag?h("small",null,tag):null),
         U.length?h("div",{class:"glist"},U.map(row)):(L.length?null:h("div",{class:"wc-empty"},empty)),R.length?winRest(l,R):null);}
     const list=L.length?h("div",{class:"glist"},orderL(L).map(row)):h("div",{class:"wc-empty"},empty);
@@ -5073,9 +5075,9 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
     const act=[...C.task,...C.roll],top=[],more=[];let L=[],NL=[];
     if(winOn){
       const W=WINS[w.id];const pc=quest==="side"&&planCard(planAsk());if(pc)top.push(pc);
-      const unprof=t=>isOwn(t)&&!howOf(t).length; // typed by Oren and not profiled yet: show it now, Claude profiles it within the hour
+      const unprof=unprofT; // 25.96: typed by Oren and not profiled yet (no fit.how of its own): unknown = show it now, in every window that is not blocked
       const run=!w.manual&&winRun(w.id,0,ilNow().m);
-      if(run){const G=GROUP_WIN[run.g],d6=(ilNow().d+(run.segs[0]?run.segs[0].k:0))%7===6;L=runItems(run,act);
+      if(run){const G=GROUP_WIN[run.g],d6=(ilNow().d+(run.segs[0]?run.segs[0].k:0))%7===6;L=runItems(run,act);L.push(...act.filter(t=>!L.includes(t)&&unprof(t)));
         top.push(winBox(G.e,d6&&G.l6?G.l6:G.l,run.end?"עד "+atLbl(run.end.k,run.end.m,true):"",L,"אין משימות רלוונטיות עכשיו"));}
       else{L=W.acc.length?act.filter(t=>fitsWin(t,w.id)||unprof(t)):[];top.push(winBox(W.e,W.l,w.end?"עד "+w.end:"",L,W.acc.length?"אין משימות רלוונטיות עכשיו":"זמן חסום"));}
       // the next window: folded, opens by itself when it is close (from 20:00 it is tomorrow morning, or it starts within 45 minutes)
