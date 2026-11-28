@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <script>/* 21.0: phase-lock every "sqbeat" animation to the wall clock (same in dashboards via dash-sub.js) */(function(){var D=2400;function lk(a){try{if(a.animationName!=="sqbeat")return;var t=document.timeline;if(!t||t.currentTime==null)return;a.startTime=t.currentTime-(Date.now()%D);}catch(e){}}document.addEventListener("animationstart",function(e){if(e.animationName!=="sqbeat"||!e.target.getAnimations)return;e.target.getAnimations({subtree:!!e.pseudoElement}).forEach(lk);},true);})();</script>
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="25.93";window.SQ_BUILD_AT="28.11.2026 14:55";
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="25.94";window.SQ_BUILD_AT="28.11.2026 16:40";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
 /* 8.1: if anything breaks while loading, show the real error on screen (with a reload button) instead of an endless "טוען…" */
 (function(){var shown=false;function bar(msg){if(shown||!document.body||/ResizeObserver|^Script error/.test(String(msg)))return;if(/Load failed|Failed to fetch|NetworkError|offline|aborted|AbortError/i.test(String(msg))||navigator.onLine===false)return;shown=true;var d=document.createElement("div");d.id="sqErr";d.setAttribute("role","alert");
 d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#B3261E;color:#fff;border-radius:14px;padding:12px 14px;font:15px/1.4 var(--f-body);direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.3)";
@@ -7724,11 +7724,11 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
           ["📍","סייד לוקיישן","איפה אני עכשיו (נוהג, בבית, סמוך לבית, בכפר סבא, על המחשב). ובנוסף לבד: מתחבר לבלוטוס של הפורד או הקיה = \"נוהג\" (רק שיחות), מתנתק = חוזר לאוטומטי.","where"],
           ["🎙","SQ Claude","פותח את הצ׳אטים של Claude מהאפליקציה (תכנון עצירה, צ׳אט קולי לנסיעה) ישר באפליקציית Claude, שם יש שיחה קולית, ולא בדפדפן.","claude"]]
           .map(([e,n,d,a])=>h("div",{class:"sqrow"},h("div",{class:"lb"},e+" "+n,h("small",null,d)),
-            h("a",{class:"sqbtn ghost",style:"text-decoration:none;min-height:36px;padding:0 10px;font-size:14px",href:"shortcuts/#"+a,target:"_blank",rel:"noopener"},"⬇️"))),
+            h("a",{class:"sqbtn ghost",style:"text-decoration:none;min-height:36px;padding:0 10px;font-size:14px",href:window.SQ_SCI[a]},"⬇️"))),
         // 25.89 (Oren 27.11.2026): Claude chats open through the "SQ Claude" shortcut, so they land in the Claude app (voice mode) and not in Safari
         h("div",{class:"sqrow"},h("div",{class:"lb"},"🎙 צ׳אטים באפליקציית Claude",h("small",null,"רק אחרי שהתקנת את SQ Claude")),sw(!!(window.SQVoice&&SQVoice.sc()),v=>{window.SQVoice&&SQVoice.sc(v);toast(v?"צ׳אטים ייפתחו באפליקציית Claude":"צ׳אטים ייפתחו בדפדפן");},"צ׳אטים באפליקציית Claude")),
         h("div",{class:"sqhint"},"גישה מהירה: כפתור Action, וידג׳ט Shortcuts במסך הנעילה או בהיום, או הקשה כפולה בגב האייפון. ההסבר בדף ההתקנה."),
-        h("div",{class:"sqbtns"},h("a",{class:"sqbtn ghost",style:"text-decoration:none",href:"shortcuts/",target:"_blank",rel:"noopener"},"⬇️ דף ההתקנה"))),
+        h("div",{class:"sqbtns"},h("a",{class:"sqbtn ghost",style:"text-decoration:none",href:"shortcuts/",target:"_blank",rel:"noopener"},"דף ההתקנה"))),
       grp("🔔 התראות ובריפים"),
       sec("push","🔔 התראות",pushOn?"פעיל":"כבוי",
         h("div",{class:"sqrow"},h("div",{class:"sqstate "+cls},h("span",{class:"d"}),h("span",null,st)),h("span",{style:"flex:1"}),act||null),
