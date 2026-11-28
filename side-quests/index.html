@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <script>/* 21.0: phase-lock every "sqbeat" animation to the wall clock (same in dashboards via dash-sub.js) */(function(){var D=2400;function lk(a){try{if(a.animationName!=="sqbeat")return;var t=document.timeline;if(!t||t.currentTime==null)return;a.startTime=t.currentTime-(Date.now()%D);}catch(e){}}document.addEventListener("animationstart",function(e){if(e.animationName!=="sqbeat"||!e.target.getAnimations)return;e.target.getAnimations({subtree:!!e.pseudoElement}).forEach(lk);},true);})();</script>
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="25.94";window.SQ_BUILD_AT="28.11.2026 16:40";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="25.95";window.SQ_BUILD_AT="28.11.2026 16:50";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
 /* 8.1: if anything breaks while loading, show the real error on screen (with a reload button) instead of an endless "טוען…" */
 (function(){var shown=false;function bar(msg){if(shown||!document.body||/ResizeObserver|^Script error/.test(String(msg)))return;if(/Load failed|Failed to fetch|NetworkError|offline|aborted|AbortError/i.test(String(msg))||navigator.onLine===false)return;shown=true;var d=document.createElement("div");d.id="sqErr";d.setAttribute("role","alert");
 d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#B3261E;color:#fff;border-radius:14px;padding:12px 14px;font:15px/1.4 var(--f-body);direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.3)";
@@ -29,6 +29,7 @@ window.addEventListener("load",function(){navigator.serviceWorker.register("sw.j
 <script src="sq-db.js?v=11"></script>
 <script src="sq-fid.js?v=1"></script>
 <script src="workcal-engine.js?v=2"></script>
+<script src="sq-now.js?v=1"></script>
 <script src="timegate.js?v=4"></script>
 <script src="trip-icons.js?v=1"></script>
 <script src="personal-events.js?v=1"></script>
@@ -2559,6 +2560,43 @@ html.desk .sqpanel{border-radius:18px!important;max-height:84vh}
 @media (prefers-reduced-motion:reduce){.sbar .cl.ok::after{animation:none;display:none}}
 .ctxrow .toolrow .updbtn,.ctxrow .toolrow .dzbtn{flex:1 1 0!important;width:auto!important;min-height:34px!important;border-radius:12px!important;margin:0!important}
 .ctxrow .toolrow .updbtn+.dzbtn{margin-inline-start:0!important}
+/* 25.95 (Oren 28.11.2026, dynamic view stage 4): the top frame is one line. "✦ אוטומטי · <חלון>" opens the full picker, the connection row and the two wide buttons below it; the bell and the dashboards button sit beside it with their counts. */
+.slim{display:flex;gap:8px;align-items:stretch}
+html.desk .slim,.ctxrow.noside .slim{display:none}
+.slim button{position:relative;min-height:44px;border-radius:14px;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.06);color:var(--hero-ink);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.slim button:active{background:rgba(255,255,255,.14)}
+#slimWin{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:0 12px;text-align:start}
+#slimWin .sl-i{flex:none;display:inline-flex;align-items:center}
+#slimWin .sl-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#slimWin .sl-t small{font-size:13.5px;font-weight:600;color:var(--hero-muted)}
+#slimWin .sl-c{flex:none;width:9px;height:9px;border-radius:50%;background:#F59E0B}#slimWin .sl-c.bad{background:#EF4444}
+#slimWin .sl-v{flex:none;font-size:13px;color:var(--hero-muted);transition:transform .2s}
+.ctxrow.cx-open #slimWin .sl-v{transform:rotate(180deg)}
+#slimUpd,#slimDz{flex:none;width:50px;display:grid;place-items:center;padding:0;font-size:17px}
+.slim .n{position:absolute;top:-7px;inset-inline-end:-6px;display:none;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#2F7BEA;color:#fff;font-size:11.5px;font-weight:800;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}
+.slim button.has{border-color:#6FA8FF}.slim button.has .n{display:block}
+.slim button[aria-pressed="true"]{background:#fff;color:#111}
+html:not(.desk) .ctxrow:not(.cx-open):not(.noside)>.avail,html:not(.desk) .ctxrow:not(.cx-open):not(.noside)>.toolrow{display:none!important}
+html:not(.desk) .ctxrow.cx-open>.avail,html:not(.desk) .ctxrow.cx-open>.toolrow{animation:slimIn .2s ease-out}
+@keyframes slimIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* the folded groups under the list are one row of tags; a tap opens that group below the row (the row never moves) */
+.tagrow{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 10px}
+.tagrow button{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.tagrow button b{font-variant-numeric:tabular-nums;font-weight:800}
+.tagrow button[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tagrow button .wm-nw{margin:0}
+#tail.tagged #more>details.fold:not([open]),#tail.tagged #doneSec>details.fold:not([open]){display:none}
+#tail.tagged #more>details.fold[open],#tail.tagged #doneSec>details.fold[open]{animation:slimIn .2s ease-out}
+#tail.tagged #more>details.fold[open]>summary,#tail.tagged #doneSec>details.fold[open]>summary{display:none}
+/* dashboards: what is relevant now keeps the big tiles, the rest is a compact list */
+.dz-rest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.dz-rest button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border:0;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-align:start;cursor:pointer;min-width:0}
+.dz-rest button:nth-child(2n){border-inline-end:0}
+.dz-rest button .ti{flex:none;display:inline-flex}.dz-rest button b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.dz-rest button .lk{flex:none;opacity:.6;font-size:12px}
+.dz-now{font-size:12.5px;font-weight:600;color:var(--muted);margin-inline-start:6px}
+@media (prefers-reduced-motion:reduce){.ctxrow.cx-open>.avail,.ctxrow.cx-open>.toolrow,#tail.tagged details.fold[open]{animation:none!important}}
+
 html.desk #dhead .toolrow{flex-wrap:nowrap!important}
 html.desk #dhead .toolrow .sbar{flex:0 0 auto}
 html.desk #dhead .toolrow .updbtn{flex:0 0 118px!important;width:118px!important;padding:0 8px;justify-content:center}
@@ -3256,7 +3294,7 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
   <div class="inner">
     <nav class="qnav" id="qnav" aria-label="בחירת קווסט"></nav>
     <div class="stats" id="stats"></div>
-    <div class="ctxrow"><div class="avail" id="avail"></div><div class="toolrow"><div class="sbar" role="group" aria-label="מצב העדכון והחיבורים"><button class="refr" id="refr" type="button" aria-label="עדכון מלא"><span class="cx sqx" aria-hidden="true"><span class="ic">⟳</span></span><span class="scs"><span class="scl"><b dir="ltr">SC</b><span class="scw" id="scSt">…</span><i class="cl" id="clSq"></i></span><span class="sct" id="refrTxt"></span></span></button><button class="conn" id="connBtn" type="button" aria-label="מצב החיבורים: Gmail, יומן, מיקום, תזרים, וואטסאפ"><span class="cx" data-c="gm"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2 6.2v11.3c0 .8.6 1.5 1.4 1.5h3.2V9.7z"/><path d="M17.4 19h3.2c.8 0 1.4-.7 1.4-1.5V6.2l-4.6 3.5z"/><path d="M17.4 5v4.7L22 6.2V5.3c0-1.7-1.9-2.6-3.2-1.6z"/><path d="M6.6 9.7V5l5.4 4.1L17.4 5v4.7L12 13.8z"/><path d="M2 5.3v.9l4.6 3.5V5L5.2 3.7C3.9 2.7 2 3.6 2 5.3z"/></svg><i class="cl" id="clGm"></i></span><span class="cx" data-c="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="mkCal" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><rect x="3" y="9.2" width="18" height=".9" fill="#000"/><g fill="#000"><rect x="6.2" y="12" width="3" height="2.6" rx=".6"/><rect x="10.5" y="12" width="3" height="2.6" rx=".6"/><rect x="14.8" y="12" width="3" height="2.6" rx=".6"/><rect x="6.2" y="16" width="3" height="2.6" rx=".6"/><rect x="10.5" y="16" width="3" height="2.6" rx=".6"/></g><path d="M8 2.6v4M16 2.6v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></mask></defs><g mask="url(#mkCal)" fill="currentColor"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.6v4M16 2.6v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></g></svg><i class="cl" id="clCal"></i></span><span class="cx" data-c="loc"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="mkLoc" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><circle cx="12" cy="10" r="2.8" fill="#000"/></mask></defs><g mask="url(#mkLoc)" fill="currentColor"><path d="M12 22s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12z"/></g></svg><i class="cl" id="clLoc"></i></span><span class="cx" data-c="cf"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="mkCf" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><text x="12" y="17.2" text-anchor="middle" font-size="14" font-weight="800" font-family="Rubik,Assistant,sans-serif" fill="#000">₪</text></mask></defs><g mask="url(#mkCf)" fill="currentColor"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/></g></svg><i class="cl" id="clCf"></i></span><span class="cx" data-c="wa"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="mkWa" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path fill="#000" d="M8.6 7.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.3 3.7 5.7 5 2.8 1.1 3.4.9 4 .8.6-.1 2-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.7-.4l-2.1-1c-.3-.1-.5-.2-.7.2l-.9 1.1c-.2.2-.3.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.5z"/></mask></defs><g mask="url(#mkWa)" fill="currentColor"><path d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.2 21.8l5.1-1.3A9.7 9.7 0 1 0 12 2.2z"/></g></svg><i class="cl" id="clWa"></i></span></button></div><button class="dzbtn updbtn" id="updbtn" type="button" aria-label="עדכונים" aria-pressed="false"><span aria-hidden="true">🔔</span><span>עדכונים</span><span class="n" id="updN"></span></button><button class="dzbtn" id="dzbtn" type="button" aria-label="לדשבורדים"><span aria-hidden="true">📊</span><span>דשבורדים</span><span class="n" id="dzN"></span></button></div></div>
+    <div class="ctxrow"><div class="slim" id="slim"><button type="button" id="slimWin" aria-expanded="false" aria-controls="avail"><span class="sl-i" id="slimI" aria-hidden="true"></span><span class="sl-t" id="slimT"></span><i class="sl-c" id="slimC" hidden></i><span class="sl-v" aria-hidden="true">▾</span></button><button type="button" id="slimUpd" aria-label="עדכונים" aria-pressed="false"><span aria-hidden="true">🔔</span><span class="n" id="slimUN"></span></button><button type="button" id="slimDz" aria-label="לדשבורדים"><span aria-hidden="true">📊</span><span class="n" id="slimDN"></span></button></div><div class="avail" id="avail"></div><div class="toolrow"><div class="sbar" role="group" aria-label="מצב העדכון והחיבורים"><button class="refr" id="refr" type="button" aria-label="עדכון מלא"><span class="cx sqx" aria-hidden="true"><span class="ic">⟳</span></span><span class="scs"><span class="scl"><b dir="ltr">SC</b><span class="scw" id="scSt">…</span><i class="cl" id="clSq"></i></span><span class="sct" id="refrTxt"></span></span></button><button class="conn" id="connBtn" type="button" aria-label="מצב החיבורים: Gmail, יומן, מיקום, תזרים, וואטסאפ"><span class="cx" data-c="gm"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2 6.2v11.3c0 .8.6 1.5 1.4 1.5h3.2V9.7z"/><path d="M17.4 19h3.2c.8 0 1.4-.7 1.4-1.5V6.2l-4.6 3.5z"/><path d="M17.4 5v4.7L22 6.2V5.3c0-1.7-1.9-2.6-3.2-1.6z"/><path d="M6.6 9.7V5l5.4 4.1L17.4 5v4.7L12 13.8z"/><path d="M2 5.3v.9l4.6 3.5V5L5.2 3.7C3.9 2.7 2 3.6 2 5.3z"/></svg><i class="cl" id="clGm"></i></span><span class="cx" data-c="cal"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="mkCal" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><rect x="3" y="9.2" width="18" height=".9" fill="#000"/><g fill="#000"><rect x="6.2" y="12" width="3" height="2.6" rx=".6"/><rect x="10.5" y="12" width="3" height="2.6" rx=".6"/><rect x="14.8" y="12" width="3" height="2.6" rx=".6"/><rect x="6.2" y="16" width="3" height="2.6" rx=".6"/><rect x="10.5" y="16" width="3" height="2.6" rx=".6"/></g><path d="M8 2.6v4M16 2.6v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></mask></defs><g mask="url(#mkCal)" fill="currentColor"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.6v4M16 2.6v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></g></svg><i class="cl" id="clCal"></i></span><span class="cx" data-c="loc"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="mkLoc" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><circle cx="12" cy="10" r="2.8" fill="#000"/></mask></defs><g mask="url(#mkLoc)" fill="currentColor"><path d="M12 22s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12z"/></g></svg><i class="cl" id="clLoc"></i></span><span class="cx" data-c="cf"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="mkCf" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><text x="12" y="17.2" text-anchor="middle" font-size="14" font-weight="800" font-family="Rubik,Assistant,sans-serif" fill="#000">₪</text></mask></defs><g mask="url(#mkCf)" fill="currentColor"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/></g></svg><i class="cl" id="clCf"></i></span><span class="cx" data-c="wa"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="mkWa" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path fill="#000" d="M8.6 7.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.3 3.7 5.7 5 2.8 1.1 3.4.9 4 .8.6-.1 2-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.7-.4l-2.1-1c-.3-.1-.5-.2-.7.2l-.9 1.1c-.2.2-.3.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.5z"/></mask></defs><g mask="url(#mkWa)" fill="currentColor"><path d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.2 21.8l5.1-1.3A9.7 9.7 0 1 0 12 2.2z"/></g></svg><i class="cl" id="clWa"></i></span></button></div><button class="dzbtn updbtn" id="updbtn" type="button" aria-label="עדכונים" aria-pressed="false"><span aria-hidden="true">🔔</span><span>עדכונים</span><span class="n" id="updN"></span></button><button class="dzbtn" id="dzbtn" type="button" aria-label="לדשבורדים"><span aria-hidden="true">📊</span><span>דשבורדים</span><span class="n" id="dzN"></span></button></div></div>
     <form class="quick find" id="find" hidden role="search" onsubmit="return false"><div class="qin"><input id="fq" type="search" placeholder="חיפוש בכל הקווסטים…" aria-label="חיפוש" autocomplete="off" enterkeyhint="search"></div></form>
     <div class="fres" id="fres" hidden></div>
     <form class="quick" id="quick" hidden><div class="qin"><input id="qtitle" type="text" placeholder="משימה (נסח בכמה מילים)" aria-label="נושא חדש" autocomplete="off"><button class="mic" id="micBtn" type="button" aria-label="הקלטה קולית" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div><button id="qbtn" type="submit">הוסף</button></form>
@@ -4186,7 +4224,7 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
   const qEnter={};
   function questTasksNew(q){try{const s=Math.max(visitBase,qEnter[q]||0);return newPool(q).filter(t=>{const r=freshOf(t);return r&&r.ms>s&&Date.now()-r.ms<7*864e5;});}catch(e){return [];}}
   function updDzBtn(){const b=$("dzbtn");if(!b)return;const n=dashes.filter(d=>dashFresh(d)).length;
-    b.classList.toggle("has",n>0);$("dzN").textContent=n||"";b.setAttribute("aria-label",n?`לדשבורדים: ${n} עם עדכון חדש`:"לדשבורדים");}
+    b.classList.toggle("has",n>0);$("dzN").textContent=n||"";b.setAttribute("aria-label",n?`לדשבורדים: ${n} עם עדכון חדש`:"לדשבורדים");try{slimSync();}catch(e){}}
   function goDashes(){const sec=$("dashSec");
     const go=()=>{const el=quest==="travel"?document.querySelector("#tvSec .tv-dash")||sec:sec;if(!el||el.hidden)return;qtStop();
       el.scrollIntoView({behavior:"smooth",block:"start"});
@@ -4209,9 +4247,10 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
     if(!L.length){sec.hidden=true;sec.replaceChildren();return;}
     sec.hidden=false;sec.replaceChildren(...L.map(d=>{const sh=dashShow(d),me=sh.me.length,wt=sh.oth.length;
       const nw=dashFresh(d);
-      const line=[me?heN(me,"דבר אחד לטיפול","דברים לטיפול"):"",wt?heN(wt,"נושא במעקב","נושאים במעקב"):""].filter(Boolean).join(" · ");
+      const atW=["work","meet","listen","wfh","office"].includes(curWin().id),far=d.id==="expenses"&&!atW; // 25.94: expenses are filed from the work computer; anywhere else the card is a quiet line
+      const line=[me?heN(me,"דבר אחד לטיפול","דברים לטיפול"):"",wt?heN(wt,"נושא במעקב","נושאים במעקב"):"",far&&me?"מהמחשב בעבודה":""].filter(Boolean).join(" · ");
       return h("button",{class:"dz-top",type:"button",style:dashVars(d),"data-dz":d.id,onclick:()=>openDash(d.id),"aria-label":(d.title||"")+": "+line},
-        nw?h("span",{class:"nw","aria-hidden":"true"}):h("span",{class:"dot"+(me?"":" soft"),"aria-hidden":"true"}),
+        nw?h("span",{class:"nw","aria-hidden":"true"}):h("span",{class:"dot"+(me&&!far?"":" soft"),"aria-hidden":"true"}),
         h("span",{class:"ti","aria-hidden":"true"},ico(d.icon,"📊")),
         h("span",{class:"b"},h("b",null,d.title||d.short||""),h("span",{class:"s"},line||"פתוח")),
         h("span",{class:"go","aria-hidden":"true"},"›"));}));}
@@ -4223,6 +4262,9 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
     if(!fin.length||!rest.length)return act.length?[[null,act]]:[];
     return [["💰 כלכלי ופיננסי",fin],["🧩 כל השאר",rest]];
   }
+  // which dashboards belong to this moment. A dashboard doc may say it itself (now:["som","weekend",...], tags of sq-now.js); otherwise by id.
+  const DASH_NOW={budget:["som"],income:["som"],credit:["som","bill"],family:["weekend","schoolam","suneve"],food:["weekend","meal"],sport:["morning","meal"],events:["weekend"],shopping:["weekend"]};
+  function dashNow(d,N){const L=Array.isArray(d.now)?d.now:DASH_NOW[d.id];return !!(L&&N&&N.tags&&L.some(x=>N.tags.includes(x)));}
   function renderDash(){dzTrack();syncItemNew();renderDzTop();const sec=$("dashSec");if(!sec)return;
     if(quest==="travel"){sec.hidden=true;sec.replaceChildren();renderTravel();return;} // travel dashboards live inside their zone
     const mine=dashes.filter(d=>!d._deleted&&(d.quest||"side")===(quest==="fun"?"__":quest));
@@ -4231,6 +4273,15 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
     const act=mine.filter(d=>!d.archived&&!dashIdle(d)&&!dzTopOpen(d)).sort((a,b)=>(dashTasks(b).some(isOpen)?1:0)-(dashTasks(a).some(isOpen)?1:0)||(a.order||99)-(b.order||99));
     sec.hidden=false;updDzBtn();
     // 8.3 (Oren 6.11): dashboards sit open at the very bottom of the app; their tasks also show as regular tasks above
+    // 25.94 (dynamic view): up to 4 dashboards that matter now keep the big tiles (something new, something of his to do, or the moment: start of month = money, weekend = family); the rest is a compact list
+    const N=window.SQNow?window.SQNow.get():{tags:[]},sc=d=>{const sh=dashShow(d);return (dashFresh(d)?8:0)+(sh.me.some(t=>isUrgent(t)||isHot(t))?4:0)+(dashNow(d,N)?2:0)+(sh.me.length?1:0);};
+    const hot=quest==="side"&&!deskOn&&act.length>4?act.map(d=>[sc(d),d]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,4).map(x=>x[1]):null;
+    if(hot&&hot.length){const rest=act.filter(d=>!hot.includes(d));
+      sec.replaceChildren(h("div",{class:"dz-head"},h("b",null,"📊 דשבורדים"),h("span",{class:"n"},act.length),h("span",{class:"dz-now"},"רלוונטי עכשיו")),
+        h("div",{class:"dz-grid"+(hot.length===2||hot.length===4?" c2":"")},hot.map(d=>dashTile(d))),
+        rest.length?h("div",{class:"dz-grp",role:"heading","aria-level":"3"},h("span",null,"כל השאר")):null,
+        rest.length?h("div",{class:"dz-rest"},rest.map(d=>h("button",{type:"button","data-dz":d.id,onclick:()=>openDash(d.id)},h("span",{class:"ti","aria-hidden":"true"},dzLogos(d)||ico(d.icon,"📊")),h("b",null,d.short||d.title||""),d.locked?h("span",{class:"lk","aria-hidden":"true"},"🔒"):null))):null);
+      return;}
     sec.replaceChildren(...[h("div",{class:"dz-head"},h("b",null,"📊 דשבורדים"),h("span",{class:"n"},act.length)),
       ...dashGroups(act).map(([lbl,arr])=>[lbl?h("div",{class:"dz-grp",role:"heading","aria-level":"3"},h("span",null,lbl)):null,
         h("div",{class:"dz-grid"+(arr.length===2||arr.length===4?" c2":"")},arr.map(d=>dashTile(d)))]).flat(),
@@ -4519,10 +4570,15 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
     const tile=(id,pic,name,c)=>h("button",{class:"ptile",type:"button","data-pid":id,onclick:()=>openProj(id)},pic,h("span",{class:"pn"},name),
       c.open?h("span",{class:"pw"+(c.me||c.asks?"":" soft")},heN(c.open,"משימה פתוחה אחת","משימות פתוחות")):h("span",{class:"pw z"},"✓ אין משימות פתוחות"),
       h("span",{class:"pd"+(c.asks?"":" off"),"aria-hidden":c.asks?null:"true"},c.asks?heN(c.asks,"החלטה אחת","החלטות"):"–"));
+    // 25.94 (dynamic view): projects that wait for him come first as tiles; projects with nothing open are one compact list under them
+    const PC=new Map(list.map(p=>[p.id,projCounts(allTopics.filter(t=>t.project===p.id))])),rk=p=>{const c=PC.get(p.id);return c.me||c.asks?0:c.open?1:2;};
+    const quiet=list.length>4?list.filter(p=>rk(p)===2):[];const live=list.filter(p=>!quiet.includes(p)).sort((a,b)=>rk(a)-rk(b));
     const kids=[
-      projects.length?h("div",{class:"ptiles"},...list.map(p=>tile(p.id,picOf(p,72),p.name||"",projCounts(allTopics.filter(t=>t.project===p.id)))),
+      projects.length?h("div",{class:"ptiles"},...live.map(p=>tile(p.id,picOf(p,72),p.name||"",PC.get(p.id))),
         gen.length?tile(GEN_ID,h("span",{class:"pic",style:"background:var(--hero);width:72px;height:72px;border-radius:18px;font-size:38px"},"✻"),"משימות כלליות",projCounts(gen)):null)
-      :h("div",{class:"empty"},"טוען…")];
+      :h("div",{class:"empty"},"טוען…"),
+      quiet.length?h("div",{class:"dz-grp",role:"heading","aria-level":"3"},h("span",null,"בלי משימות פתוחות")):null,
+      quiet.length?h("div",{class:"dz-rest"},quiet.map(p=>h("button",{type:"button","data-pid":p.id,onclick:()=>openProj(p.id)},h("span",{class:"ti","aria-hidden":"true"},picOf(p,24)),h("b",null,p.name||"")))):null].filter(Boolean);
     pg.replaceChildren(...kids);}
   function pjFold(key,title,count,body){if(!count)return null;const k="pj:"+key;const d=h("details",{class:"fold",open:folded[k]===true?"":null},
       h("summary",null,h("span",{class:"ft"},title),h("span",{class:"fn"},count),h("span",{class:"fc","aria-hidden":"true"},"‹")),h("div",{class:"fbody"},body));
@@ -4696,8 +4752,19 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
       }
     }
     $("avail").replaceChildren(...kids);
-    $("avail").parentNode.classList.toggle("noside",!side);
+    $("avail").parentNode.classList.toggle("noside",!side);slimSync();
   }
+  // 25.94: the one-line top frame. It mirrors the full controls (which open below it on a tap) and never changes size.
+  let ctxOpen=false;
+  function slimSync(){const sl=$("slim");if(!sl)return;const w=curWin(),W=WINS[w.id]||{},eff=w.manual?"pick":wMode,row=sl.parentNode;
+    row.classList.toggle("cx-open",ctxOpen);$("slimWin").setAttribute("aria-expanded",ctxOpen?"true":"false");
+    $("slimI").replaceChildren(eff==="auto"?h("span",{class:"ai-ic",html:AI_SPARK}):eff==="off"?"≡":(W.e||"✋"));
+    $("slimT").replaceChildren(...(eff==="off"?["בלי חלון ",h("small",null,"· כל המשימות")]:eff==="pick"?[(W.l||"בחירה")+" ",h("small",null,"· ידני")]:["אוטומטי ",h("small",null,"· "+(W.l||""))]));
+    $("slimWin").setAttribute("aria-label","חלון הזמן: "+$("slimT").textContent+". פתיחת הבורר והחיבורים");
+    let lv="";for(const id of ["clSq","clGm","clCal","clLoc","clCf","clWa"]){const e=document.getElementById(id);if(!e)continue;if(e.classList.contains("bad"))lv="bad";else if(e.classList.contains("late")&&!lv)lv="late";}
+    const c=$("slimC");c.hidden=!lv;c.className="sl-c"+(lv==="bad"?" bad":"");
+    const u=$("updbtn"),su=$("slimUpd");if(u){su.classList.toggle("has",u.classList.contains("has"));su.setAttribute("aria-pressed",u.getAttribute("aria-pressed")||"false");$("slimUN").textContent=$("updN").textContent;su.setAttribute("aria-label",u.getAttribute("aria-label")||"עדכונים");}
+    const z=$("dzbtn"),sz=$("slimDz");if(z){sz.classList.toggle("has",z.classList.contains("has"));$("slimDN").textContent=$("dzN").textContent;sz.setAttribute("aria-label",z.getAttribute("aria-label")||"לדשבורדים");}}
   function setCtx(t,c){const cur=ctxOf(t),next=cur.includes(c)?cur.filter(x=>x!==c):[...cur,c];patch(t,{context:next},next.length?"מתאים ל: "+next.map(x=>TAGS[x].l).join(", "):"מתאים לכל מקום");}
   function setUrgent(t){const on=!t.urgent;if(openId===t.id&&!on)openId=null;patch(t,{urgent:on,urgent_by:on?"oren":"",urgent_at:on?new Date().toISOString():"",...(on&&snoozed(t)?{snooze_until:"",sleep_until:""}:{}),log:logPush(t,on?"סומן דחוף ❗":"הוסר סימון דחוף",new Date().toISOString())},on?"❗ סומן דחוף, עלה לראש הרשימה":"הוסר סימון דחוף");}
   function renderFilters(){
@@ -4989,7 +5056,8 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
     d.addEventListener("toggle",()=>{folded[k]=d.open;try{sessionStorage.setItem("sq_fold",JSON.stringify(folded));}catch(e){}});return d;}
   function winBox(e,l,tag,L,empty,o){o=o||{};
     if(!o.next&&!L.length)return h("div",{class:"wc-empty wc-none"},h("span",{"aria-hidden":"true"},e)," ",h("b",null,l)," · ",empty);
-    if(!o.next){const U=orderL(L.filter(urgNow)),R=L.filter(t=>!U.includes(t));
+    if(!o.next){ // 25.94 (Oren 28.11.2026): the window is never just a drawer. Urgent first, then filled up to the 3 that fit this moment best; the rest behind "עוד N" (one leftover = shown)
+      const O=orderL(L),U0=O.filter(urgNow);let U=[...U0,...O.filter(t=>!U0.includes(t)).slice(0,Math.max(0,3-U0.length))];if(O.length-U.length===1)U=O;const R=O.filter(t=>!U.includes(t));
       return h("div",{class:"wcard"},h("div",{class:"wc-head"},h("span",{class:"e","aria-hidden":"true"},e),h("b",null,l),tag?h("small",null,tag):null),
         U.length?h("div",{class:"glist"},U.map(row)):(L.length?null:h("div",{class:"wc-empty"},empty)),R.length?winRest(l,R):null);}
     const list=L.length?h("div",{class:"glist"},orderL(L).map(row)):h("div",{class:"wc-empty"},empty);
@@ -5032,11 +5100,28 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
     // 25.33 (Oren 22.11.2026): Work Quest order = work flight banner (from the trip mail until it lands back) > expenses > tasks ... > project capsule (RWMTC) at the very bottom
     {const wf=quest==="work"&&!abMode()?wfLink():[],ws=$("wfTop");if(ws){ws.hidden=!wf.length;ws.replaceChildren(...wf);}
      const qi=qInfoBanners(),qs=$("qiSec");if(qs){qs.hidden=!qi.length;qs.replaceChildren(...qi);}}
+    {const wl=quest==="work"&&!abMode()?workNowLine():null;if(wl)top.unshift(wl);}
     $("list").replaceChildren(...top);
-    $("more").replaceChildren(...more.filter(Boolean));
-    $("doneSec").replaceChildren(...[foldRows("done",catT("done"),doneL)].filter(Boolean));
+    // 25.94: the folded groups are one row of tags ("12 מחוץ לחלון · 20 ממתינות · ..."); a tap opens that group under the row
+    {const TG={out:"מחוץ לחלון",roll:"מתגלגלות",wait:"ממתינות לאחרים",dorm:"רדומות",remL:"תזכורות בהמשך",done:"בוצעו"},dn=foldRows("done",catT("done"),doneL),F=[...more.filter(Boolean),dn].filter(Boolean),tg=F.filter(d=>TG[d.id.slice(2)]);
+      const bar=tg.length?h("div",{class:"tagrow",role:"group","aria-label":"שאר המשימות"},tg.map(d=>{const k=d.id.slice(2),n=d.querySelector("summary .fn"),nw=d.querySelector("summary .wm-nw");
+        const b=h("button",{type:"button","aria-expanded":d.open?"true":"false","aria-controls":d.id,onclick:()=>{const on=!d.open;for(const x of tg)if(x!==d&&x.open)x.open=false;d.open=on;}},h("b",null,n?n.textContent:""),TG[k],nw?h("span",{class:"wm-nw","aria-hidden":"true"}):null);
+        d.addEventListener("toggle",()=>b.setAttribute("aria-expanded",d.open?"true":"false"));return b;})):null;
+      $("tail").classList.toggle("tagged",!!bar);
+      $("more").replaceChildren(...[bar,...more.filter(Boolean)].filter(Boolean));
+      $("doneSec").replaceChildren(...[dn].filter(Boolean));}
     renderInbox();
   }
+  // 25.94 (dynamic view, Work by the moment): on a work day the first line is the next meeting (time only, the calendar itself stays in Outlook);
+  //  in the evening at home it is tomorrow's picture; weekend and days off stay quiet.
+  function workNowLine(){const W=window.SQWorkCal;if(!W)return null;const n=ilNow(),ln=(e,b,t)=>h("div",{class:"wc-empty wc-none wnow"},h("span",{"aria-hidden":"true"},e)," ",h("b",null,b)," · ",t);
+    let D=null;try{D=W.day(ilDate());}catch(e){}
+    if(D&&!D.away&&n.d<=4&&n.m>=420&&n.m<1110){const M=D.segs.filter(x=>(x[2]==="meet"||x[2]==="listen")&&x[1]>n.m),cur=M.find(x=>x[0]<=n.m),nx=M.find(x=>x[0]>n.m);
+      if(cur)return ln(cur[2]==="listen"?"🎧":"🗣️",cur[2]==="listen"?"דיון האזנה":"בדיון","עד "+hhmm(cur[1])+(nx?" · הבא ב-"+hhmm(nx[0]):""));
+      if(nx){const d=nx[0]-n.m;return ln("🗓️","הדיון הבא",hhmm(nx[0])+" · "+(d<60?"בעוד "+d+" דק׳":d<120?"בעוד שעה ו-"+(d-60)+" דק׳":"בעוד "+Math.round(d/60)+" שעות")+(nx[2]==="listen"?" · האזנה":""));}
+      return ln("🗓️","היום","אין עוד דיונים");}
+    if(n.m>=1110&&(n.d<=3||n.d===6)){let l="";try{l=wcLine(addDays(ilDate(),1));}catch(e){}if(l)return ln("🌙","מחר בעבודה",l);}
+    return null;}
   function markDone(t){if(openId===t.id)openId=null;patch(t,{status:"done",done_at:new Date().toISOString(),done_win:curWin().id},"בוצע ✓ (עבר ל״בוצעו״)");} // 7.3: done_win teaches which window really closes what
 
   // fun zone: topics marked fun / kind "fun" / tag "fun question" live here, not in the task list
@@ -5596,8 +5681,15 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
   // 25.0 (Oren 20.11.2026): every Fun zone (series, movies, music, games) shows only its title row; a tap opens it below
   // the title (the title never moves). Open/closed is kept for this visit only.
   const ZOPEN={};
+  // 25.94 (dynamic view, Fun by the moment): the order of the zones never changes; the zone that belongs to the moment is the one that starts open.
+  //  Evening and night (21:00-01:00) = series ("ממשיכים לראות"), Friday evening and Saturday = movies too, concerts when there is something new or a show within 14 days.
+  function zoneNow(k,c){const N=window.SQNow?window.SQNow.get():null;if(!N)return false;const late=N.min>=1260||N.min<60;
+    if(/\bnf\b/.test(k))return late&&!N.tags.includes("atwork");
+    if(/\bmv\b/.test(k))return N.tags.includes("weekend")&&N.min>=1080;
+    if(/\bev\b/.test(k)){const d=dashById(c.getAttribute("data-dash")||"");if(!d)return false;if(dashFresh(d))return true;const nx=d.next_d||d.next_date;const n=nx&&window.SQNow.days(nx);return n!=null&&n>=0&&n<=14;}
+    return false;}
   function calmZones(root){if(!root)return;root.querySelectorAll("article.fcard").forEach(c=>{const z=c.querySelector(":scope>.zhead");if(!z)return;
-    const k=String(c.className).replace(/\bfcard\b|\bzc\b|\bzopen\b/g,"").trim()||"z";c.classList.add("zc");c.classList.toggle("zopen",!!ZOPEN[k]);
+    const k=String(c.className).replace(/\bfcard\b|\bzc\b|\bzopen\b/g,"").trim()||"z";c.classList.add("zc");if(!(k in ZOPEN))ZOPEN[k]=zoneNow(k,c);c.classList.toggle("zopen",!!ZOPEN[k]);
     if(!z.querySelector(".zc-c")){const ch=h("span",{class:"zc-c fc","aria-hidden":"true",html:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'});z.appendChild(ch);z.setAttribute("role","button");z.tabIndex=0;
       z.addEventListener("click",e=>{if(e.target.closest("a,button:not(.zhead),input"))return;ZOPEN[k]=!ZOPEN[k];c.classList.toggle("zopen",ZOPEN[k]);z.setAttribute("aria-expanded",ZOPEN[k]?"true":"false");});}
     z.setAttribute("aria-expanded",ZOPEN[k]?"true":"false");});}
@@ -6426,7 +6518,7 @@ ${P.map(row).join("\n")}`;
   function raKey(e){const p=[];let n=e;for(let i=0;n&&n!==document.body&&i<5;i++,n=n.parentElement){p.push(n.id||(n.dataset&&(n.dataset.id||n.dataset.k||n.dataset.q))||(n.className&&typeof n.className==="string"?n.className.split(" ").filter(c=>!/^(noanim|on|open|is-open|zopen)$/.test(c)).slice(0,2).join("."):n.tagName));}
     return p.join("<")+"|"+(e.firstElementChild?(e.firstElementChild.textContent||"").slice(0,24):"");}
   function noReAnim(){try{const now=new Set();document.querySelectorAll(RA_SEL).forEach(e=>{if(e.closest(".modal,.sheet,[role=dialog]"))return;const k=raKey(e);now.add(k);if(raPrev.has(k))e.classList.add("noanim");});raPrev=now;}catch(e){}}
-  function renderAll(){renderAbBar();renderGate();renderQnav();renderCtx();renderStrip();renderList();renderTiles();renderFun();renderTravel();renderDash();statKpi();renderQNew();noReAnim();try{window.tvSync&&tvSync();}catch(e){}}
+  function renderAll(){try{window.SQNow&&SQNow.share({abroad:abMode(),win:curWin().id});}catch(e){}renderAbBar();renderGate();renderQnav();renderCtx();renderStrip();renderList();renderTiles();renderFun();renderTravel();renderDash();statKpi();renderQNew();noReAnim();try{window.tvSync&&tvSync();}catch(e){}}
 
   async function patch(t,fields,msg,noUndo){if(!db)return;if(!("snooze_until" in fields)&&returned(t))fields={...fields,snooze_until:"",...(t.sleep_until&&!("sleep_until" in fields)?{sleep_until:""}:{})};
     const prev={};for(const k of [...Object.keys(fields),"updated_at"])prev[k]=k in t?JSON.parse(JSON.stringify(t[k])):null;
@@ -6742,6 +6834,7 @@ ${P.map(row).join("\n")}`;
     if(r&&(!w||r>w))return"סריקה מלאה (Gmail, Drive, GitHub, שיחות) תרוץ בריצה הקרובה";
     return w?`סריקה מלאה אחרונה: ${ago(w)}`:"";}
   $("dzbtn").onclick=()=>goDashes();$("updbtn").onclick=()=>toggleUpd();
+  $("slimWin").onclick=()=>{ctxOpen=!ctxOpen;if(!ctxOpen){pickOpen=false;winMore=false;}renderCtx();};$("slimUpd").onclick=()=>toggleUpd();$("slimDz").onclick=()=>goDashes();
   // 19.8: 💬 with a blue dot = a chat waits for him: the first tap shows "💬 המשך שיחה" in the updates (the next one opens the project)
   $("tchat").addEventListener("click",e=>{if(nwList("chat").length&&!updOn){e.preventDefault();if(!WQ.includes(quest))setQuest("side");toggleUpd();}});
   // ===== 22.8 (Oren 18.11.2026): "עודכן" means the app really refreshed, not that the server answered =====
@@ -7005,7 +7098,7 @@ ${P.map(row).join("\n")}`;
   function updItems(){return updSet().L.filter(x=>x.nw);}
   function updUpdBtn(){rdSeed();const b=document.getElementById("updbtn");if(!b)return;let n=0;try{n=updSet().n+questFresh(quest).length;}catch(e){}
     b.classList.toggle("has",n>0&&!updOn);b.setAttribute("aria-pressed",updOn?"true":"false");$("updN").textContent=n||"";
-    b.setAttribute("aria-label",n?`עדכונים: ${n} חדשים`:"עדכונים");}
+    b.setAttribute("aria-label",n?`עדכונים: ${n} חדשים`:"עדכונים");slimSync();}
   function toggleUpd(still){updOn=!updOn;openId=null;if(!updOn)upCommit();renderList();if(updOn&&!still&&(qtStop(),1))window.scrollTo({top:Math.max(0,$("mainSec").getBoundingClientRect().top+window.scrollY-120),behavior:"smooth"});}
   // past updates: every outside event of every task in this quest (incl. closed ones), 30 days, newest first
   function pastLog(){const out=[],lim=Date.now()-30*864e5,qq=quest;
@@ -7149,7 +7242,7 @@ ${P.map(row).join("\n")}`;
     for(const [k,id] of [["gm","clGm"],["cal","clCal"],["loc","clLoc"],["cf","clCf"],["wa","clWa"]]){const el=document.getElementById(id);if(!el)continue;el.className="cl"+(S[k].lv==="off"?"":" "+S[k].lv);
       el.parentNode.classList.toggle("off",S[k].lv==="off");}
     const b=document.getElementById("connBtn");if(b)b.setAttribute("aria-label","חיבורים: Gmail "+CN_TXT[S.gm.lv]+", יומן "+CN_TXT[S.cal.lv]+", מיקום "+CN_TXT[S.loc.lv]+", תזרים "+CN_TXT[S.cf.lv]+", וואטסאפ "+CN_TXT[S.wa.lv]);
-    fillConn(S);}
+    fillConn(S);try{slimSync();}catch(e){}}
   // 22.4 (Oren 18.11.2026): the panel is only the connections, one identical row each: icon, name, when it last connected,
   // status, ⟳. A tap refreshes that connection in place. No legend, no full-refresh button.
   function showConn(){modal("cnM",h("div",{class:"lhd"},h("h2",null,"🔌 חיבורים",h("button",{class:"px",type:"button","aria-label":"סגור",onclick:closeModal},"×"))),

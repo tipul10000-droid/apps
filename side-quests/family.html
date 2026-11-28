@@ -326,7 +326,7 @@ function render(){
   h+=`<section data-role="act"><div class="sh"><h2>⭐ חשוב השבוע</h2></div><div class="card wk" id="wk">${wk.length?wk.map(x=>actRow(x,false)).join(""):`<div class="empty">✓ אין כלום פתוח לשבוע הקרוב</div>`}</div></section>`;
   const wr=weekRoutine();
   h+=`<section><div class="sh"><h2>🗓️ לו״ז קבוע</h2><small>חוגים והסעות</small></div><div class="card">${wr||`<div class="rtnone">עוד אין לו״ז קבוע. שלח לי את המערכות והחוגים ואכניס.</div>`}</div></section>`;
-  h+=`<section><div class="sh"><h2>📅 השבועיים הקרובים</h2><small>★ מבחן גדול${kids.some(k=>k.class_n==null&&(k.events||[]).some(e=>e.cls))?" · קטן = לא בטוח":""}</small></div><div class="card">${soon.length?timeline(soon):`<div class="empty">אין כלום בלוח בשבועיים הקרובים</div>`}</div></section>`;
+  h+=`<section${soon.some(e=>(e.type==="exam"||e.type==="quiz")&&diff(e.d)>=0&&diff(e.d)<=3)?' data-role="now"':""}><div class="sh"><h2>📅 השבועיים הקרובים</h2><small>★ מבחן גדול${kids.some(k=>k.class_n==null&&(k.events||[]).some(e=>e.cls))?" · קטן = לא בטוח":""}</small></div><div class="card">${soon.length?timeline(soon):`<div class="empty">אין כלום בלוח בשבועיים הקרובים</div>`}</div></section>`;
   if(later.length)h+=`<section><div class="sh"><h2>🔭 בהמשך</h2></div><div class="card">${timeline(later.slice(0,12))}</div></section>`;
   h+=`<section><div class="sh"><h2>👨‍👩‍👧‍👦 המשפחה</h2></div><div class="kids">${kids.filter(k=>fKid==="all"||k.id===fKid).map(kidCard).join("")}${fKid==="all"?adults.map(adultCard).join(""):""}</div></section>`;
   if((meta.missing||[]).length&&fKid==="all")h+=`<section><details class="more"><summary>חסר בדשבורד (${meta.missing.length})</summary><div><ul>${meta.missing.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></details></section>`;
@@ -366,6 +366,6 @@ window.claude.use("db").then(d=>{db=d;if(!db)return;
 })();
 </script>
 <script src="sq-tel.js?v=3" defer></script>
-<script src="sq-calm.js?v=3"></script>
+<script src="sq-calm.js?v=4"></script>
 </body>
 </html>
