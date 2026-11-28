@@ -14,7 +14,17 @@
    A page can opt a section out with class "calm-off" (always open) or force-close with "calm-closed". */
 (function(){
   if(window.SQCalm)return;
+  if(!window.SQNow){try{var ns=document.createElement("script");ns.src="sq-now.js?v=1";ns.onload=function(){try{window.SQCalm&&window.SQCalm.apply&&window.SQCalm.apply();}catch(e){}};document.head.appendChild(ns);}catch(e){}}
   var URG=/דחוף|לעשות עכשיו|משימות פתוחות|פעולות פתוחות|מחכה להחלטה|מחכה לך|ממתין להחלטה|לטפל עכשיו|תשומת לב|^[^֐-׿a-zA-Z]*משימות[^֐-׿a-zA-Z]*$/;
+  // 25.94 (dynamic view): which sections belong to which moment, per page. Tags come from sq-now.js (morning, meal, evening, suneve, weekend, schoolam, som, bill, eom, atwork ...).
+  var CONTRACT={
+    sport:[[/מה הכי שווה עכשיו/,{role:"act"}],[/היום שלי באוכל/,{now:"meal"}],[/היום שלי$/,{now:"morning"}],[/יעדים ליום/,{now:"evening"}],[/השבוע שלי/,{now:"suneve"}]],
+    budget:[[/הארנק החודשי/,{now:"som eom"}],[/הוצאות קבועות/,{now:"bill"}]],
+    income:[[/נטו בכל חודש/,{now:"som"}]],
+    housing:[[/משכנתא וכסף/,{now:"som"}]],
+    family:[[/לו״ז קבוע/,{now:"schoolam"}],[/השבועיים הקרובים/,{now:"suneve"}]],
+    abroad:[[/הנסיעות הבאות/,{role:"act"}]]
+  };
   var OPEN={};      // key -> true/false, this visit only
   var kpOpen=false; // hero numbers
   var nwOpen=false; // "מה חדש" list
@@ -55,7 +65,12 @@
   function defOpen(sec,i,first){if(sec.classList.contains("calm-closed"))return false;
     // 25.58 (Oren 22.11.2026, "beware of over-collapsing"): a section says what it is (data-role). The page's main content and
     // things to do are open; reference and history stay a closed line. No role = the old rule (title words).
-    var role=sec.getAttribute("data-role")||"";if(role==="ref"||role==="hist")return false;if(role==="primary"||role==="act"||role==="now")return true;
+    // 25.94 (dynamic view stage 3): data-now="evening weekend" = this section belongs to those moments (tags of sq-now.js) and opens in them, whatever its role
+    var nw=sec.getAttribute("data-now");if(nw&&window.SQNow&&window.SQNow.is(nw))return true;
+    // the page's display contract, kept here in one table for the pages whose sections are built without attributes: title -> the moments it opens in (now) or its role
+    var t0=txt(sec.querySelector(":scope>.sh h2")),C=CONTRACT[page]||[],ru=null;for(var ci=0;ci<C.length;ci++)if(C[ci][0].test(t0)){ru=C[ci][1];break;}
+    if(ru&&ru.now&&window.SQNow&&window.SQNow.is(ru.now))return true;
+    var role=sec.getAttribute("data-role")||(ru&&ru.role)||"";if(role==="ref"||role==="hist")return false;if(role==="primary"||role==="act"||role==="now")return true;
     var t=txt(sec.querySelector(":scope>.sh h2"));if(URG.test(t))return true;
     if(nCalm===1&&!subView())return true; // the only section of the page is the page: closing it is just one more tap
     if(tiny(sec))return true;              // up to 3 short rows: show them, a drawer would hide less than its own title takes
