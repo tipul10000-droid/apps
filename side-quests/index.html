@@ -6461,6 +6461,7 @@ ${P.map(row).join("\n")}`;
   }
   // 25.82: Israel stats card (visits per region + latest places) on the main page. Data: travel_hub israel {visits, places, regions[{name,n,icon}], recent[{name,date}]}
   const IL_RC=[["#E3EEFF","#1D5FD1"],["#E3F6E8","#1E8A3C"],["#DDF4F2","#0E7C86"],["#E4F5DA","#4B8A12"],["#FFF1CC","#A8760B"],["#FFE6D6","#C2561B"],["#F6E3F6","#9A3A9A"],["#FFE2E2","#C23B3B"],["#FFEAC9","#B26A00"],["#E9E6FF","#5B49C9"]];
+  const AB_GPT_CHAT="https://chatgpt.com/share/6b09c697-eb80-83eb-a5af-a630e28340df";
   const IL_GPT_CHAT="https://chatgpt.com/share/6b0b7247-ce3c-83ed-8aa9-4b528aeaaf81";
   function ilCard(I,regs,chatUrl){
     const d=dashById("travel-israel"),vis=I.visits,pl=I.places!=null?I.places:(Array.isArray(I.trips)?I.trips.length:null);
@@ -6519,6 +6520,7 @@ ${P.map(row).join("\n")}`;
     const ab=h("section",{class:"tz tz-ab-z"+(abTab==="work"?" ab-w":"")},
       abMode()&&abTab==="work"?null:zoneHead("abroad","בחו״ל",[nB?heN(nB,"נסיעה אחת","נסיעות")+" עם טיסות":"",nP?nP+" בתכנון":""].filter(Boolean).join(" · ")||"תכנון, היסטוריה ונתונים",AB_BANNER),
       h("div",{class:"ab-seg",role:"tablist"},[["trip","✈️ פרטי"],["work","💼 עבודה"]].map(([v,l])=>h("button",{type:"button",role:"tab","aria-selected":abTab===v?"true":"false",class:abTab===v?"on":"",onclick:ev=>{if(abTab===v)return;segPin(ev,".tz-ab-z>.ab-seg",()=>{abTab=v;try{localStorage.setItem("sq_tv_ab",v);}catch(e){}splitTopics();renderAll();});}},l))),
+      h("a",{class:"ilc-gpt ab-gpt",href:safeUrl(A.gpt_url||AB_GPT_CHAT)||AB_GPT_CHAT,target:"_blank",rel:"noopener"},h("span",{class:"gl noico","aria-hidden":"true",html:GPT_LOGO}),h("span",{class:"gt"},h("b",null,"ChatGPT"),h("small",null,"שיחת נסיעות לחו״ל · עבודה ופרטי")),h("span",{"aria-hidden":"true"},"‹")),
       ...(abTab==="work"?workTrips(true):[
       // 25.79 (Oren 25.11.2026): the same lifecycle as work trips: active -> practical planning (booked) -> theoretical planning (options open), then the fixed topics
       active.length?hd("🟢 נסיעה פעילה",null,"act"):null,
