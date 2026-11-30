@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Study Monster">
 <meta name="theme-color" content="#eef1f5">
 <link rel="stylesheet" href="../theme.css?v=8">
-<script src="../content.js?v=16"></script>
+<script src="../content.js?v=17"></script>
 <style>
 /* תוכן בבדיקה = "בקרוב" (לא לחיץ). אחרי אישור ההורים: סרט "חדש!" */
 .item.soon{opacity:.6;pointer-events:none;border-style:dashed}.item.soon .go{visibility:hidden}
@@ -22,6 +22,7 @@
 <a class="back" href="../">→ כל הילדים</a>
 <div class="top"><img src="../kids/evyatar.webp" alt=""><div><h1>היי אביתר!</h1><p>מה לומדים היום?</p></div></div>
 <div class="list">
+<a class="item" id="agi" data-c="evyatar/argue" data-t="בוחן" data-gen="1" data-x="1" href="argue/"><span class="ic">✍️</span><span class="tx"><b>עברית: הכנה לבוחן</b><small id="ag">איך כותבים טיעון מנצח</small><div class="bar" id="agbr" style="display:none"><i id="agb" style="width:0"></i></div></span><span class="go">›</span></a>
 <a class="item" id="pri" data-c="evyatar/pres" data-t="בוחן" data-gen="1" data-x="1" href="pres/"><span class="ic">⏰</span><span class="tx"><b>אנגלית: הכנה לבוחן</b><small id="pr">Present Simple / Continuous</small><div class="bar" id="prbr" style="display:none"><i id="prb" style="width:0"></i></div></span><span class="go">›</span></a>
 <a class="item" id="hsi" data-c="evyatar/hist" data-t="בוחן" data-gen="1" data-x="1" href="hist/"><span class="ic">🇺🇸</span><span class="tx"><b>היסטוריה: הכנה לבוחן</b><small id="hs">כור ההיתוך, טמיעה, פלורליזם</small><div class="bar" id="hsbr" style="display:none"><i id="hsb" style="width:0"></i></div></span><span class="go">›</span></a>
 <a class="item" id="eci" data-c="evyatar/econ" data-t="בוחן" data-gen="1" data-x="1" href="econ/"><span class="ic">📈</span><span class="tx"><b>כלכלה: הכנה לבוחן</b><small id="ec">מחסור, גורמי ייצור, הגישות</small><div class="bar" id="ecbr" style="display:none"><i id="ecb" style="width:0"></i></div></span><span class="go">›</span></a>
@@ -30,6 +31,10 @@
 </div>
 <script>
 // לפני אישור ההורים: "בקרוב". אחרי אישור: לחיץ, עם סרט "חדש!" עד הכניסה הראשונה (אורן 6.11.2026)
+function agGate(){var a=document.getElementById('agi'),ok=StudyContent.ok('evyatar/argue');a.classList.toggle('soon',!ok);
+ if(!ok){document.getElementById('ag').textContent='בקרוב! 🚧';return}
+ if(StudyContent.isNew('evyatar/argue')&&!a.querySelector('.nwr')){var r=document.createElement('span');r.className='nwr';r.textContent='חדש! ✨';a.appendChild(r)}
+ try{var s=JSON.parse(localStorage.getItem('ev_arg'));if(s&&s.d&&s.att){var n=Object.keys(s.d).length;document.getElementById('ag').textContent=n+' מתוך 44 שאלות'+(s.mk?' · בוחן: '+s.mk.best:'');document.getElementById('agbr').style.display='';document.getElementById('agb').style.width=(n/44*100)+'%'}}catch(e){}}
 function prGate(){var a=document.getElementById('pri'),ok=StudyContent.ok('evyatar/pres');a.classList.toggle('soon',!ok);
  if(!ok){document.getElementById('pr').textContent='בקרוב! 🚧';return}
  if(StudyContent.isNew('evyatar/pres')&&!a.querySelector('.nwr')){var r=document.createElement('span');r.className='nwr';r.textContent='חדש! ✨';a.appendChild(r)}
@@ -46,7 +51,7 @@ function hsGate(){var a=document.getElementById('hsi'),ok=StudyContent.ok('evyat
  if(!ok){document.getElementById('hs').textContent='בקרוב! 🚧';return}
  if(StudyContent.isNew('evyatar/hist')&&!a.querySelector('.nwr')){var r=document.createElement('span');r.className='nwr';r.textContent='חדש! ✨';a.appendChild(r)}
  try{var s=JSON.parse(localStorage.getItem('ev_hist'));if(s&&s.d&&(s.att||Object.keys(s.oa||{}).length)){var n=Object.keys(s.d).length;document.getElementById('hs').textContent=n+' מתוך 64 שאלות'+(s.mk?' · בוחן: '+s.mk.best:'');document.getElementById('hsbr').style.display='';document.getElementById('hsb').style.width=(n/64*100)+'%'}}catch(e){}}
-prGate();psGate();ecGate();hsGate();StudyContent.refresh(function(){location.reload()});
+agGate();prGate();psGate();ecGate();hsGate();StudyContent.refresh(function(){location.reload()});
 </script>
 <script src="../kidlist.js?v=8"></script><script>StudyList.init('evyatar')</script>
 
