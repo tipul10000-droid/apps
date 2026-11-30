@@ -10,7 +10,7 @@ const BOY: Record<string, boolean> = { evyatar: true, levi: true, shilo: true };
 const CN: Record<string, string> = {
   "lia/math4": "חיזוק המתמטיקה 🚀 מסע בין הכוכבים", "dani/math6": "חיזוק המתמטיקה 🎤 סיבוב הופעות", "dani/spelling2": "ההכתבה החדשה באנגלית",
   "dani/spelling": "ההכתבה באנגלית", "lia/mult": "לוח הכפל", "lia/phonics": "אותיות וצלילים באנגלית", "evyatar/past": "החזרה על past simple",
-  "evyatar/econ": "הבוחן בכלכלה", "evyatar/pres": "ההכנה לבוחן באנגלית", "evyatar/hist": "הבוחן בהיסטוריה", "shilo/numbers": "המספרים של שילה",
+  "evyatar/econ": "הבוחן בכלכלה", "evyatar/pres": "ההכנה לבוחן באנגלית", "evyatar/argue": "ההכנה לבוחן בעברית", "evyatar/hist": "הבוחן בהיסטוריה", "shilo/numbers": "המספרים של שילה",
   "shilo/letters": "האותיות של שילה", "levi/phonics": "אותיות וצלילים באנגלית", "dani/tanach": "ההכנה למבחן בתנ״ך", "evyatar/vocab": "אוצר המילים באנגלית",
 };
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
