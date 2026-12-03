@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <script>/* 21.0: phase-lock every "sqbeat" animation to the wall clock (same in dashboards via dash-sub.js) */(function(){var D=2400;function lk(a){try{if(a.animationName!=="sqbeat")return;var t=document.timeline;if(!t||t.currentTime==null)return;a.startTime=t.currentTime-(Date.now()%D);}catch(e){}}document.addEventListener("animationstart",function(e){if(e.animationName!=="sqbeat"||!e.target.getAnimations)return;e.target.getAnimations({subtree:!!e.pseudoElement}).forEach(lk);},true);})();</script>
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.3";window.SQ_BUILD_AT="3.12.2026 20:10";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.4";window.SQ_BUILD_AT="3.12.2026 21:30";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
 /* 8.1: if anything breaks while loading, show the real error on screen (with a reload button) instead of an endless "טוען…" */
 (function(){var shown=false;function bar(msg){if(shown||!document.body||/ResizeObserver|^Script error/.test(String(msg)))return;if(/Load failed|Failed to fetch|NetworkError|offline|aborted|AbortError/i.test(String(msg))||navigator.onLine===false)return;shown=true;var d=document.createElement("div");d.id="sqErr";d.setAttribute("role","alert");
 d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#B3261E;color:#fff;border-radius:14px;padding:12px 14px;font:15px/1.4 var(--f-body);direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.3)";
@@ -7410,7 +7410,9 @@ ${P.map(row).join("\n")}`;
   // open, not waiting for others, not snoozed, not a project open-end (AI Projects), not planned for a later day,
   // and a long task only when its date or deadline is within 3 days. Critical always passes.
   const planDay=t=>(t.day_plan&&t.day_plan.date)||t.next_date||"";
-  function bOk(t,iso){if(!isOpen(t)||t.status==="paused"||t.status==="waiting_other"||snoozed(t)||isFun(t)||isBg(t)||absorbed(t))return false;
+  // 26.4 (Oren 3.12.2026): a task he planned for day `iso` (day_plan.date) is never hidden by a snooze that ends on that day (the reminder of the same morning)
+  const snoozedFor=(t,iso)=>{if(iso&&t.day_plan&&t.day_plan.date===iso&&t.snooze_until&&t.snooze_until!=="someday"&&!asleep(t)){const z=new Date(t.snooze_until),e=new Date(iso+"T23:59:59");return z>e;}return snoozed(t);};
+  function bOk(t,iso){if(!isOpen(t)||t.status==="paused"||t.status==="waiting_other"||snoozedFor(t,iso)||isFun(t)||isBg(t)||absorbed(t))return false;
     if(t.critical===true)return true;
     if(t.quest==="ai"||(t.project&&!t.dash))return false;
     const p=planDay(t);if(p&&iso&&p>iso)return false;
@@ -7487,11 +7489,15 @@ ${P.map(row).join("\n")}`;
       const n=dated.length+dls.length;head=crit.length?cut(crit[0].title,32):n?(kind==="night"?"לא לשכוח מחר: ":"מחר: ")+cut((dated[0]||dls[0]).title,26):"מחר בלי משהו מיוחד";
       return {auto:true,date,headline:head,day:wcLine(iso),top:S.flatMap(s=>s.items).slice(0,3),sections:S};}
     if(kind==="fri"){const iso=addDays(date,1); // the brief comes Thursday night, for Friday 08:00-13:00
+      // 26.4: the order he set for that day (day_plan.n) is the brief; the guessed lists below only add to it
+      const dnF=t=>t.day_plan&&t.day_plan.date===iso&&t.day_plan.n!=null?+t.day_plan.n:99;
+      const planned=take(liveTopics().filter(t=>bOk(t,iso)&&t.day_plan&&t.day_plan.date===iso).sort((a,b)=>dnF(a)-dnF(b)),8);
+      sec("🗓️ בסדר שקבעת","🗓️",planned);
       const out=take(bFit(iso,["fri"],480).filter(t=>how(t).includes("place")),6);
       const calls=take(bFit(iso,["fri"],480).filter(t=>how(t).length&&how(t).every(x=>x==="call"||x==="phone")),2);
       const home=take(bFit(iso,["fri","sat_am"]).filter(t=>how(t).includes("home")),2);
       sec("🛒 בחוץ, לפי הסדר","🛒",out);sec("📞 שיחות עד הצהריים","📞",calls);sec("🔧 בבית","🔧",home);
-      head=crit.length?cut(crit[0].title,32):out.length?"לשישי: "+out.slice(0,2).map(t=>cut(t.title,18)).join(" · "):"שישי פנוי, בלי סידורים";}
+      head=planned.length?"לשישי: "+planned.slice(0,2).map(t=>cut(t.title,18)).join(" · "):crit.length?cut(crit[0].title,32):out.length?"לשישי: "+out.slice(0,2).map(t=>cut(t.title,18)).join(" · "):"שישי פנוי, בלי סידורים";}
     else if(kind==="wkend"){const iso=addDays(date,1); // Friday 13:00 to Saturday night: family, home, small things. No offices.
       const atHome=t=>{const f=fitOf(t),h0=how(t);if(Array.isArray(f.when)&&f.when.length)return ["weekend","sat_am","light","deep","family"].some(w=>fitsWin(t,w));
         return h0.length>0&&h0.every(x=>["home","phone","lior","family","pc"].includes(x))&&t.quest!=="work"&&(t.quest!=="army"||armyCls(t)==="ops");}; // 11.9: only operational Army tasks on the weekend
