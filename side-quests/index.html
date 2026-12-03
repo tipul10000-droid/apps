@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <script>/* 21.0: phase-lock every "sqbeat" animation to the wall clock (same in dashboards via dash-sub.js) */(function(){var D=2400;function lk(a){try{if(a.animationName!=="sqbeat")return;var t=document.timeline;if(!t||t.currentTime==null)return;a.startTime=t.currentTime-(Date.now()%D);}catch(e){}}document.addEventListener("animationstart",function(e){if(e.animationName!=="sqbeat"||!e.target.getAnimations)return;e.target.getAnimations({subtree:!!e.pseudoElement}).forEach(lk);},true);})();</script>
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.2";window.SQ_BUILD_AT="3.12.2026 19:50";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.3";window.SQ_BUILD_AT="3.12.2026 20:10";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
 /* 8.1: if anything breaks while loading, show the real error on screen (with a reload button) instead of an endless "טוען…" */
 (function(){var shown=false;function bar(msg){if(shown||!document.body||/ResizeObserver|^Script error/.test(String(msg)))return;if(/Load failed|Failed to fetch|NetworkError|offline|aborted|AbortError/i.test(String(msg))||navigator.onLine===false)return;shown=true;var d=document.createElement("div");d.id="sqErr";d.setAttribute("role","alert");
 d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#B3261E;color:#fff;border-radius:14px;padding:12px 14px;font:15px/1.4 var(--f-body);direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.3)";
@@ -2262,18 +2262,14 @@ body.q-ai #mainSec,body.q-ai #askSec,body.q-ai #tail,body.q-ai section[aria-labe
 body.q-fun .topbtns>.tb:not(.tundo):not(.tset):not(.tchat),body.q-ai .topbtns>.tb:not(.tundo):not(.tset):not(.tchat),body.q-fun .ctxrow,body.q-ai .ctxrow,body.q-fun .tfind.fab,body.q-ai .tfind.fab,body.q-fun .tadd.fab,body.q-ai .tadd.fab,body.q-fun #find,body.q-ai #find,body.q-fun #fres,body.q-ai #fres,body.q-fun #quick,body.q-ai #quick{display:none!important}
 #aiTiles{margin-top:4px}
 #aiTiles .ptiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-@media (min-width:640px){#aiTiles .ptiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#aiTiles .ptiles{grid-template-columns:repeat(3,minmax(0,1fr))}
-#aiTiles .ptile{border:0;border-radius:0;height:116px;gap:4px;padding:6px 4px;background:var(--surface);overflow:hidden}
-#aiTiles .ptile .pic{width:44px!important;height:44px!important;border-radius:11px!important;font-size:24px!important}
-#aiTiles .ptile .pd.off{display:none}
-#aiTiles .ptile .pn{font-size:12.5px;height:2.4em;line-height:1.2}
-#aiTiles .ptile .pw{font-size:11px;padding:2px 7px}
-#aiTiles .ptile .pw.z{font-size:11px}
-#aiTiles .ptile .pd{font-size:11px;height:1.2em}
-#aiTiles .ptile:last-child:nth-child(3n+1){grid-column:1/-1}
-@media (max-height:720px){#aiTiles .ptile{height:96px}#aiTiles .ptile .pic{width:34px!important;height:34px!important;font-size:19px!important}#aiTiles .ptile .pn{font-size:11.5px}}
-#aiTiles .ptile>*{flex-shrink:0}
+#aiTiles .ptile{position:relative;border:0;border-radius:0;height:104px;flex-direction:row;justify-content:flex-start;gap:10px;padding:0 10px;background:var(--surface);overflow:hidden;text-align:start}
+#aiTiles .ptile .pic{width:68px!important;height:68px!important;border-radius:17px!important;font-size:36px!important;flex:none}
+#aiTiles .ptile .pn{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere;height:auto;max-height:2.5em;line-height:1.25;justify-content:flex-start;text-align:start;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#aiTiles .ptile .pw{position:absolute;top:8px;inset-inline-end:10px;min-width:22px;height:22px;padding:0 6px;line-height:22px;text-align:center;font-size:12px}
+#aiTiles .ptile .pd{display:none}
+#aiTiles .ptile:last-child:nth-child(odd){grid-column:1/-1}
+@media (max-height:760px){#aiTiles .ptile{height:84px}#aiTiles .ptile .pic{width:56px!important;height:56px!important;font-size:30px!important}}
+#aiTiles .ptile .pic{flex-shrink:0}
 #aiTiles .ptile:active{background:var(--sunk)}
 /* 11.7 (Oren 6.11): a row that opens into several tasks (group) must not look like a task. Tinted strip, stack icon
    in the circle's column, smaller bold title, count pill. Same height open or closed: only the content below moves. */
@@ -4597,14 +4593,14 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
     const gen=genTasks().filter(isOpen);
     // 10.7 (Oren 6.11): a count always says what it counts: "3 משימות פתוחות", "2 החלטות"
     const tile=(id,pic,name,c)=>h("button",{class:"ptile",type:"button","data-pid":id,onclick:()=>openProj(id)},pic,h("span",{class:"pn"},name),
-      c.open?h("span",{class:"pw"+(c.me||c.asks?"":" soft")},heN(c.open,"משימה פתוחה אחת","משימות פתוחות")):h("span",{class:"pw z"},"אין משימות"),
+      c.open?h("span",{class:"pw"+(c.me||c.asks?"":" soft"),"aria-label":heN(c.open,"משימה פתוחה אחת","משימות פתוחות")},String(c.open)):null,
       h("span",{class:"pd"+(c.asks?"":" off"),"aria-hidden":c.asks?null:"true"},c.asks?heN(c.asks,"החלטה אחת","החלטות"):"–"));
     // 25.94 (dynamic view): projects that wait for him come first as tiles; projects with nothing open are one compact list under them
     const PC=new Map(list.map(p=>[p.id,projCounts(allTopics.filter(t=>t.project===p.id))])),rk=p=>{const c=PC.get(p.id);return c.me||c.asks?0:c.open?1:2;};
     const quiet=[];const live=list.filter(p=>!quiet.includes(p)).sort((a,b)=>rk(a)-rk(b));
     const kids=[
-      projects.length?h("div",{class:"ptiles"},...live.map(p=>tile(p.id,picOf(p,48),p.name||"",PC.get(p.id))),
-        gen.length?tile(GEN_ID,h("span",{class:"pic",style:"background:var(--hero);width:48px;height:48px;border-radius:12px;font-size:26px"},"✻"),"משימות כלליות",projCounts(gen)):null)
+      projects.length?h("div",{class:"ptiles"},...live.map(p=>tile(p.id,picOf(p,68),p.name||"",PC.get(p.id))),
+        gen.length?tile(GEN_ID,h("span",{class:"pic",style:"background:var(--hero);width:68px;height:68px;border-radius:17px;font-size:36px"},"✻"),"משימות כלליות",projCounts(gen)):null)
       :h("div",{class:"empty"},"טוען…"),
       quiet.length?h("div",{class:"dz-grp",role:"heading","aria-level":"3"},h("span",null,"בלי משימות פתוחות")):null,
       quiet.length?h("div",{class:"dz-rest"},quiet.map(p=>h("button",{type:"button","data-pid":p.id,onclick:()=>openProj(p.id)},h("span",{class:"ti","aria-hidden":"true"},picOf(p,24)),h("b",null,p.name||"")))):null].filter(Boolean);
