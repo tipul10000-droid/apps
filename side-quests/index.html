@@ -7999,7 +7999,7 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
       q(".pcur line").setAttribute("x1",px);q(".pcur line").setAttribute("x2",px);
       box.querySelectorAll(".pcur circle").forEach(c=>{const f=c.dataset.f;c.setAttribute("cx",f==="o"||f==="c"?X(Math.min(x,D.now)):px);c.setAttribute("cy",f==="o"||f==="c"?yT(v[f]):yM(v[f]));});
       const put=(cls,txt)=>{rd.querySelector(".pch."+cls+" b").textContent=txt;};
-      put("o",String(v.o));put("c",String(v.c));put("a",fmtNis(v.a));put("e",fmtNis(v.e));put("p",fmtNis(v.p));put("q",fmtNis(v.q));
+      put("o",String(v.o));put("c",String(v.c));const ful=x>=D.now-60000,ce=ful?v.a+D.B.Sw:v.e,cp=ful?ce+D.B.Sp:v.p,cq=ful?cp+D.B.Sq:v.q;put("a",fmtNis(v.a));put("e",fmtNis(ce));put("p",fmtNis(cp));put("q",fmtNis(cq));
       put("d",fut?"בעוד "+progAgo(x-D.now):Math.abs(x-D.now)<36e5*12?"היום":dd(x));
       rd.classList.toggle("fut",fut);
       const rows=[];
