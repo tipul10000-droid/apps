@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <script>/* 21.0: phase-lock every "sqbeat" animation to the wall clock (same in dashboards via dash-sub.js) */(function(){var D=2400;function lk(a){try{if(a.animationName!=="sqbeat")return;var t=document.timeline;if(!t||t.currentTime==null)return;a.startTime=t.currentTime-(Date.now()%D);}catch(e){}}document.addEventListener("animationstart",function(e){if(e.animationName!=="sqbeat"||!e.target.getAnimations)return;e.target.getAnimations({subtree:!!e.pseudoElement}).forEach(lk);},true);})();</script>
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="25.98";window.SQ_BUILD_AT="30.11.2026 22:05";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.0";window.SQ_BUILD_AT="3.12.2026 17:00";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
 /* 8.1: if anything breaks while loading, show the real error on screen (with a reload button) instead of an endless "טוען…" */
 (function(){var shown=false;function bar(msg){if(shown||!document.body||/ResizeObserver|^Script error/.test(String(msg)))return;if(/Load failed|Failed to fetch|NetworkError|offline|aborted|AbortError/i.test(String(msg))||navigator.onLine===false)return;shown=true;var d=document.createElement("div");d.id="sqErr";d.setAttribute("role","alert");
 d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#B3261E;color:#fff;border-radius:14px;padding:12px 14px;font:15px/1.4 var(--f-body);direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.3)";
@@ -2394,8 +2394,12 @@ body.q-fun .imenu,body.q-ai .imenu,body.q-fun .ibar,body.q-ai .ibar{display:none
 #statM .pch.d i{display:none}
 #statM .pch b{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #statM .pch.i b{color:#2f6fde}#statM .pch.s b{color:#e07b00}#statM .pch.a b{color:#7b4fd6}#statM .pch.c b{color:#1f9d55}
-#statM .pread.fut .pch.o b,#statM .pread.fut .pch.c b{opacity:.45}
-#statM .pread.fut .pch.d b{color:#7b4fd6}
+#statM .pwrap{display:flex;flex-direction:column;gap:6px}
+#statM .pread.m{grid-template-columns:repeat(4,1fr)}
+#statM .pread.m .pch span{font-size:11.5px}#statM .pread.m .pch b{font-size:14.5px}
+#statM .pch.a b{color:#1f9d55}#statM .pch.e b{color:#c77d00}#statM .pch.p b{color:#2f6fde}#statM .pch.q b{color:#6b7c93}
+#statM .pwrap.fut .pch.o b,#statM .pwrap.fut .pch.c b{opacity:.45}
+#statM .pwrap.fut .pch.d b{color:#7b4fd6}
 #statM .pgsvg{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
 #statM .pgsvg svg{display:block;width:100%;height:auto;overflow:visible}
 #statM .pgsvg .pl{fill:none;stroke-linejoin:round;stroke-linecap:round}
@@ -2760,7 +2764,13 @@ html.desk .stbtn{max-height:none}
 #statM .ssmn b{font-family:"Rubik",var(--f-display);font-size:21px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
 #statM .ssmn.big b{font-size:36px;letter-spacing:-.5px}
 #statM .ssmn small{font-size:12.5px;color:var(--muted)}
-#statM .ssmn.s b{color:#1f9d55}#statM .ssmn.e b{color:#c77d00}#statM .ssmn.p b{color:#6b7c93}
+#statM button.ssmn{position:relative;border:0;font:inherit;color:inherit;cursor:pointer;min-height:96px;justify-content:center}
+#statM .ssmn.big{cursor:default}
+#statM .ssmn .ar{position:absolute;top:8px;inset-inline-end:10px;font-style:normal;font-size:13px;color:var(--muted);transition:transform .2s}
+#statM .ssmn[aria-expanded="true"] .ar{transform:rotate(180deg)}
+#statM .ssmn[aria-expanded="true"]{background:var(--sunk)}
+#statM .ssmn.s b{color:#1f9d55}#statM .ssmn.w b{color:#c77d00}#statM .ssmn.p b{color:#2f6fde}#statM .ssmn.q b{color:#6b7c93}
+#statM .sshd{padding:10px 14px 2px;font-size:13px;color:var(--muted)}
 #statM .sslists{grid-column:1/-1;background:var(--surface);display:flex;flex-direction:column}
 #statM .ssmore{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;background:none;border:0;font:inherit;font-size:15px;color:inherit;cursor:pointer;padding:0 14px}
 #statM .ssmore+.ssmore,#statM .sslist+.ssmore{border-top:1px solid var(--line)}
@@ -7917,6 +7927,16 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
   // money_saved is "received" unless money_kind:"save" (a one-off discount); money_months caps a monthly saving (default: open-ended).
   const PROG_R={"1M":1,"3M":3,"6M":6,"1Y":12,"5Y":60},PMON=30.44*86400000;
   let progR=(()=>{try{const v=localStorage.getItem("sq_prog_r");return PROG_R[v]?v:"1Y";}catch(e){return "1Y";}})(),progCur=null;
+  // 26.0 (Oren 3.12.2026): four money categories. real = already in the pocket/bank/card; waiting = money_expected (submitted, only waiting
+  // for payment); process = money_potential with money_stage:"process" (started, not finished); potential = money_potential not started.
+  // Grand total of the four = the app's economic value. Future graph lands waiting ~1 month, process ~3, potential ~9 (estimates).
+  function moneyBuckets(){
+    const {MT,real}=statsData(),sum=(L,f)=>L.reduce((n,t)=>n+f(t),0);
+    const R=MT.filter(t=>real(t)>0||+t.money_monthly>0),W=MT.filter(t=>+t.money_expected>0),
+      pp=MT.filter(t=>+t.money_potential>0),Pr=pp.filter(t=>t.money_stage==="process"),Po=pp.filter(t=>t.money_stage!=="process");
+    return {R,W,Pr,Po,Sr:sum(R,real),Sw:sum(W,t=>+t.money_expected||0),Sp:sum(Pr,t=>+t.money_potential||0),Sq:sum(Po,t=>+t.money_potential||0)};
+  }
+  const PLAND={w:1,p:3,q:9};
   function progData(){
     const T=allTopics.filter(t=>!t._deleted&&!isFun(t)),P=s=>Date.parse(s||"")||0;
     const cOf=t=>P(t.created_at),dOf=t=>P(t.done_at||t.updated_at);
@@ -7925,14 +7945,16 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
     const one=T.filter(t=>+t.money_saved>0&&!moneyOut(t)).map(t=>({at:P(t.money_at)||dOf(t)||cOf(t),t,v:+t.money_saved,k:t.money_kind==="save"?"s":"i"}));
     const rec=T.filter(t=>+t.money_monthly>0&&P(t.money_at)&&!moneyOut(t)).map(t=>({a:P(t.money_at),m:+t.money_monthly,n:+t.money_months>0?+t.money_months:Infinity,t}));
     const now=Date.now(),d0=new Date(Math.min(now,...op.map(e=>e.at),...one.map(e=>e.at)));d0.setHours(0,0,0,0);
-    return {op:op.sort((a,b)=>a.at-b.at),cl:cl.sort((a,b)=>a.at-b.at),one:one.sort((a,b)=>a.at-b.at),rec,x0:d0.getTime(),now};
+    return {op:op.sort((a,b)=>a.at-b.at),cl:cl.sort((a,b)=>a.at-b.at),one:one.sort((a,b)=>a.at-b.at),rec,x0:d0.getTime(),now,B:moneyBuckets()};
   }
   function progVals(D,x){
     const n=(L)=>{let c=0;for(const e of L){if(e.at<=x)c++;else break;}return c;};
     const mo=r=>Math.min(r.n,Math.max(0,Math.floor((x-r.a)/PMON)));
     let i=0,s=0;for(const e of D.one)if(e.at<=x){if(e.k==="i")i+=e.v;else s+=e.v;}
     for(const r of D.rec)s+=r.m*mo(r);
-    const tx=Math.min(x,D.now);return {o:n(D.op.filter(e=>e.at<=tx)),c:n(D.cl.filter(e=>e.at<=tx)),i,s,a:i+s};
+    const tx=Math.min(x,D.now),a=i+s,fu=x>D.now;
+    const e=a+(fu&&x>=D.now+PLAND.w*PMON?D.B.Sw:0),p=e+(fu&&x>=D.now+PLAND.p*PMON?D.B.Sp:0),q=p+(fu&&x>=D.now+PLAND.q*PMON?D.B.Sq:0);
+    return {o:n(D.op.filter(e=>e.at<=tx)),c:n(D.cl.filter(e=>e.at<=tx)),i,s,a,e,p,q};
   }
   function progSec(){
     const D=progData(),end=D.now+PROG_R[progR]*PMON,W=340,HM=128,G0=150,HT=74,H=G0+HT+20,mid=W/2;
@@ -7941,37 +7963,39 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
     // breakpoints: every event and every monthly accrual inside the range
     const B=new Set([...D.op,...D.cl,...D.one].map(e=>e.at));
     D.rec.forEach(r=>{for(let k=1;k<=Math.min(r.n,PROG_R["5Y"]+24);k++){const b=r.a+k*PMON;if(b>end)break;B.add(b);}});
+    Object.values(PLAND).forEach(m=>B.add(D.now+m*PMON));
     const bp=[...B].filter(b=>b>D.x0&&b<=end).sort((a,b)=>a-b);
     const vEnd=progVals(D,end),vNow=progVals(D,D.now);
-    const mM=Math.max(100,vEnd.a)*1.08,mT=Math.max(5,vNow.o)*1.1;
+    const mM=Math.max(100,vEnd.q)*1.08,mT=Math.max(5,vNow.o)*1.1;
     const yM=v=>4+HM-v/mM*HM,yT=v=>G0+HT-v/mT*HT;
     const path=(f,y,from,to)=>{let x=from,d="M"+X(x).toFixed(1)+" "+y(f(progVals(D,x))).toFixed(1);
       for(const b of bp){if(b<=from||b>to)continue;d+="H"+X(b).toFixed(1)+"V"+y(f(progVals(D,b))).toFixed(1);}return d+"H"+X(to).toFixed(1);};
-    const S=[["i","#2f6fde",2],["s","#e07b00",2],["a","#7b4fd6",3.2]];
+    const CL={a:"#1f9d55",e:"#c77d00",p:"#2f6fde",q:"#8a94a6"},S=[["a",CL.a,3.2]],SF=[["q",CL.q,2],["p",CL.p,2],["e",CL.e,2]];
     let svg="";
     const k=v=>v>=1e6?Math.round(v/1e5)/10+"M":v>=1e4?Math.round(v/1e3)+"K":v>=1e3?Math.round(v/100)/10+"K":String(Math.round(v));
     [0.5,1].forEach(f=>{svg+=`<line x1="0" x2="${W}" y1="${yM(mM*f/1.08)}" y2="${yM(mM*f/1.08)}" class="pg"/><text x="2" y="${yM(mM*f/1.08)-3}" class="pt">₪${k(mM*f/1.08)}</text>`;});
     svg+=`<line x1="0" x2="${mid}" y1="${yT(vNow.o)}" y2="${yT(vNow.o)}" class="pg"/><text x="2" y="${yT(vNow.o)-3}" class="pt">${vNow.o}</text>`;
     svg+=`<line x1="0" x2="${W}" y1="${4+HM}" y2="${4+HM}" class="pb"/><line x1="0" x2="${W}" y1="${G0+HT}" y2="${G0+HT}" class="pb"/>`;
     svg+=`<rect x="${mid}" y="0" width="${mid}" height="${4+HM}" class="pf"/><line x1="${mid}" x2="${mid}" y1="0" y2="${G0+HT}" class="ptd"/>`;
+    SF.forEach(([f,c,w])=>{svg+=`<path d="${path(v=>v[f],yM,D.now,end)}" stroke="${c}" stroke-width="${w}" class="pl" stroke-dasharray="5 4"/>`;});
     S.forEach(([f,c,w])=>{svg+=`<path d="${path(v=>v[f],yM,D.x0,D.now)}" stroke="${c}" stroke-width="${w}" class="pl"/><path d="${path(v=>v[f],yM,D.now,end)}" stroke="${c}" stroke-width="${w}" class="pl" stroke-dasharray="5 4"/>`;});
     [["o","#9aa5b1"],["c","#1f9d55"]].forEach(([f,c])=>{svg+=`<path d="${path(v=>v[f],yT,D.x0,D.now)}" stroke="${c}" stroke-width="2.4" class="pl"/>`;});
-    D.one.forEach(e=>{svg+=`<circle cx="${X(e.at)}" cy="${yM(progVals(D,e.at).a)}" r="3.2" fill="#7b4fd6"/>`;});
-    D.rec.forEach(r=>{if(r.a<=end)svg+=`<circle cx="${X(r.a)}" cy="${yM(progVals(D,r.a).a)}" r="3.6" fill="#fff" stroke="#e07b00" stroke-width="2"/>`;});
+    D.one.forEach(e=>{svg+=`<circle cx="${X(e.at)}" cy="${yM(progVals(D,e.at).a)}" r="3.2" fill="#1f9d55"/>`;});
+    D.rec.forEach(r=>{if(r.a<=end)svg+=`<circle cx="${X(r.a)}" cy="${yM(progVals(D,r.a).a)}" r="3.6" fill="#fff" stroke="#1f9d55" stroke-width="2"/>`;});
     const dd=ms=>{const d=new Date(ms);return d.getDate()+"."+(d.getMonth()+1)+"."+String(d.getFullYear()).slice(2);};
     svg+=`<text x="1" y="${H-4}" class="pt">${dd(D.x0)}</text><text x="${mid}" y="${H-4}" class="pt tm" text-anchor="middle">היום</text><text x="${W-1}" y="${H-4}" class="pt" text-anchor="end">${dd(end)}</text>`;
-    svg+=`<g class="pcur"><line y1="0" y2="${G0+HT}"/>${S.map(([f,c])=>`<circle r="4.5" fill="${c}" data-f="${f}"/>`).join("")}<circle r="4" fill="#1f9d55" data-f="c"/><circle r="4" fill="#9aa5b1" data-f="o"/></g>`;
+    svg+=`<g class="pcur"><line y1="0" y2="${G0+HT}"/>${[...S,...SF].map(([f,c])=>`<circle r="4.5" fill="${c}" data-f="${f}"/>`).join("")}<circle r="4" fill="#1f9d55" data-f="c"/><circle r="4" fill="#9aa5b1" data-f="o"/></g>`;
     const box=h("div",{class:"pgsvg",dir:"ltr",html:`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="גרף התקדמות: משימות וכסף לאורך הזמן">${svg}</svg>`});
     const chip=(c,cls,l)=>h("div",{class:"pch "+cls},h("span",null,h("i",{style:"background:"+c}),l),h("b",null,"")); 
-    const rd=h("div",{class:"pread"},chip("#9aa5b1","o","＋ נפתחו"),chip("#1f9d55","c","✓ נסגרו"),chip("transparent","d","📅"),
-      chip("#2f6fde","i","💵 נכנס"),chip("#e07b00","s","🔁 נחסך"),chip("#7b4fd6","a","∑ ביחד"));
+    const rd=h("div",{class:"pwrap"},h("div",{class:"pread"},chip("#9aa5b1","o","＋ נפתחו"),chip("#1f9d55","c","✓ נסגרו"),chip("transparent","d","📅")),
+      h("div",{class:"pread m"},chip(CL.a,"a","בפועל"),chip(CL.e,"e","+ ממתין"),chip(CL.p,"p","+ בתהליך"),chip(CL.q,"q","+ פוטנציאל")));
     const log=h("div",{class:"plog"});
     const set=x=>{x=Math.max(D.x0,Math.min(end,x));progCur=x>=D.now-60000&&x<=D.now+60000?null:x;
       const v=progVals(D,x),fut=x>D.now+60000,px=X(x),q=s=>box.querySelector(s);
       q(".pcur line").setAttribute("x1",px);q(".pcur line").setAttribute("x2",px);
       box.querySelectorAll(".pcur circle").forEach(c=>{const f=c.dataset.f;c.setAttribute("cx",f==="o"||f==="c"?X(Math.min(x,D.now)):px);c.setAttribute("cy",f==="o"||f==="c"?yT(v[f]):yM(v[f]));});
       const put=(cls,txt)=>{rd.querySelector(".pch."+cls+" b").textContent=txt;};
-      put("o",String(v.o));put("c",String(v.c));put("i",fmtNis(v.i));put("s",fmtNis(v.s));put("a",fmtNis(v.a));
+      put("o",String(v.o));put("c",String(v.c));put("a",fmtNis(v.a));put("e",fmtNis(v.e));put("p",fmtNis(v.p));put("q",fmtNis(v.q));
       put("d",fut?"בעוד "+progAgo(x-D.now):Math.abs(x-D.now)<36e5*12?"היום":dd(x));
       rd.classList.toggle("fut",fut);
       const rows=[];
@@ -7979,6 +8003,7 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
         const one=D.one.filter(e=>e.at<=x);
         D.rec.filter(r=>r.a<=x).map(r=>({r,n:Math.min(r.n,Math.max(0,Math.floor((x-r.a)/PMON)))})).sort((a,b)=>b.r.m*b.n-a.r.m*a.n).forEach(({r,n})=>
           rows.push(h("button",{type:"button",class:"plr s",onclick:()=>{closeModal();openTask(r.t.id);}},h("span",{class:"pd"},"🔁"),h("span",{class:"pt2"},h("span",null,r.t.title||""),h("small",null,fmtNis(r.m)+" × "+n+" חודשים")),h("b",null,fmtNis(r.m*n)))));
+        [["w","⏳","ממתין לכסף",D.B.Sw],["p","⚙️","בתהליך",D.B.Sp],["q","💭","פוטנציאל",D.B.Sq]].forEach(([k,ic,l,v])=>{if(v>0&&x>=D.now+PLAND[k]*PMON)rows.unshift(h("div",{class:"plr"},h("span",{class:"pd"},ic),h("span",{class:"pt2"},h("span",null,l),h("small",null,"הערכה: כ-"+PLAND[k]+(PLAND[k]===1?" חודש":" חודשים")+" מהיום")),h("b",null,"+"+fmtNis(v))));});
         const oi=one.reduce((s,e)=>s+e.v,0);
         if(oi)rows.push(h("div",{class:"plr"},h("span",{class:"pd"},"💵"),h("span",{class:"pt2"},h("span",null,"חד-פעמי עד היום"),h("small",null,one.length+" פריטים")),h("b",null,fmtNis(oi))));
       }else{
@@ -7994,12 +8019,12 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
     box.addEventListener("pointermove",e=>{if(drag||e.pointerType==="mouse")at(e);});
     ["pointerup","pointercancel"].forEach(n=>box.addEventListener(n,()=>{drag=false;}));
     const rng=h("div",{class:"prng"},...Object.keys(PROG_R).map(r=>h("button",{type:"button","aria-pressed":r===progR?"true":"false",
-      onclick:e=>{progR=r;try{localStorage.setItem("sq_prog_r",r);}catch(_){}progCur=D.now+PROG_R[r]*PMON;e.currentTarget.closest(".prog").replaceWith(progSec());}},r)));
-    const M=D.rec.reduce((n,r)=>n+(r.a<=end?r.m:0),0),days=Math.max(1,Math.round((D.now-D.x0)/864e5));
+      onclick:e=>{progR=r;try{localStorage.setItem("sq_prog_r",r);}catch(_){}progCur=null;e.currentTarget.closest(".prog").replaceWith(progSec());}},r)));
+    const M0=0,M=D.rec.reduce((n,r)=>n+(r.a<=end?r.m:0),0),days=Math.max(1,Math.round((D.now-D.x0)/864e5));
     const sum=h("div",{class:"sqhint"},"מאז "+dd(D.x0)+" ("+days+" ימים): נפתחו "+vNow.o+", נסגרו "+vNow.c+", נכנס או נחסך "+fmtNis(vNow.a)+
-      (M?". חיסכון קבוע "+fmtNis(M)+" בחודש ("+fmtNis(M*12)+" בשנה), נומינלי בלי תשואה":"")+".");
+      (M?". חיסכון קבוע "+fmtNis(M)+" בחודש ("+fmtNis(M*12)+" בשנה), נומינלי בלי תשואה":"")+". הקווים המקווקווים הם תחזית: כסף שממתין לתשלום ≈ חודש, מה שבתהליך ≈ 3 חודשים, פוטנציאל ≈ 9 חודשים. הערכה בלבד, לא הבטחה.");
     const wrap=h("div",{class:"prog"},rd,box,rng,sum,log);
-    set(progCur==null?D.now:Math.min(progCur,end));
+    set(progCur==null?end:Math.min(progCur,end));
     return wrap;
   }
   function progAgo(ms){const m=Math.round(ms/PMON);return m>=12?(m%12?Math.round(m/12*10)/10:m/12)+(m>=24?" שנים":" שנה"):m>=1?m+(m===1?" חודש":" חודשים"):Math.max(1,Math.round(ms/864e5))+" ימים";}
@@ -8030,9 +8055,7 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
     const logs=t=>Array.isArray(t.log)?t.log:[];
     const touched=from=>T.filter(t=>logs(t).some(x=>(Date.parse(x.at||"")||0)>=from)||cOf(t)>=from||dOf(t)>=from&&(t.status==="done"||t.status==="promoted")).length;
     const steps=T.reduce((n,t)=>n+stepsOf(t).filter(x=>x.done).length,0);
-    const saved=MT.filter(t=>+t.money_saved>0||+t.money_monthly>0),exp=MT.filter(t=>+t.money_expected>0),pot=MT.filter(t=>+t.money_potential>0);
-    const sum=(L,f)=>L.reduce((n,t)=>n+f(t),0);
-    const E=sum(exp,t=>+t.money_expected||0),P=sum(pot,t=>+t.money_potential||0),M=sum(MT,t=>+t.money_monthly||0);
+    const sum=(L,f)=>L.reduce((n,t)=>n+f(t),0),B=moneyBuckets(),M=sum(MT,t=>+t.money_monthly||0),TOT=B.Sr+B.Sw+B.Sp+B.Sq;
     // last 8 weeks (Sun-Sat): closed vs opened
     const nW=Math.min(8,Math.floor((wk0-first)/(7*86400000))+1),W=[];for(let i=nW-1;i>=0;i--){const a=wk0-i*7*86400000,b=a+7*86400000;W.push({a,c:closed.filter(t=>dOf(t)>=a&&dOf(t)<b).length,o:opened.filter(t=>cOf(t)>=a&&cOf(t)<b).length});}
     const mx=Math.max(1,...W.map(w=>Math.max(w.c,w.o)));
@@ -8043,29 +8066,28 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
       h("small",{class:"d"},i===W.length-1?"השבוע":dm(w.a)))));
     const byQ={};closed.forEach(t=>{const q=questOf(t);byQ[q]=(byQ[q]||0)+1;});
     const qs=Object.keys(byQ).sort((a,b)=>byQ[b]-byQ[a]);
-    const val=(t,k)=>k==="s"?real(t):+t[k==="e"?"money_expected":"money_potential"]||0;
+    const val=(t,k)=>k==="s"?real(t):k==="w"?+t.money_expected||0:+t.money_potential||0;
     const amt=(t,k)=>k==="s"&&+t.money_monthly>0&&!real(t)?"🔁 "+fmtNis(t.money_monthly)+" בחודש":fmtNis(val(t,k));
     const mRow=(t,k)=>h("button",{class:"ssm",type:"button",onclick:()=>{closeModal();openTask(t.id);}},
       h("span",{class:"t"},t.title||""),t.money_note?h("small",null,t.money_note):null,h("b",null,amt(t,k)));
     const list=(L,k)=>L.slice().sort((a,b)=>val(b,k)-val(a,k)||(+b.money_monthly||0)-(+a.money_monthly||0)).map(t=>mRow(t,k));
-    const tg=(k,label,n)=>h("button",{class:"ssmore",type:"button","data-pin":"st:"+k,"aria-expanded":statOpen===k?"true":"false",onclick:()=>{statOpen=statOpen===k?null:k;renderStats();}},h("span",null,label),h("span",{class:"c"},String(n),h("i",{"aria-hidden":"true"},statOpen===k?"▴":"▾")));
+    const CATS=[["s","✅ התקבל בפועל","בכיס, בעו״ש או בכרטיס",B.Sr,B.R],["w","⏳ ממתין לכסף","הוגש, רק מחכים לתשלום",B.Sw,B.W],
+      ["p","⚙️ בתהליך","התחלנו ולא סיימנו",B.Sp,B.Pr],["q","💭 פוטנציאל","יש מקור, עוד לא התחלנו",B.Sq,B.Po]];
+    const tile=([k,l,sub,v,L])=>h("button",{class:"ssmn "+k,type:"button","data-pin":"st:"+k,"aria-expanded":statOpen===k?"true":"false",
+      onclick:()=>{statOpen=statOpen===k?null:k;renderStats();}},
+      h("span",null,l),h("b",null,fmtNis(v)),
+      h("small",null,k==="s"&&M>0?"🔁 "+fmtNis(M)+" בחודש":L.length+" פריטים"),h("i",{class:"ar","aria-hidden":"true"},"▾"));
+    const open=CATS.find(c=>c[0]===statOpen);
     const hd=(t,...x)=>h("div",{class:"sssub"},h("span",null,t),...x);
     const row=(l,a)=>[h("div",{class:"l"},l),...a.map((v,i)=>h("div",{class:"v"+(i===3?" all":"")},String(v)))];
-    const lists=[saved.length?tg("s","✅ מה נכנס או נחסך",saved.length):null,
-      statOpen==="s"?h("div",{class:"sslist sqgrow"},...list(saved,"s")):null,
-      exp.length?tg("e","⏳ מה בדרך",exp.length):null,
-      statOpen==="e"?h("div",{class:"sslist sqgrow"},...list(exp,"e")):null,
-      pot.length?tg("p","💭 מה עוד אפשר להשיג",pot.length):null,
-      statOpen==="p"?h("div",{class:"sslist sqgrow"},...list(pot,"p")):null].filter(Boolean);
     const m=modal("statM",
       h("div",{class:"sthead"},h("h2",null,h("span",{class:"tg"},"PROGRESS REPORT"),h("b",{dir:"ltr"},"SIDE QUEST ",h("i",null,"STATISTICS"))),
         h("button",{class:"px",type:"button","aria-label":"סגור",onclick:closeModal},"×")),
       h("div",{class:"stbody"},
         h("div",{class:"ssmoney"},
-          h("div",{class:"ssmn s big"},h("span",null,"✅ בפועל · נכנס או נחסך"),h("b",null,fmtNis(S)),M>0?h("small",null,"🔁 "+fmtNis(M)+" בחודש · "+fmtNis(M*12)+" בשנה"):null),
-          h("div",{class:"ssmn e"},h("span",null,"⏳ בדרך"),h("b",null,fmtNis(E))),
-          h("div",{class:"ssmn p"},h("span",null,"💭 פוטנציאלי"),h("b",null,fmtNis(P))),
-          lists.length?h("div",{class:"sslists"},...lists):null),
+          h("div",{class:"ssmn big"},h("span",null,"💰 התועלת הכלכלית של האפליקציה"),h("b",null,fmtNis(TOT)),h("small",null,"סך כל ארבע הקטגוריות, בפועל ובעתיד")),
+          ...CATS.map(tile),
+          open?h("div",{class:"sslists sqgrow"},h("div",{class:"sshd"},open[1]+" · "+open[2]),h("div",{class:"sslist"},...list(open[4],open[0]))):null),
         hd("📈 ההתקדמות מאז ההתחלה"),
         progSec(),
         hd("⚡ פעילות"),
