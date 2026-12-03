@@ -7233,7 +7233,7 @@ ${P.map(row).join("\n")}`;
   function calTasks(iso){if(!window.SQPersonal||abMode())return [];try{return SQPersonal.tasks(calEv,iso||ilDate(),{prof:calProf,places:calPlaces,loc:loc.on&&loc.last?{lat:loc.last.la,lng:loc.last.lo,at:new Date(loc.last.at).toISOString(),label:"המיקום שלך"}:calLoc,day:window.SQWorkCal?SQWorkCal.day:null});}catch(e){return [];}}
   var wcMeta=null,waConn=null,cfPing=null,cfReq=null,cfBusy=0;
   const CN_ICON={};document.querySelectorAll(".sbar .cx").forEach(x=>{CN_ICON[x.dataset.c]=x.querySelector("svg");});
-  const GM_SLOTS=[493,793,1153];
+  const GM_SLOTS=[511,1051]; // sweep 08:31 + 17:31 (since 26.11.2026, was 5 a day)
   function gmLastAt(){const R=gmReqs(),last=R.find(x=>x.status==="done");return Math.max(Date.parse((gmScan&&gmScan.last_at)||"")||0,Date.parse((last&&(last.done_at||last.at))||"")||0);}
   // 22.2 (Oren 18.11.2026): a tap on Gmail / location in the connections panel refreshes it in place, no extra screen.
   let gmQAt=0;
