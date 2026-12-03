@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <script>/* 21.0: phase-lock every "sqbeat" animation to the wall clock (same in dashboards via dash-sub.js) */(function(){var D=2400;function lk(a){try{if(a.animationName!=="sqbeat")return;var t=document.timeline;if(!t||t.currentTime==null)return;a.startTime=t.currentTime-(Date.now()%D);}catch(e){}}document.addEventListener("animationstart",function(e){if(e.animationName!=="sqbeat"||!e.target.getAnimations)return;e.target.getAnimations({subtree:!!e.pseudoElement}).forEach(lk);},true);})();</script>
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.1";window.SQ_BUILD_AT="3.12.2026 19:20";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.2";window.SQ_BUILD_AT="3.12.2026 19:50";window.SQ_SCI={"quest": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-quest.shortcut%3Fv%3D2&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%A7%D7%95%D7%95%D7%A1%D7%98", "share": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-share.shortcut%3Fv%3D2&name=%D7%9C-SQ", "where": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fside-location.shortcut%3Fv%3D1&name=%D7%A1%D7%99%D7%99%D7%93%20%D7%9C%D7%95%D7%A7%D7%99%D7%99%D7%A9%D7%9F", "claude": "shortcuts://import-shortcut?url=https%3A%2F%2Ftipul10000-droid.github.io%2Fapps%2Fside-quests%2Fshortcuts%2Fsq-claude.shortcut%3Fv%3D1&name=SQ%20Claude"};
 /* 8.1: if anything breaks while loading, show the real error on screen (with a reload button) instead of an endless "טוען…" */
 (function(){var shown=false;function bar(msg){if(shown||!document.body||/ResizeObserver|^Script error/.test(String(msg)))return;if(/Load failed|Failed to fetch|NetworkError|offline|aborted|AbortError/i.test(String(msg))||navigator.onLine===false)return;shown=true;var d=document.createElement("div");d.id="sqErr";d.setAttribute("role","alert");
 d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#B3261E;color:#fff;border-radius:14px;padding:12px 14px;font:15px/1.4 var(--f-body);direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.3)";
@@ -2263,10 +2263,18 @@ body.q-fun .topbtns>.tb:not(.tundo):not(.tset):not(.tchat),body.q-ai .topbtns>.t
 #aiTiles{margin-top:4px}
 #aiTiles .ptiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 @media (min-width:640px){#aiTiles .ptiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#aiTiles .ptile{border:0;border-radius:0;height:192px;background:var(--surface)}
+#aiTiles .ptiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+#aiTiles .ptile{border:0;border-radius:0;height:116px;gap:4px;padding:6px 4px;background:var(--surface);overflow:hidden}
+#aiTiles .ptile .pic{width:44px!important;height:44px!important;border-radius:11px!important;font-size:24px!important}
+#aiTiles .ptile .pd.off{display:none}
+#aiTiles .ptile .pn{font-size:12.5px;height:2.4em;line-height:1.2}
+#aiTiles .ptile .pw{font-size:11px;padding:2px 7px}
+#aiTiles .ptile .pw.z{font-size:11px}
+#aiTiles .ptile .pd{font-size:11px;height:1.2em}
+#aiTiles .ptile:last-child:nth-child(3n+1){grid-column:1/-1}
+@media (max-height:720px){#aiTiles .ptile{height:96px}#aiTiles .ptile .pic{width:34px!important;height:34px!important;font-size:19px!important}#aiTiles .ptile .pn{font-size:11.5px}}
 #aiTiles .ptile>*{flex-shrink:0}
 #aiTiles .ptile:active{background:var(--sunk)}
-#aiTiles .ptile:last-child:nth-child(odd){grid-column:1/-1}
 /* 11.7 (Oren 6.11): a row that opens into several tasks (group) must not look like a task. Tinted strip, stack icon
    in the circle's column, smaller bold title, count pill. Same height open or closed: only the content below moves. */
 .fold>summary{background:var(--sunk);min-height:50px;padding:0 14px 0 14px;font-size:15px;font-weight:700;color:var(--ink);gap:10px}
@@ -4589,14 +4597,14 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
     const gen=genTasks().filter(isOpen);
     // 10.7 (Oren 6.11): a count always says what it counts: "3 משימות פתוחות", "2 החלטות"
     const tile=(id,pic,name,c)=>h("button",{class:"ptile",type:"button","data-pid":id,onclick:()=>openProj(id)},pic,h("span",{class:"pn"},name),
-      c.open?h("span",{class:"pw"+(c.me||c.asks?"":" soft")},heN(c.open,"משימה פתוחה אחת","משימות פתוחות")):h("span",{class:"pw z"},"✓ אין משימות פתוחות"),
+      c.open?h("span",{class:"pw"+(c.me||c.asks?"":" soft")},heN(c.open,"משימה פתוחה אחת","משימות פתוחות")):h("span",{class:"pw z"},"אין משימות"),
       h("span",{class:"pd"+(c.asks?"":" off"),"aria-hidden":c.asks?null:"true"},c.asks?heN(c.asks,"החלטה אחת","החלטות"):"–"));
     // 25.94 (dynamic view): projects that wait for him come first as tiles; projects with nothing open are one compact list under them
     const PC=new Map(list.map(p=>[p.id,projCounts(allTopics.filter(t=>t.project===p.id))])),rk=p=>{const c=PC.get(p.id);return c.me||c.asks?0:c.open?1:2;};
-    const quiet=list.length>4?list.filter(p=>rk(p)===2):[];const live=list.filter(p=>!quiet.includes(p)).sort((a,b)=>rk(a)-rk(b));
+    const quiet=[];const live=list.filter(p=>!quiet.includes(p)).sort((a,b)=>rk(a)-rk(b));
     const kids=[
-      projects.length?h("div",{class:"ptiles"},...live.map(p=>tile(p.id,picOf(p,72),p.name||"",PC.get(p.id))),
-        gen.length?tile(GEN_ID,h("span",{class:"pic",style:"background:var(--hero);width:72px;height:72px;border-radius:18px;font-size:38px"},"✻"),"משימות כלליות",projCounts(gen)):null)
+      projects.length?h("div",{class:"ptiles"},...live.map(p=>tile(p.id,picOf(p,48),p.name||"",PC.get(p.id))),
+        gen.length?tile(GEN_ID,h("span",{class:"pic",style:"background:var(--hero);width:48px;height:48px;border-radius:12px;font-size:26px"},"✻"),"משימות כלליות",projCounts(gen)):null)
       :h("div",{class:"empty"},"טוען…"),
       quiet.length?h("div",{class:"dz-grp",role:"heading","aria-level":"3"},h("span",null,"בלי משימות פתוחות")):null,
       quiet.length?h("div",{class:"dz-rest"},quiet.map(p=>h("button",{type:"button","data-pid":p.id,onclick:()=>openProj(p.id)},h("span",{class:"ti","aria-hidden":"true"},picOf(p,24)),h("b",null,p.name||"")))):null].filter(Boolean);
