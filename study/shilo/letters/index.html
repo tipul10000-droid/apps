@@ -92,9 +92,9 @@ main{padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex
 
 <script src="audio/list.js?v=3"></script>
 <script src="pics.js?v=1"></script>
-<script src="../squishies.js?v=3"></script>
+<script src="../squishies.js?v=4"></script>
 <script src="../../guess.js?v=1"></script>
-<script src="../../sqsound.js?v=17"></script>
+<script src="../../sqsound.js?v=18"></script>
 <script src="../../effort.js?v=1"></script>
 <script src="../../track.js?v=9"></script>
 <script>
@@ -109,10 +109,13 @@ const G=[
 [['כ','כַּף','כַּ','כַּדּוּר',['כַּ','דּוּר'],'⚽','kadur'],['ק','קוֹף','קוֹ','קוֹף',['קוֹף'],'🐒','kof'],['ח','חֵית','חָ','חָתוּל',['חָ','תוּל'],'🐱','chatul'],['צ','צָדִי','צָ','צָב',['צָב'],'🐢','tzav'],['ע','עַיִן','עֵ','עֵץ',['עֵץ'],'🌳','etz'],['ט','טֵית','טְ','טְרַקְטוֹר',['טְרַק','טוֹר'],'🚜','tractor']],
 [['ז','זַיִן','זֶ','זֶבְּרָה',['זֶבְּ','רָה'],'🦓','zebra'],['י','יוֹד','יָ','יָד',['יָד'],'✋','yad'],['ו','וָו','וֶ','וֶרֶד',['וֶ','רֶד'],'🌹','vered'],['ה','הֵא','הַ','הַר',['הַר'],'⛰️','har']]];
 const IT=[],BY={};G.forEach((g,gi)=>g.forEach(r=>{const o={l:r[0],nm:r[1],snd:r[2],w:r[3],syl:r[4],e:r[5],pk:r[6],g:gi};IT.push(o);BY[o.l]=o}));
-const N=IT.length,LEARN=3;// 3 תשובות נכונות בניסיון ראשון = האות נלמדה
+const N=IT.length,LEARN=3;
+const QW='בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה',QS='אֵיזוֹ אוֹת עוֹשָׂה אֶת הַצְּלִיל';// השאלות החדשות (4.12.2026)// 3 תשובות נכונות בניסיון ראשון = האות נלמדה
 // זוגות שקל להתבלבל ביניהם: לא שמים אותם יחד כששתי אפשרויות בלבד
 const CONF=['דר','בכ','הח','וז','וי','גנ','כפ','טמ','סם','עצ'];
 const conf=(a,b)=>CONF.some(p=>p.includes(a)&&p.includes(b));
+// אותיות עם אותו צליל: בשאלות על הצליל (wrd, snd) אף פעם לא יחד, כי שתיהן נכונות באוזן
+const SAMES=['טת','כק','אע','חכ','סש','בו'],sameS=(a,b)=>SAMES.some(p=>p.includes(a)&&p.includes(b));
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function fresh(){const w={};IT.forEach(x=>w[x.l]={s:0,c:0,err:0});return{v:1,pts:0,att:0,okc:0,cc:0,rounds:0,w,started:new Date().toISOString()}}
@@ -175,15 +178,17 @@ function buildRound(){const av=avail(),seen=av.filter(x=>S.w[x.l].s),nw=av.filte
     if(intro&&q.filter(z=>z.it===intro).length<3&&r<.5)it=intro;
     else if(weak.length&&r<.8)it=pick(weak);else it=pick(pool);
     const ts=['pic','let'];// בלי שאלת מחיאות כפיים (פישוט, אורן 10.11.2026)
-    let t=pick(ts);const last=q[q.length-1];if(last&&last.it===it&&last.t===t)t=t==='pic'?'let':'pic';
+    // שאלות חדשות (אורן 4.12.2026) על אות שכבר נלמדה: wrd = שומעים מילה ורואים תמונה, באיזו אות היא מתחילה; snd = שומעים צליל, איזו אות עושה אותו. רק כשההקלטה של השאלה קיימת.
+    if(learned(it)){if(AMAP[QW])ts.push('wrd');if(AMAP[QS])ts.push('snd')}
+    let t=pick(ts);const last=q[q.length-1];if(last&&last.it===it&&last.t===t)t=ts[(ts.indexOf(t)+1)%ts.length];
     q.push({t,it})}
   return q}
 function startRound(){R={q:buildRound(),i:0,ok:0};nextQ()}
 function nextQ(){if(R.i>=R.q.length)return endRound();CUR=R.q[R.i];TRY=0;LOCK=false;render()}
 function dots(){return '<div class="dots">'+R.q.map((_,i)=>`<i class="${i<R.i?'d':''}${i===R.i?' c':''}"></i>`).join('')+'</div>'}
 
-function others(it,n,key){// מסיחים: אותיות אחרות (שנפתחו קודם, ואם אין מספיק גם מהקבוצה הבאה), בלי זוגות מבלבלים
-  let c=IT.filter(x=>x!==it&&x[key]!==it[key]&&(gOpen(x.g)||x.g<=it.g+1)&&!(n<=1&&conf(x.l,it.l)));
+function others(it,n,key,ear){// מסיחים: אותיות אחרות (שנפתחו קודם, ואם אין מספיק גם מהקבוצה הבאה), בלי זוגות מבלבלים
+  let c=IT.filter(x=>x!==it&&x[key]!==it[key]&&(gOpen(x.g)||x.g<=it.g+1)&&!(n<=1&&conf(x.l,it.l))&&!(ear&&sameS(x.l,it.l)));
   const s=c.filter(x=>S.w[x.l].s);const o=shuf(s).concat(shuf(c.filter(x=>!S.w[x.l].s)));return o.slice(0,n)}
 
 // התשובות מוסתרות (visibility, תופסות מקום) עד שהילה מסיימת לשאול; בהשמעה חוזרת ובזמן משוב הן נעולות.
@@ -198,10 +203,10 @@ function render(){const it=CUR.it,c=$('card');
     opts=shuf([it].concat(others(it,n-1,'snd')));
     ask=()=>['אֵיזוֹ תְּמוּנָה מַתְחִילָה בַּצְּלִיל',300,it.snd];
     c.innerHTML=dots()+`<div class="mid"><div class="pic">👂</div><button class="say" id="rp" type="button">🔊</button></div><div class="fb" id="fb"></div><div class="opts${n>2?' o3':''} wait" id="op">${opts.map((x,i)=>`<button class="opt" data-i="${i}" type="button">${x.e}</button>`).join('')}</div><div class="btns" style="visibility:hidden"></div>`}
-  else{// רואים תמונה ושומעים את שם האות, בוחרים את האות
-    opts=shuf([it].concat(others(it,n-1,'l')));
-    ask=()=>['אֵיפֹה הָאוֹת',it.nm];
-    c.innerHTML=dots()+`<div class="mid"><div class="pic">${it.e}</div><button class="say" id="rp" type="button">🔊</button></div><div class="fb" id="fb"></div><div class="opts${n>2?' o3':''} wait" id="op">${opts.map((x,i)=>`<button class="opt lt" data-i="${i}" type="button">${x.l}</button>`).join('')}</div><div class="btns" style="visibility:hidden"></div>`}
+  else{// let: רואים תמונה ושומעים את שם האות, בוחרים את האות. wrd: רואים תמונה ושומעים את המילה. snd: שומעים רק את הצליל.
+    opts=shuf([it].concat(others(it,n-1,CUR.t==='snd'?'snd':'l',CUR.t==='wrd'||CUR.t==='snd')));
+    ask=()=>CUR.t==='wrd'?[QW,250,it.w]:CUR.t==='snd'?[QS,250,it.snd]:['אֵיפֹה הָאוֹת',it.nm];
+    c.innerHTML=dots()+`<div class="mid"><div class="pic">${CUR.t==='snd'?'👂':it.e}</div><button class="say" id="rp" type="button">🔊</button></div><div class="fb" id="fb"></div><div class="opts${n>2?' o3':''} wait" id="op">${opts.map((x,i)=>`<button class="opt lt" data-i="${i}" type="button">${x.l}</button>`).join('')}</div><div class="btns" style="visibility:hidden"></div>`}
   const q=()=>{hold(true);if(window.StudyGuess)StudyGuess.q({audio:true});say(ask(),()=>{$('op').classList.remove('wait');hold(false);if(window.StudyGuess)StudyGuess.heard()})};
   $('rp').onclick=()=>{ac();if(!$('op').classList.contains('done'))q()};q();
   $('op').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(LOCK){if(window.StudyGuess&&!$('op').classList.contains('done'))StudyGuess.tap();return}ac();const i=+b.dataset.i;
@@ -235,11 +240,13 @@ function paint(it,fromRound){const c=$('card');const fill=(COL[it.pk]||[]).slice
 
 // ---------- סקווישים ----------
 const SQS=ShiloSquishies.list,SQS2=ShiloSquishies.list2,SQS3=ShiloSquishies.list3,aura=ShiloSquishies.aura,uaura=ShiloSquishies.uaura,ALLSQ=ShiloSquishies.all;
-const baseDone=()=>SQS.every(x=>SQ.includes(x.id)),supDone=()=>baseDone()&&SQS2.every(x=>SQ.includes(x.id)),sqEvery=()=>supDone()?50:baseDone()?12:6,sqN=()=>ALLSQ.filter(x=>SQ.includes(x.id)).length,sqSvg=s=>`<svg viewBox="0 0 100 100">${s.svg}</svg>`;
+// שורה 4 🚒 רכבי עבודה (אורן 4.12.2026): נפתחת אחרי הסופר, כל אחד על 12 תשובות נכונות, וקודמת לאולטרה שעוד חסרים
+const SQS4=ShiloSquishies.list4||[];
+const baseDone=()=>SQS.every(x=>SQ.includes(x.id)),supDone=()=>baseDone()&&SQS2.every(x=>SQ.includes(x.id)),moreLeft=()=>supDone()&&SQS4.some(x=>!SQ.includes(x.id)),sqEvery=()=>moreLeft()?12:supDone()?50:baseDone()?12:6,sqN=()=>ALLSQ.filter(x=>SQ.includes(x.id)).length,sqSvg=s=>`<svg viewBox="0 0 100 100">${s.svg}</svg>`;
 let CURSQ=null,SQCB=null;
 function maybeSquishy(cb,first){if(!first||(window.StudyGuess&&!StudyGuess.reward()))return cb();S.cc=(S.cc||0)+1;if(S.cc>=sqEvery()){S.cc=0;save();SQCB=cb;setTimeout(squishy,500)}else cb()}
-function squishy(){const L=supDone()?SQS3:baseDone()?SQS2:SQS;let s=L.find(x=>!SQ.includes(x.id));const isNew=!!s;if(!s)s=pick(L);
-  $('sqtt').textContent=s.ult?(isNew?'💎 אולטרה סקווישי חדש! 💎':'💎 אולטרה סקווישי!'):s.sup?(isNew?'⭐ סופר סקווישי חדש! ⭐':'⭐ סופר סקווישי!'):(isNew?'סקווישי חדש! 🎉':'סקווישי! 🎉');
+function squishy(){const L=moreLeft()?SQS4:supDone()?SQS3:baseDone()?SQS2:SQS;let s=L.find(x=>!SQ.includes(x.id));const isNew=!!s;if(!s)s=pick(L);
+  $('sqtt').textContent=s.veh?(isNew?'🚒 רכב עבודה חדש! 🚒':'🚒 רכב עבודה!'):s.ult?(isNew?'💎 אולטרה סקווישי חדש! 💎':'💎 אולטרה סקווישי!'):s.sup?(isNew?'⭐ סופר סקווישי חדש! ⭐':'⭐ סופר סקווישי!'):(isNew?'סקווישי חדש! 🎉':'סקווישי! 🎉');
   if(isNew){SQ.push(s.id);LS.set('shilo_sq',SQ)}
   CURSQ=s.id;$('sqimg').innerHTML=sqSvg(s);$('sqname').textContent=s.n+(isNew?'':' (שוב!)');$('sqdesc').textContent=s.d;$('sqok').textContent='לארגז! 🧰';const im=$('sqimg');im.style.animation='none';void im.offsetWidth;im.style.animation='';
   $('sqov').classList.add('on');confetti(70);SND.win();setTimeout(()=>sqSound(s.id),700);upd();report()}
@@ -248,7 +255,7 @@ $('sqok').onclick=()=>{$('sqov').classList.remove('on');if(SQCB){const f=SQCB;SQ
 function sqCol(){const ev=sqEvery(),left=ev-(S.cc||0);
   $('sqct').textContent=`אספת ${sqN()} מתוך ${ALLSQ.length} · עוד ${left} תשובות נכונות לסקווישי הבא`+(window.StudyGuess&&!StudyGuess.reward()?` · 🤔 הפרסים עצורים בגלל ניחושים: עוד ${StudyGuess.stat().need} תשובות נכונות במחשבה`:'');$('sqpb').style.width=((S.cc||0)/ev*100)+'%';
   const cl=s=>s.ult?' ult':s.sup?' sup':'';const tile=s=>SQ.includes(s.id)?`<div class="own${cl(s)}" data-id="${s.id}">${sqSvg(s)}</div>`:`<div class="lock${cl(s)}">${sqSvg({svg:s.svg.split(aura).join('').split(uaura).join('')})}</div>`;
-  $('sqg').innerHTML=`<div class="sqhd">${ShiloSquishies.rows[0]}</div>`+SQS.map(tile).join('')+`<div class="sqhd">${ShiloSquishies.rows[1]}</div>`+SQS2.map(tile).join('')+`<div class="sqhd">${ShiloSquishies.rows[2]}</div>`+SQS3.map(tile).join('')+(window.StudyEffort?StudyEffort.row('shilo'):'');$('sqcol').classList.add('on')}
+  $('sqg').innerHTML=`<div class="sqhd">${ShiloSquishies.rows[0]}</div>`+SQS.map(tile).join('')+`<div class="sqhd">${ShiloSquishies.rows[1]}</div>`+SQS2.map(tile).join('')+`<div class="sqhd">${ShiloSquishies.rows[2]}</div>`+SQS3.map(tile).join('')+`<div class="sqhd">${ShiloSquishies.rows[3]}</div>`+SQS4.map(tile).join('')+(window.StudyEffort?StudyEffort.row('shilo'):'');$('sqcol').classList.add('on')}
 $('sqb').onclick=sqCol;$('sqcx').onclick=()=>$('sqcol').classList.remove('on');
 $('sqg').onclick=ev=>{const d=ev.target.closest('.own');if(!d)return;const s=ALLSQ.find(x=>x.id===d.dataset.id)||(window.StudyEffort&&StudyEffort.find(d.dataset.id));if(!s)return;CURSQ=s.id;sqSound(s.id);$('sqtt').textContent=s.eff?'💝 פרס מאמץ מאבא ואמא':s.ult?'האולטרה סקווישי שלך 💎':s.sup?'הסופר סקווישי שלך ⭐':'הסקווישי שלך 🧰';$('sqimg').innerHTML=sqSvg(s);$('sqname').textContent=s.n;$('sqdesc').textContent=s.d;$('sqok').textContent='חזרה לארגז';const im=$('sqimg');im.style.animation='none';void im.offsetWidth;im.style.animation='';$('sqov').classList.add('on')};
 
