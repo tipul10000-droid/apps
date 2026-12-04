@@ -29,6 +29,7 @@ Rows (6.0): one circle to finish + title + one quiet line + at most one chip. Ch
 | `shopping.html` | Purchases research dashboard (9.7): one card per purchase (options, comparison, where cheapest incl. Amazon.it, reviews, YouTube, 5-experts council button). Data in `sidequests/shopping` (one doc per purchase + `_meta`). |
 | `fh-logo.png` | Frame Horizon logo for its Fun Quest card. |
 | `supabase/schema.sql` | Tables and RPC functions (no secrets). Enough to rebuild the backend. |
+| `supabase/door.sql` | The write door `sq_door(jsonb)` (4.12.2026): the one entry for Claude-side writes. One call updates a task's headline (all four fields together), its log, the owner's exact words (`said`), the dashboard docs that point at the task, and returns a receipt read back from the table. Refuses a write that leaves a linked dashboard doc untouched. Also keeps the journal of what the owner said (`sq_docs` app `sq_journal`, mirrored to `settings/journal_pending` for items not filed yet). Closed to anon and authenticated; the app keeps using `sq_open` / `sq_put`. Ops and fields are documented at the top of the file. |
 
 ## Run locally
 
