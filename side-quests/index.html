@@ -4958,8 +4958,8 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
         shareId===t.id?sharePanel(t):null,
         h("div",{class:"f-foot"},
           h("button",{type:"button","aria-pressed":shareId===t.id?"true":"false",onclick:()=>{shareId=shareId===t.id?null:t.id;shareMode="task";renderList();}},"שיתוף"),
-          canWrite&&!open?h("button",{type:"button",onclick:()=>patch(t,{status:"active"},"הוחזר לפתוחות")},"החזר"):null,
-          canWrite&&t.status!=="archived"?h("button",{type:"button",onclick:()=>{openId=null;patch(t,{status:"archived"},"הועבר לארכיון");}},"לארכיון"):null,
+          canWrite&&!open?h("button",{type:"button",onclick:()=>patch(t,{status:"active",...openHead(t)},"הוחזר לפתוחות")},"החזר"):null,
+          canWrite&&t.status!=="archived"?h("button",{type:"button",onclick:()=>{openId=null;patch(t,{status:"archived",...closeHead(t)},"הועבר לארכיון");}},"לארכיון"):null,
           canWrite?h("button",{class:"danger",type:"button",onclick:e=>del(t,e.currentTarget)},"מחיקה"):null))));
   }
   function shareText(t,mode){
@@ -5149,7 +5149,12 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
       return ln("🗓️","היום","אין עוד דיונים");}
     if(n.m>=1110&&(n.d<=3||n.d===6)){let l="";try{l=wcLine(addDays(ilDate(),1));}catch(e){}if(l)return ln("🌙","מחר בעבודה",l);}
     return null;}
-  function markDone(t){if(openId===t.id)openId=null;patch(t,{status:"done",done_at:new Date().toISOString(),done_win:curWin().id},"בוצע ✓ (עבר ל״בוצעו״)");} // 7.3: done_win teaches which window really closes what
+  // 26.5 (Oren 4.12.2026, "SQ never contradicts itself"): a closed task says nothing is left. Closing clears waiting_for / next_step
+  // (149 closed tasks still showed a "next step") and keeps them in closed_head, so "החזר" brings them back. A recurring task keeps
+  // its lines: it reopens by itself on its day.
+  function closeHead(t){if(t.recur||!(t.waiting_for||t.next_step))return {};return {waiting_for:"",next_step:"",closed_head:{waiting_for:t.waiting_for||"",next_step:t.next_step||""}};}
+  function openHead(t){const c=t.closed_head;if(!c||t.waiting_for||t.next_step)return {};return {waiting_for:c.waiting_for||"",next_step:c.next_step||"",closed_head:null};}
+  function markDone(t){if(openId===t.id)openId=null;patch(t,{status:"done",done_at:new Date().toISOString(),done_win:curWin().id,...closeHead(t)},"בוצע ✓ (עבר ל״בוצעו״)");} // 7.3: done_win teaches which window really closes what
 
   // fun zone: topics marked fun / kind "fun" / tag "fun question" live here, not in the task list
   function isFun(t){return !!t.fun||t.kind==="fun"||(Array.isArray(t.tags)&&t.tags.includes("fun question"));}
@@ -8127,7 +8132,7 @@ Do NOT include: any text, letters, logos, UI elements, people, animals, building
       return h("div",{class:"arow"+(op?" op":"")},
         h("button",{type:"button",class:"ah","aria-expanded":op?"true":"false",onclick:()=>{archOpen=op?null:t.id;renderSettings();}},h("span",{class:"ae"},ico(qe(t))),h("span",{class:"at"},t.title||""),h("span",{class:"ad"},when(t.updated_at))),
         op?h("div",{class:"ab"},txt?h("div",{class:"sqhint"},txt):null,h("div",{class:"acts2"},
-          canWrite?h("button",{type:"button",onclick:()=>{archOpen=null;patch(t,{status:"active"},"הוחזר מהארכיון");setTimeout(renderSettings,50);}},"↩︎ החזר למשימות"):null,
+          canWrite?h("button",{type:"button",onclick:()=>{archOpen=null;patch(t,{status:"active",...openHead(t)},"הוחזר מהארכיון");setTimeout(renderSettings,50);}},"↩︎ החזר למשימות"):null,
           c?h("button",{type:"button",onclick:()=>window.open(c,"_blank","noopener")},"💬 לשיחה"):null)):null);};
     const dRow=d=>{const u=safeUrl(d.url||"");
       return h("div",{class:"arow"},h("button",{type:"button",class:"ah",onclick:()=>{closeModal();openDash(d.id);}},
