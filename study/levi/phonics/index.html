@@ -112,8 +112,8 @@ main{padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex
 <div class="ov" id="gdov"><div class="pn" style="text-align:center"><div style="font-size:46px">🏅</div><h2 id="gdt"></h2><p id="gdp"></p><button class="btn" id="gdy" type="button">⏱️ למבחן של דקה</button><button class="btn soft" style="width:100%;margin-top:8px" id="gdn" type="button">אחר כך, ממשיכים</button></div></div>
 
 <script src="../../lia/phonics/audio/list.js?v=1"></script>
-<script src="../squishies.js?v=1"></script>
-<script src="../../sqsound.js?v=17"></script>
+<script src="../squishies.js?v=2"></script>
+<script src="../../sqsound.js?v=18"></script>
 <script src="../../effort.js?v=1"></script>
 <script src="../../track.js?v=9"></script>
 <script src="../../guess.js?v=1"></script>
@@ -198,8 +198,21 @@ const ALLW=[...new Set(BW.flat().concat(['p|i|g','r|i|ng']))].filter(w=>AUD.has(
 const CVC=ALLW.map(w=>w.split('|')).filter(u=>u.length===3&&u.every(x=>x.length===1));
 const VOW=['a','e','i','o','u'];
 const endW=it=>CVC.filter(u=>u[2]===it.id),midW=it=>VOW.includes(it.id)?CVC.filter(u=>u[1]===it.id):[],readW=it=>ALLW.map(w=>w.split('|')).filter(u=>EMO[u.join('')]&&u.includes(it.id));
+// שאלות נוספות בשלב החיזוק (אורן 4.12.2026, ללביא בלבד: build.py הופך את NEWQ ל-1 ב-levi/phonics. אצל ליה כבוי, והשיעור שלה לא משתנה).
+// rhy = איזו מילה מתחרזת (אותו סוף), cnt = כמה צלילים יש במילה (sh/ch/th/ng/ai... = צליל אחד), spell = איזו כתיבה נכונה (אותה מילה, צליל אחד מוחלף בצליל מבלבל). רק מילים מוקלטות.
+const NEWQ=1;
+const VU=new Set(['a','e','i','o','u','ai','oa','oo','ar','or','er','ou','oi']),UW=ALLW.map(w=>w.split('|')),isE=u=>u.length===4&&u[3]==='e';
+const vIx=u=>u.findIndex(x=>VU.has(x)),rime=u=>{const i=vIx(u);return i<0?'':u.slice(i).join('')};
+const rhW=it=>UW.filter(u=>u[vIx(u)]===it.id&&UW.some(v=>v!==u&&rime(v)===rime(u))),cntW=it=>UW.filter(u=>!isE(u)&&u.includes(it.id)&&u.length>=2&&u.length<=4);
+const CONS='bcdfghjklmnprstvwz'.split('');
+function misSp(u,id){const i=u.indexOf(id);const alt=Array.isArray(CONF[id])?CONF[id].slice():(CONF[id]||'').split('').filter(Boolean);
+  const more=id.length>1?['sh','ch','th','ng','ai','oa','oo','ar','or','er','ou','oi'].filter(x=>VU.has(x)===VU.has(id)):VOW.includes(id)?VOW:CONS;
+  const c=[...new Set(alt.concat(shuf(more)))].filter(x=>x!==id&&x.length===id.length),good=u.join(''),out=[];
+  for(const x of c){const v=u.slice();v[i]=x;const w=v.join('');if(w!==good&&!out.includes(w))out.push(w);if(out.length>=2)break}return out}
+const spW=it=>UW.filter(u=>!isE(u)&&u.includes(it.id)&&misSp(u,it.id).length>=2);
 function pickType(it){const m=S.w[it.id].m||0,easy=['hear','see'],hard=[];if(it.g<5&&it.id!=='x'&&it.id!=='ng')easy.push('pic');if(it.he)easy.push('heb');
   if(endW(it).length)hard.push('end','end','end');if(midW(it).length)hard.push('mid','mid');if(readW(it).length)hard.push('read');
+  if(NEWQ){if(rhW(it).length)hard.push('rhy','rhy');if(cntW(it).length)hard.push('cnt');if(spW(it).length)hard.push('spell','spell')}
   return pick(hard.length&&(m>=1||Math.random()<.6)?hard:easy)}
 function nextM(){S.mt=(S.mt||0)+1;
   if(S.mt%40===0&&!$('sqov').classList.contains('on')){$('gdt').textContent='⏱️ זמן למבחן דקה!';$('gdp').innerHTML='כל הצלילים, 60 שניות. נראה אם השיא שלך עולה 🚀';$('gdov').classList.add('on');SND.win()}
@@ -243,24 +256,28 @@ function render(){ANS=false;SEL=null;const c=$('card'),m=CUR.mode,it=CUR.it;let 
     $('nx').onclick=()=>{if(ANS)return goNext();checkBuild()};setTimeout(()=>word(w),300);return}
   // שאלות בחירה
   let ask,mid,opts,cls='';
-  if(m==='end'||m==='mid'||m==='read'){const L=m==='end'?endW(it):m==='mid'?midW(it):readW(it);const u=pick(L);CUR.w=u.join('');}
+  CUR.ans=null;if(m==='end'||m==='mid'||m==='read'||m==='rhy'||m==='cnt'||m==='spell'){const L=m==='end'?endW(it):m==='mid'?midW(it):m==='read'?readW(it):m==='rhy'?rhW(it):m==='cnt'?cntW(it):spW(it);const u=pick(L);CUR.w=u.join('');CUR.u=u;if(m==='read')CUR.ans=CUR.w}
   if(m==='end'){ask='הקשב למילה. באיזו אות היא נגמרת?';mid=`<button class="say lg" id="rp" type="button">🔊</button>`;opts=shuf([it].concat(shuf(IT.filter(x=>x.id.length===1&&!VOW.includes(x.id)&&x.id!=='x'&&x.snd!==it.snd)).slice(0,3)));}
   else if(m==='mid'){ask='הקשב למילה. איזה צליל שומעים באמצע שלה?';mid=`<button class="say lg" id="rp" type="button">🔊</button>`;opts=shuf([it].concat(shuf(VOW.filter(v=>v!==it.id)).slice(0,3).map(v=>BY[v])));}
   else if(m==='read'){ask='קרא את המילה באנגלית, ובחר את התמונה שמתאימה לה.';mid=`<div class="big" dir="ltr" style="text-transform:none">${esc(CUR.w)}</div>`;
     const oth=shuf(Object.keys(EMO).filter(x=>x!==CUR.w&&ALLW.some(w=>w.split('|').join('')===x))).sort((a,b)=>(b.length===CUR.w.length)-(a.length===CUR.w.length)).slice(0,2);
     opts=shuf([CUR.w].concat(oth)).map(x=>({id:it.id,w:x}));}
+  else if(m==='rhy'){const u=CUR.u,r=rime(u),mate=pick(UW.filter(v=>v!==u&&rime(v)===r)).join(''),oth=shuf(UW.filter(v=>rime(v)!==r&&v.join('')!==CUR.w)).slice(0,2).map(v=>v.join(''));CUR.ans=mate;CUR.rm=r;
+    ask='הקשב למילה. איזו מהמילים כאן מתחרזת איתה, כלומר נגמרת באותו צליל?';mid=`<button class="say lg" id="rp" type="button">🔊</button>`;opts=shuf([mate].concat(oth)).map(x=>({id:it.id,w:x,t:x}))}
+  else if(m==='cnt'){CUR.ans=String(CUR.u.length);ask='הקשב למילה ופרק אותה לצלילים, צליל אחרי צליל. כמה צלילים יש בה?';mid=`<button class="say lg" id="rp" type="button">🔊</button>`;opts=['2','3','4'].map(x=>({id:it.id,w:x,t:x}))}
+  else if(m==='spell'){CUR.ans=CUR.w;ask='הקשב למילה. איזו מהמילים כאן כתובה נכון?';mid=EMO[CUR.w]?`<div class="pic" style="font-size:54px">${EMO[CUR.w]}</div><button class="say" id="rp" type="button">🔊 לשמוע שוב</button>`:`<button class="say lg" id="rp" type="button">🔊</button>`;opts=shuf([CUR.w].concat(misSp(CUR.u,it.id))).map(x=>({id:it.id,w:x,t:x}))}
   else if(m==='hear'){ask='הקשב לצליל. איזו אות עושה את הצליל הזה?';mid=`<button class="say lg" id="rp" type="button">🔊</button>`;opts=shuf([it].concat(distract(it,3)));}
   else if(m==='see'){ask='איזה צליל עושה האות הזאת? לחץ על כל כפתור כדי לשמוע, ובחר את הנכון.';mid=`<div class="big">${esc(it.show)}</div>`;opts=shuf([it].concat(distract(it,2)));cls='snd'}
   else if(m==='pic'){ask='הקשב למילה והסתכל בתמונה. באיזו אות מתחילה המילה?';mid=`<div class="pic" style="font-size:64px">${it.pic}</div><button class="say" id="rp" type="button">🔊 לשמוע שוב</button>`;opts=shuf([it].concat(distract(it,3)));}
   else{ask='איזו אות בעברית עושה את אותו צליל כמו האות באנגלית?';mid=`<div class="big">${esc(it.show)}</div><button class="say" id="rp" type="button">🔊 הצליל</button>`;opts=shuf([it].concat(distract(it,3,'he')));cls='he'}
   h=head(TEST?'⏱️ <span id="tmr">60</span> · '+TEST.ok+' נכונות':allL()?'⭐ חיזוק':S.w[it.id].s==='done'?'🔁 חזרה':'🎯 תרגול',TEST?'tst':'')+`<div class="ask">${ask}</div><div class="mid">${mid}</div>
-  <div class="opts${opts.length===3?' o3':''}">${opts.map((o,i)=>`<button class="opt ${cls}" type="button" data-id="${o.id}"${o.w?` data-w="${o.w}" style="font-size:40px"`:''}>${o.w?EMO[o.w]:m==='see'?'🔊 '+(i+1):m==='heb'?esc(o.he):esc(lbl(o))}</button>`).join('')}</div>
+  <div class="opts${opts.length===3?' o3':''}">${opts.map((o,i)=>`<button class="opt ${cls}" type="button" data-id="${o.id}"${o.w?` data-w="${o.w}"${o.t==null?' style="font-size:40px"':''}`:''}>${o.t!=null?esc(o.t):o.w?EMO[o.w]:m==='see'?'🔊 '+(i+1):m==='heb'?esc(o.he):esc(lbl(o))}</button>`).join('')}</div>
   <div class="fb" id="fb"></div><div class="btns"><button class="btn" id="nx" type="button" style="visibility:${m==='see'?'visible':'hidden'}"${m==='see'?' disabled':''}>${m==='see'?'זה הצליל!':'הבא ←'}</button></div>`;
   c.innerHTML=h;if($('tx'))$('tx').onclick=endTest;
   const play=()=>{if(m==='pic')word(it.word);else if(CUR.w&&m!=='build')word(CUR.w);else sound(it)};if($('rp'))$('rp').onclick=play;
   c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ANS)return;const o=BY[b.dataset.id];
     if(m==='see'){c.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));SEL=o;sound(o);$('nx').disabled=false;return}
-    const ok=m==='read'?b.dataset.w===CUR.w:o.snd===it.snd;
+    const ok=CUR.ans!=null?b.dataset.w===CUR.ans:o.snd===it.snd;
     // זיהוי ניחושים (אורן 13.11.2026), לא במבחן הדקה: התשובה לא מתקבלת, ההודעה של הילה, ואותה שאלה שוב
     if(!TEST&&window.StudyGuess&&StudyGuess.chk(ok,()=>render()))return;
     answer(ok,b)});
@@ -273,7 +290,7 @@ function addPts(p){S.pts+=p;popTxt('+'+p+' ⭐')}
 function maybeSquishy(){if(window.StudyGuess&&!StudyGuess.reward())return;S.cc=(S.cc||0)+1;if(S.cc>=sqEvery()){S.cc=0;setTimeout(squishy,900)}}
 function showNext(){ANS=true;const n=$('nx');n.style.visibility='visible';n.disabled=false;n.textContent='הבא ←'}
 function answer(ok,b){const it=CUR.it,w=S.w[it.id],fb=$('fb'),c=$('card');ANS=true;
-  const rd=CUR.mode==='read',wq=['end','mid','read'].includes(CUR.mode)?CUR.w:null;c.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(rd?x.dataset.w===CUR.w:BY[x.dataset.id].snd===it.snd)x.classList.add('ok')});
+  const rd=CUR.ans!=null,wq=['end','mid','read','rhy','cnt','spell'].includes(CUR.mode)?CUR.w:null;c.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(rd?x.dataset.w===CUR.ans:BY[x.dataset.id].snd===it.snd)x.classList.add('ok')});
   if(TEST){TEST.n++;if(ok){TEST.ok++;SND.ok()}else{b.classList.add('no');SND.bad()}setTimeout(testNext,ok?350:900);return}
   S.att++;S.T++;
   if(ok){S.okc++;SND.ok();streak(true);addPts(w.s==='done'?2:5);
@@ -286,7 +303,7 @@ function answer(ok,b){const it=CUR.it,w=S.w[it.id],fb=$('fb'),c=$('card');ANS=tr
     if(wq)setTimeout(()=>word(wq),300);
     maybeSquishy()}
   else{b.classList.add('no');SND.bad();streak(false);w.err++;if(w.s==='done'&&allL())w.m=Math.max(0,(w.m||0)-2);else if(w.s==='done'){w.s='learn';w.c=1}else w.c=Math.max(0,(w.c||0)-1);w.due=S.T+2;
-    if(wq){fb.innerHTML=`<div class="t no">${pick(BAD)}</div><div>${CUR.mode==='end'?`<b dir="ltr">${esc(wq)}</b> נגמרת ב-<b dir="ltr">${esc(lbl(it))}</b>`:CUR.mode==='mid'?`באמצע <b dir="ltr">${esc(wq)}</b> שומעים <b dir="ltr">${esc(lbl(it))}</b>`:`זו המילה <b dir="ltr">${esc(wq)}</b> ${EMO[wq]||''}`}</div>`;setTimeout(()=>word(wq),500)}
+    if(wq){fb.innerHTML=`<div class="t no">${pick(BAD)}</div><div>${CUR.mode==='end'?`<b dir="ltr">${esc(wq)}</b> נגמרת ב-<b dir="ltr">${esc(lbl(it))}</b>`:CUR.mode==='mid'?`באמצע <b dir="ltr">${esc(wq)}</b> שומעים <b dir="ltr">${esc(lbl(it))}</b>`:CUR.mode==='rhy'?`<b dir="ltr">${esc(wq)}</b> ו-<b dir="ltr">${esc(CUR.ans)}</b> מתחרזות: שתיהן נגמרות ב-<b dir="ltr">${esc(CUR.rm)}</b>.`:CUR.mode==='cnt'?`ב-<b dir="ltr">${esc(wq)}</b> יש ${CUR.u.length} צלילים: <b dir="ltr">${esc(CUR.u.join(' · '))}</b>`:CUR.mode==='spell'?`כותבים כך: <b dir="ltr">${esc(wq)}</b> ${EMO[wq]||''}`:`זו המילה <b dir="ltr">${esc(wq)}</b> ${EMO[wq]||''}`}</div>`;setTimeout(()=>word(wq),500)}
     else{fb.innerHTML=`<div class="t no">${pick(BAD)}</div><div>הצליל <b dir="ltr">${esc(lbl(it))}</b> נשמע כמו בהתחלה של <b dir="ltr">${esc(it.word)}</b> ${it.pic}</div>`;setTimeout(()=>sound(it,()=>word(it.word)),500)}}
   save();upd();showNext()}
 function checkBuild(){if(window.StudyGuess&&StudyGuess.chk(CUR.got.map(i=>CUR.tiles[i]).join('')===CUR.u.join(''),()=>render()))return;const u=CUR.u,got=CUR.got.map(i=>CUR.tiles[i]),ok=got.join('')===u.join(''),fb=$('fb');ANS=true;S.att++;S.T++;S.bn=(S.bn||0)+1;bLevel(ok);credit(CUR.w.split('|'),ok,u.length===CUR.w.split('|').length?got:null);
@@ -313,16 +330,16 @@ function renderDone(){upd();$('card').innerHTML=head('🏆 סיימת הכל')+`
 
 // ---------- סקווישים (אותה שיטה כמו בהכתבה של דני) ----------
 const SQS=LeviSquishies.list,SQS2=LeviSquishies.list2,SQS3=LeviSquishies.list3,aura=LeviSquishies.aura,uaura=LeviSquishies.uaura,ALLSQ=LeviSquishies.all;
-const baseDone=()=>SQS.every(x=>SQ.includes(x.id)),supDone=()=>baseDone()&&SQS2.every(x=>SQ.includes(x.id)),sqEvery=()=>supDone()?50:baseDone()?12:6,sqOwn=()=>LeviSquishies.owned?LeviSquishies.owned():SQ,sqN=()=>{const o=sqOwn();return ALLSQ.filter(x=>o.includes(x.id)).length},sqSvg=s=>`<svg viewBox="0 0 100 100">${s.svg}</svg>`;
+const MORE=LeviSquishies.more||[],baseDone=()=>SQS.every(x=>SQ.includes(x.id)),supDone=()=>baseDone()&&SQS2.every(x=>SQ.includes(x.id)),moreLeft=()=>supDone()&&MORE.some(x=>!SQ.includes(x.id)),sqEvery=()=>moreLeft()?12:supDone()?50:baseDone()?12:6,sqOwn=()=>LeviSquishies.owned?LeviSquishies.owned():SQ,sqN=()=>{const o=sqOwn();return ALLSQ.filter(x=>o.includes(x.id)).length},sqSvg=s=>`<svg viewBox="0 0 100 100">${s.svg}</svg>`;
 let CURSQ=null;
-function squishy(){const L=supDone()?SQS3:baseDone()?SQS2:SQS;let s=L.find(x=>!SQ.includes(x.id));const isNew=!!s;if(!s)s=pick(L);if(s.ult)$('sqtt').textContent=isNew?'💎 אולטרה סקווישי חדש! 💎':'💎 אולטרה סקווישי!';else if(s.sup)$('sqtt').textContent=isNew?'⭐ סופר סקווישי חדש! ⭐':'⭐ סופר סקווישי!';if(isNew){SQ.push(s.id);LS.set('levi_ph_sq',SQ)}
+function squishy(){const L=moreLeft()?MORE:supDone()?SQS3:baseDone()?SQS2:SQS;let s=L.find(x=>!SQ.includes(x.id));const isNew=!!s;if(!s)s=pick(L);if(MORE.includes(s))$('sqtt').textContent=LeviSquishies.moreT||'סקווישי חדש! 🎉';else if(s.ult)$('sqtt').textContent=isNew?'💎 אולטרה סקווישי חדש! 💎':'💎 אולטרה סקווישי!';else if(s.sup)$('sqtt').textContent=isNew?'⭐ סופר סקווישי חדש! ⭐':'⭐ סופר סקווישי!';if(isNew){SQ.push(s.id);LS.set('levi_ph_sq',SQ)}
   CURSQ=s.id;$('sqimg').innerHTML=sqSvg(s);$('sqname').textContent=s.n+(isNew?'':' (שוב!)');$('sqdesc').textContent=s.d;$('sqok').textContent='לאוסף! 🧱';const im=$('sqimg');im.style.animation='none';void im.offsetWidth;im.style.animation='';
   $('sqov').classList.add('on');SND.pop();upd()}
 $('sqimg').onclick=()=>{const im=$('sqimg');im.classList.remove('squish');void im.offsetWidth;im.classList.add('squish');sqSound(CURSQ)};
 $('sqok').onclick=()=>{$('sqov').classList.remove('on');$('sqtt').textContent='סקווישי חדש! 🎉';SND.click();if(GDQ!==null)setTimeout(()=>groupDone(GDQ),250)};
 function sqRender(){const ev=sqEvery(),left=ev-(S.cc||0),bd=baseDone();
-  $('sqtx').innerHTML=supDone()?'כל הסופר סקווישים אצלך! עכשיו <b>אולטרה סקווישים</b> 💎: כל אחד על <b>50 תשובות נכונות</b>. אלוף!':bd?'כל החבורה אצלך! עכשיו <b>סופר סקווישים</b>: כל אחד על <b>12 תשובות נכונות</b> ⭐':'על כל <b>6 תשובות נכונות</b> מצטרף סקווישי לחבורת הלגו. אחרי 6 נפתחים 6 סופר ⭐ ואחריהם 6 אולטרה 💎 לחץ על סקווישי כדי להכיר אותו.';
-  $('sqct').textContent=`אספת ${sqN()} מתוך ${ALLSQ.length} · עוד ${left} ${left===1?'תשובה נכונה':'תשובות נכונות'} ל${supDone()?'אולטרה ':bd?'סופר ':''}סקווישי הבא`+(window.StudyGuess&&!StudyGuess.reward()?` · 🤔 הפרסים עצורים בגלל ניחושים: עוד ${StudyGuess.stat().need} תשובות נכונות במחשבה`:'');$('sqpb').style.width=((S.cc||0)/ev*100)+'%';
+  $('sqtx').innerHTML=moreLeft()&&LeviSquishies.moreTx?LeviSquishies.moreTx:supDone()?'כל הסופר סקווישים אצלך! עכשיו <b>אולטרה סקווישים</b> 💎: כל אחד על <b>50 תשובות נכונות</b>. אלוף!':bd?'כל החבורה אצלך! עכשיו <b>סופר סקווישים</b>: כל אחד על <b>12 תשובות נכונות</b> ⭐':'על כל <b>6 תשובות נכונות</b> מצטרף סקווישי לחבורת הלגו. אחרי 6 נפתחים 6 סופר ⭐ ואחריהם 6 אולטרה 💎 לחץ על סקווישי כדי להכיר אותו.';
+  $('sqct').textContent=`אספת ${sqN()} מתוך ${ALLSQ.length} · עוד ${left} ${left===1?'תשובה נכונה':'תשובות נכונות'} ל${moreLeft()?'':supDone()?'אולטרה ':bd?'סופר ':''}סקווישי הבא`+(window.StudyGuess&&!StudyGuess.reward()?` · 🤔 הפרסים עצורים בגלל ניחושים: עוד ${StudyGuess.stat().need} תשובות נכונות במחשבה`:'');$('sqpb').style.width=((S.cc||0)/ev*100)+'%';
   const cl=s=>s.bug?' bug':s.ult?' ult':s.sup?' sup':s.trip?' trip':'',OWN=sqOwn();const tile=s=>OWN.includes(s.id)?`<div class="own${cl(s)}" data-id="${s.id}">${sqSvg(s)}</div>`:`<div class="lock${cl(s)}">${sqSvg({svg:s.svg.split(aura).join('').split(uaura).join('').split(LeviSquishies.orb||'\u0000').join('')})}</div>`;
   $('sqg').innerHTML='<div class="sqhd">🧱 חבורת הלגו</div>'+SQS.map(tile).join('')+'<div class="sqhd">⭐ סופר סקווישים</div>'+SQS2.map(tile).join('')+'<div class="sqhd">💎 אולטרה סקווישים</div>'+SQS3.map(tile).join('')+((LeviSquishies.list4||[]).length?'<div class="sqhd">'+LeviSquishies.rows[3]+'</div>'+LeviSquishies.list4.map(tile).join(''):'')+((LeviSquishies.list5||[]).length?'<div class="sqhd">'+LeviSquishies.rows[4]+'</div>'+LeviSquishies.list5.map(tile).join(''):'')+(window.StudyEffort?StudyEffort.row(EK):'')}
 $('sqb').onclick=()=>{sqRender();$('sqcol').classList.add('on')};

@@ -19,7 +19,7 @@ REP = [  # (מה, במה) — כל אחד חייב להופיע במקור, כד
   ('lia_ph_mute.', 'levi_ph_mute.'),
   ('<script src="audio/list.js', '<script src="../../lia/phonics/audio/list.js'),
   ("new Audio('audio/'+f", "new Audio('../../lia/phonics/audio/'+f"),
-  ('<script src="../squishies.js?v=5"></script>', '<script src="../squishies.js?v=1"></script>'),
+  ('<script src="../squishies.js?v=5"></script>', '<script src="../squishies.js?v=2"></script>'),
   ('LiaSquishies', 'LeviSquishies'),
   ("const EK='lia'", "const EK='levi'"),
   ('היי ליה! 🚀', 'היי לביא! 🚀'),
@@ -50,6 +50,7 @@ REP = [  # (מה, במה) — כל אחד חייב להופיע במקור, כד
   ('כל הצוות אצלך!', 'כל החבורה אצלך!'),
   ('שלב 1: לומדת צלילים', 'שלב 1: לומד צלילים'),
   ('🪐', '🧱'),
+  ('const NEWQ=0;', 'const NEWQ=1;'),  # שאלות החיזוק הנוספות (חריזה, ספירת צלילים, כתיבה נכונה) רק אצל לביא (אורן 4.12.2026)
 ]
 for a, b in REP:
     if a not in s: sys.exit('build.py: לא נמצא במקור של ליה: ' + a)
