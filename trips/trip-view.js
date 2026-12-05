@@ -283,6 +283,11 @@
     if (wx.length) H.push('<div class="tp-wxp" data-wxp><div><div class="tp-card tp-wxin"><div class="tp-grid">' +
       wx.map(function (w) { return '<div class="tp-tile"><div class="tp-wx"><span class="e">' + esc(w.e || "⛅") + '</span><div><b>' + esc(w.city) + '</b><span class="tmp">' + esc(w.hi) + "°<small> / " + esc(w.lo) + "°</small></span></div></div><span>" + esc(w.s || "") + "</span></div>"; }).join("") + "</div>" +
       (t.wx_tip ? '<div class="tp-tip">🧥 ' + esc(t.wx_tip) + "</div>" : "") + '<div class="tp-wxs">ממוצע לתאריכים</div></div></div></div>');
+    // ---- a caption line between the top banner and the countdown, kept exactly as written: no em(), no icon swap (Oren 5.12.2026) ----
+    // `cd_cap` in the trip doc; until that field is whitelisted for the shared page, a built-in default per trip, keyed by its hero image
+    var CAPS = { "enh-hero2": "ENHYPEN concert \u0AEE\u208D\u02F6 \u2022. \u2022 \u2445\u208E\u10D0 \u2661\uD83C\uDFA4\u2728\uD83E\uDD79 \uD83C\uDDEE\uD83C\uDDF9" };
+    var cdCap = t.cd_cap || CAPS[t.hero_img] || "";
+    if (cdCap) H.push('<p class="tp-cap noico"><bdi dir="ltr">' + esc(cdCap) + "</bdi></p>");
     // ---- live countdown to take-off, with seconds, at the top of the ticket (planning mode; Oren 21.11.2026) ----
     if (cdOn) {
       H.push('<section class="tp-cd" aria-label="ספירה לאחור"><div class="h">' + ic("plane") + '<span>ההמראה בעוד</span></div><div class="tp-cdg" dir="ltr">' +
