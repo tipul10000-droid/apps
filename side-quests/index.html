@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <script>/* 21.0: phase-lock every "sqbeat" animation to the wall clock (same in dashboards via dash-sub.js) */(function(){var D=2400;function lk(a){try{if(a.animationName!=="sqbeat")return;var t=document.timeline;if(!t||t.currentTime==null)return;a.startTime=t.currentTime-(Date.now()%D);}catch(e){}}document.addEventListener("animationstart",function(e){if(e.animationName!=="sqbeat"||!e.target.getAnimations)return;e.target.getAnimations({subtree:!!e.pseudoElement}).forEach(lk);},true);})();</script>
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.6";window.SQ_BUILD_AT="5.12.2026 16:05";window.SQ_SCI={"quest":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-quest.shortcut","share":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-share.shortcut","where":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-location.shortcut","claude":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-claude.shortcut"};
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.7";window.SQ_BUILD_AT="5.12.2026 22:40";window.SQ_SCI={"quest":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-quest.shortcut","share":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-share.shortcut","where":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-location.shortcut","claude":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-claude.shortcut"};
 /* 8.1: if anything breaks while loading, show the real error on screen (with a reload button) instead of an endless "טוען…" */
 (function(){var shown=false;function bar(msg){if(shown||!document.body||/ResizeObserver|^Script error/.test(String(msg)))return;if(/Load failed|Failed to fetch|NetworkError|offline|aborted|AbortError/i.test(String(msg))||navigator.onLine===false)return;shown=true;var d=document.createElement("div");d.id="sqErr";d.setAttribute("role","alert");
 d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#B3261E;color:#fff;border-radius:14px;padding:12px 14px;font:15px/1.4 var(--f-body);direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.3)";
@@ -3140,6 +3140,54 @@ html.desk .hero .dz-grid{display:flex!important}
 #sqSplash.off .ssD i{--c:#8C979C!important}
 #sqSplash.off .ssT{color:#FFD58A}
 @media (prefers-reduced-motion:reduce){#sqSplash{transition:opacity .2s}#sqSplash.out{transform:none}#sqSplash.ready .ssGo{animation:none}}
+
+/* 26.7 (Oren 5.12.2026): computer layout. (1) 100% looks like the old 125%: the whole desktop frame scales up on wide screens.
+   (2) the closing band (version, credits, statistics) is one slim strip across the bottom, not a phone-style block under the tasks.
+   (3) the left task panel is a centered column; "all details" opens inside it. Phone is untouched (everything is under html.desk). */
+@media (min-width:1800px){html.desk{zoom:1.25}}
+@media (min-width:1400px) and (max-width:1799px){html.desk{zoom:1.12}}
+html.desk{--dfoot:38px}
+html.desk .hero{bottom:var(--dfoot)!important}
+html.desk #deskDet{bottom:var(--dfoot)}
+html.desk .aipg{bottom:var(--dfoot)!important}
+html.desk main{padding-bottom:calc(var(--dfoot) + 24px)!important}
+html.desk body:not(.q-side) main{padding-bottom:calc(var(--dfoot) + 24px)!important}
+html.desk footer.ver.colo,html.desk body:not(.q-side) footer.ver.colo{display:block;position:fixed!important;left:0;right:0;bottom:0;height:var(--dfoot);margin:0!important;padding:0!important;z-index:45;pointer-events:auto;background:#111;container-type:normal}
+html.desk .co-mark{display:none}
+html.desk .co-band{height:100%;padding:0 18px!important;border-top:2px solid #EE8C4F;display:flex;align-items:center}
+html.desk .co-row{display:flex;width:100%;max-width:none;margin:0;gap:24px;justify-content:space-between;align-items:center;grid-template-columns:none}
+html.desk .co-txt{flex-direction:row;align-items:center;gap:26px;flex:1}
+html.desk .colo #ver{flex-direction:row;align-items:baseline;gap:10px;width:auto}
+html.desk .colo #ver b{font-size:15px}
+html.desk .colo #ver span{font-size:11px}
+html.desk .co-cred{flex-direction:row;gap:24px;padding:0;border:0}
+html.desk .co-cred div{flex-direction:row;align-items:baseline;gap:7px}
+html.desk .co-cred dt{font-size:9.5px}
+html.desk .co-cred dd{font-size:12px}
+html.desk .colo .stbtn.img{order:2;flex:none;width:auto;height:26px;padding:0 12px;display:flex;align-items:center;gap:8px;background:#1d1d1d;box-shadow:0 0 0 1px rgba(255,255,255,.16);border-radius:7px;aspect-ratio:auto}
+html.desk .colo .stbtn.img .st-art,html.desk .colo .stbtn.img .st-tag{display:none!important}
+html.desk .colo .stbtn.img .st-txt{position:static;display:flex;flex-direction:row;align-items:center;gap:8px;padding:0;background:none;transform:none}
+html.desk .colo .stbtn.img .st-txt{max-width:none;inset:auto}
+html.desk .colo .stbtn.img .st-txt b{font:700 12px/1 var(--f-display);letter-spacing:.3px;white-space:nowrap;color:#fff}
+html.desk .colo .stbtn.img .st-txt b i{display:inline;margin-left:.3em}
+html.desk .colo .stbtn.img .st-kpi{display:none}
+html.desk .colo .stbtn.img .st-go{position:static;width:auto;height:auto;background:none;color:#EE8C4F;font-size:16px;margin:0}
+html.desk .colo .stbtn.img:hover{background:#262626}
+/* left task panel: one centered column */
+html.desk #deskDet{padding:26px 28px 40px}
+html.desk #deskDet .dd-col{width:100%;max-width:470px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+html.desk #deskDet .dd-meta{text-align:center}
+html.desk #deskDet h2.dd-t{text-align:center;margin:0}
+html.desk #deskDet .drawer{gap:14px}
+html.desk #deskDet .d-line{text-align:center;-webkit-line-clamp:4}
+html.desk #deskDet .d-story{align-self:center}
+html.desk #deskDet .acts{width:100%}
+html.desk #deskDet details.more{border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+html.desk #deskDet details.more>summary{padding:8px 0;font-size:15px}
+html.desk #deskDet .dd-full{display:flex;flex-direction:column;gap:14px;text-align:start}
+html.desk #deskDet .dd-full .tp-sec b{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+html.desk #deskDet .dd-full .tp-sec p{margin:0;font-size:15.5px;line-height:1.55;white-space:pre-wrap}
+html.desk #deskDet .dd-back{align-self:center;border:0;background:transparent;color:var(--accent);font:inherit;font-size:14.5px;font-weight:700;padding:4px 10px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -4901,10 +4949,14 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
       G.done.length?h("div",{class:"s-done",hidden:dOpen?null:""},G.done.map(s=>stepRow(t,s))):null);}
   // 17.5 (Oren 16.11.2026): a task is a line, at most 2-3 short lines inside. Anything longer lives on its own small page.
   function longTask(t){const L=[t.summary,t.stand,t.next_step,t.waiting_for].map(x=>String(x||"")).reduce((a,x)=>a+x.length,0);return L>180||(Array.isArray(t.log)&&t.log.length>4);}
-  function taskPage(t){const sec=(l,v)=>v?h("div",{class:"tp-sec"},h("b",null,l),h("p",null,String(v))):null;const log=Array.isArray(t.log)?[...t.log].reverse():[];
+  function taskSecs(t){const sec=(l,v)=>v?h("div",{class:"tp-sec"},h("b",null,l),h("p",null,String(v))):null;const log=Array.isArray(t.log)?[...t.log].reverse():[];
+    return [sec("איפה זה עומד",t.stand),sec("הצעד הבא",t.next_step),t.status==="waiting_other"?sec("מחכה ל",t.waiting_for):null,sec("תקציר",t.summary),
+        log.length?h("div",{class:"tp-sec"},h("b",null,"היסטוריה"),h("div",{class:"f-log"},log.map(e=>h("div",null,h("b",null,fmtDate((e.at||"").slice(0,10))),e.text||"")))):null];}
+  function taskPage(t){
+    // 26.7 (Oren 5.12.2026): on the computer the full details open in the left task panel, never in a floating window
+    if(deskOn&&deskPane){deskFullId=t.id;deskFill(t);return;}
     modal("tpM",h("div",{class:"lhd"},h("h2",null,t.title||"משימה",h("button",{class:"px",type:"button","aria-label":"סגור",onclick:closeModal},"×"))),
-      h("div",{class:"lbody"},sec("איפה זה עומד",t.stand),sec("הצעד הבא",t.next_step),t.status==="waiting_other"?sec("מחכה ל",t.waiting_for):null,sec("תקציר",t.summary),
-        log.length?h("div",{class:"tp-sec"},h("b",null,"היסטוריה"),h("div",{class:"f-log"},log.map(e=>h("div",null,h("b",null,fmtDate((e.at||"").slice(0,10))),e.text||"")))):null),
+      h("div",{class:"lbody"},...taskSecs(t)),
       h("div",{class:"lft"},h("button",{type:"button",onclick:closeModal},"✓ סגור")));fitSheet(document.getElementById("tpM"),t.id);}
   // 21.x (Oren 17.11.2026): the full-details sheet keeps the side edges of the task frame (the orange card), never edge to edge.
   // The backdrop gets side padding = the task row's distance from each screen edge; no row in view → the page's content column.
@@ -7008,11 +7060,14 @@ ${P.map(row).join("\n")}`;
       let i=rs.findIndex(r=>r.dataset.id===openId);i=i<0?0:Math.max(0,Math.min(rs.length-1,i+(e.key==="ArrowDown"?1:-1)));const r=rs[i];if(r.dataset.id!==openId)r.querySelector(".r-body").click();r.scrollIntoView({block:"nearest"});}
     else if(deskOn&&(e.key==="e"||e.key==="E"||e.key==="ק")&&openId){const c=document.querySelector('main .row.is-open .ck:not(.on):not(.ph)');if(c){e.preventDefault();c.click();}}});
   // 17.0 (Oren 16.11.2026, concept A): desktop frame. Built once; the same nodes move between the phone and desktop spots.
-  var deskOn=false,deskShown=null,deskMoves=[],deskPane=null;
+  var deskOn=false,deskShown=null,deskMoves=[],deskPane=null,deskFullId=null;
   function deskMove(el,to,first){if(!el||!to)return;const m=document.createComment("desk");el.before(m);deskMoves.push([el,m]);first?to.prepend(el):to.append(el);}
   function deskFill(t){if(!deskPane)return;deskShown=t.id;const q=QUESTS[questOf(t)]||{};const SZ={quick:"⚡ מהירה",trip:"🚗 נקודתית",long:"🧭 מתמשכת"};
-    const was=deskPane.dataset.id;deskPane.dataset.id=t.id;
-    deskPane.replaceChildren(h("div",{class:"dd-meta"},[q.e&&(icoT(q.e)+" "+(q.a||"")).trim(),SZ[t.size],STATUS[t.status]].filter(Boolean).join(" · ")),h("h2",{class:"dd-t"},t.title||"(ללא כותרת)"),drawer(t));
+    const was=deskPane.dataset.id;deskPane.dataset.id=t.id;if(deskFullId&&deskFullId!==t.id)deskFullId=null;
+    const meta=h("div",{class:"dd-meta"},[q.e&&(icoT(q.e)+" "+(q.a||"")).trim(),SZ[t.size],STATUS[t.status]].filter(Boolean).join(" · ")),ttl=h("h2",{class:"dd-t"},t.title||"(ללא כותרת)");
+    deskPane.replaceChildren(h("div",{class:"dd-col"},meta,ttl,deskFullId===t.id
+      ?h("div",{class:"dd-full"},h("button",{class:"dd-back",type:"button",onclick:()=>{deskFullId=null;deskFill(t);}},"→ חזרה למשימה"),...taskSecs(t))
+      :drawer(t)));
     if(was!==t.id){deskPane.classList.remove("in");void deskPane.offsetWidth;deskPane.classList.add("in");deskPane.scrollTop=0;}}
   function deskEmpty(){if(!deskOn||!deskPane||deskShown)return;deskPane.dataset.id="";
     deskPane.replaceChildren(h("div",{class:"dd-empty"},h("b",{},"אין משימה פתוחה"),h("span",{},"לחיצה על שורה פותחת אותה כאן"),h("span",{},h("kbd",{},"↑"),"  ",h("kbd",{},"↓")," מעבר בין משימות · ",h("kbd",{},"E")," בוצע")));}
