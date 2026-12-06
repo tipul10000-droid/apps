@@ -182,7 +182,12 @@
   // רענון אוטומטי רק כשיש קוד ואין נעילה. כל קריאה עם קוד שגוי או ריק נספרת כניסיון שגוי
   // (5 כאלה נועלים את כולם ל-30 דקות). זה מה שנעל את אורן: לשונית פתוחה במסך הקוד שרעננה כל 30 שניות.
   var lockTimer = null;
+  // 26.10: a refresh that started before a tap used to bring back the old server data and wipe the tap for a moment
+  // (the evening errands question came back after one answer). Writes made while a refresh is in flight, or still on their way to
+  // the server, are applied again on top of what the refresh returns.
+  var opsLog = [], inflight = [];
   function refresh() {
+    var mark = opsLog.length;
     if (!key) { var e0 = new Error("no key"); e0.badKey = true; e0.noKey = true; if (PIN) pinScreen(""); return Promise.reject(e0); }
     probe();
     return flush().then(function () { return rpc("sq_open"); }).then(function (res) {
@@ -190,6 +195,8 @@
       var rows = res.rows, next = {};
       (rows || []).forEach(function (r) { if (!(r.data && r.data._deleted)) next[r.collection + "/" + r.id] = r.data || {}; });
       queue.forEach(function (o) { applyOp(next, o); }); // changes still waiting stay visible
+      inflight.forEach(function (o) { if (queue.indexOf(o) < 0) applyOp(next, o); });
+      opsLog.slice(mark).forEach(function (o) { applyOp(next, o); });
       var j = JSON.stringify(next);
       loaded = true;
       if (PIN) { try { localStorage.setItem("sq_pin", key); sessionStorage.setItem("sq_pin", key); } catch (x) {} }
@@ -275,9 +282,13 @@
   function enqueue(o) { o.at = new Date().toISOString(); queue.push(o); saveQ(); return 0; }
   function send(o) {
     applyOp(docs, o); lastJson = JSON.stringify(docs); emit(); cachePut();
+    opsLog.push(o); if (opsLog.length > 200) opsLog = opsLog.slice(-100);
     if (queue.length) { enqueue(o); refresh().catch(function () {}); return Promise.resolve(0); }
+    inflight.push(o);
+    var done = function () { inflight = inflight.filter(function (x) { return x !== o; }); };
     return rpc("sq_put", { p_collection: o.c, p_id: o.id, p_data: o.del ? { _deleted: true } : o.d, p_merge: o.del ? false : !!o.m })
-      .then(okPut).then(function (v) { netOk(); return v; }, function (e) {
+      .then(okPut).then(function (v) { done(); netOk(); return v; }, function (e) {
+        done();
         if (soft(e)) { netBad(e); return enqueue(o); }
         refresh().catch(function () {}); throw e;
       });
