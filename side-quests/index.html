@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <script>/* 21.0: phase-lock every "sqbeat" animation to the wall clock (same in dashboards via dash-sub.js) */(function(){var D=2400;function lk(a){try{if(a.animationName!=="sqbeat")return;var t=document.timeline;if(!t||t.currentTime==null)return;a.startTime=t.currentTime-(Date.now()%D);}catch(e){}}document.addEventListener("animationstart",function(e){if(e.animationName!=="sqbeat"||!e.target.getAnimations)return;e.target.getAnimations({subtree:!!e.pseudoElement}).forEach(lk);},true);})();</script>
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.8";window.SQ_BUILD_AT="5.12.2026 23:20";window.SQ_SCI={"quest":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-quest.shortcut","share":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-share.shortcut","where":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-location.shortcut","claude":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-claude.shortcut"};
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.9";window.SQ_BUILD_AT="6.12.2026 14:10";window.SQ_SCI={"quest":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-quest.shortcut","share":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-share.shortcut","where":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-location.shortcut","claude":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-claude.shortcut"};
 /* 8.1: if anything breaks while loading, show the real error on screen (with a reload button) instead of an endless "טוען…" */
 (function(){var shown=false;function bar(msg){if(shown||!document.body||/ResizeObserver|^Script error/.test(String(msg)))return;if(/Load failed|Failed to fetch|NetworkError|offline|aborted|AbortError/i.test(String(msg))||navigator.onLine===false)return;shown=true;var d=document.createElement("div");d.id="sqErr";d.setAttribute("role","alert");
 d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#B3261E;color:#fff;border-radius:14px;padding:12px 14px;font:15px/1.4 var(--f-body);direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.3)";
@@ -1765,7 +1765,7 @@ details.more[open]>summary{margin-bottom:10px}
 :is(#wfTop,.wfTop) .wf-chip.taxi{background:#ffb020;color:#1a1200}:is(#wfTop,.wfTop) .wf-chip.taxi small{color:rgba(26,18,0,.75)}
 :is(#wfTop,.wfTop) .wft.air>summary{background:radial-gradient(120% 140% at 100% 0%,#7ab8ff 0%,rgba(122,184,255,0) 55%),linear-gradient(135deg,#0b3d91 0%,#1e88e5 100%)}
 :is(#wfTop,.wfTop) .wf-b{padding-top:10px}
-#qiSec{margin-top:18px}
+#qiSec{margin-top:18px}#qiTop{display:grid;gap:10px;margin-bottom:12px}
 /* 25.50: work site (helicopter commute) */
 .wf-bi{display:inline-flex;width:22px;height:22px}.wf-bi svg{width:100%;height:100%}
 .wf-base{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none}
@@ -3389,6 +3389,7 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
   <section id="tgate" hidden aria-label="שעות סגירה היום"></section>
   <section id="aiTiles" class="ai-only" aria-label="AI Projects"></section>
   <section id="wfTop" class="tasks-only" hidden aria-label="טיסת עבודה"></section>
+  <section id="qiTop" class="tasks-only" hidden aria-label="נוכחות צוות"></section>
   <section id="dzTop" class="tasks-only" hidden aria-label="דשבורד פתוח"></section>
   <section id="mainSec" class="tasks-only"><div id="list"><div class="empty">טוען…</div></div></section>
   <section id="askSec" class="tasks-only" hidden></section>
@@ -4377,8 +4378,8 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
   let secChats={};
   // 24.1 (Oren 19.11.2026): a small project-capsule banner on top of a quest's list. Data: settings/quest_info {<quest>:[{id,icon,title,sub,rows:[{k,v}],url,url_label,hidden}]}
   let questInfo={};
-  function qInfoBanners(){const L=Array.isArray(questInfo[quest])?questInfo[quest]:[];
-    return L.filter(x=>x&&!x.hidden&&x.title).map(x=>{let op=false;try{op=localStorage.getItem("sq_qi_"+x.id)==="1";}catch(e){}
+  function qInfoBanners(pin){const L=Array.isArray(questInfo[quest])?questInfo[quest]:[];
+    return L.filter(x=>x&&!x.hidden&&x.title&&!!x.pin===!!pin).map(x=>{let op=false;try{op=localStorage.getItem("sq_qi_"+x.id)==="1";}catch(e){}
       const d=h("details",{class:"qinfo","data-sq-item":"qi-"+(x.id||"")},
         h("summary",null,h("span",{class:"qi-ic","aria-hidden":"true"},x.icon||"📌"),h("span",{class:"qi-t"},h("b",null,x.title),x.sub?h("small",null,x.sub):null),h("span",{class:"qi-ch","aria-hidden":"true"},"‹")),
         h("div",{class:"qi-b"},...(Array.isArray(x.rows)?x.rows:[]).map(r=>h("div",{class:"qi-r"},h("span",null,r.k||""),h("div",null,r.v||""))),
@@ -5182,7 +5183,8 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
       more.push(foldRows("remL",catT("rem","תזכורות בהמשך"),C.remL.sort((a,b)=>rk(a).localeCompare(rk(b)))));}
     // 25.33 (Oren 22.11.2026): Work Quest order = work flight banner (from the trip mail until it lands back) > expenses > tasks ... > project capsule (RWMTC) at the very bottom
     {const wf=quest==="work"&&!abMode()?wfLink():[],ws=$("wfTop");if(ws){ws.hidden=!wf.length;ws.replaceChildren(...wf);}
-     const qi=qInfoBanners(),qs=$("qiSec");if(qs){qs.hidden=!qi.length;qs.replaceChildren(...qi);}}
+     const qi=qInfoBanners(false),qs=$("qiSec");if(qs){qs.hidden=!qi.length;qs.replaceChildren(...qi);}
+     const qp=qInfoBanners(true),qt=$("qiTop");if(qt){qt.hidden=!qp.length;qt.replaceChildren(...qp);}}
     {const wl=quest==="work"&&!abMode()?workNowLine():null;if(wl)top.unshift(wl);}
     $("list").replaceChildren(...top);
     // 25.94: the folded groups are one row of tags ("12 מחוץ לחלון · 20 ממתינות · ..."); a tap opens that group under the row
