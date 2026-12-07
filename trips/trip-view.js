@@ -435,6 +435,20 @@
             : tA || tB ? "<span>" + (tA ? "טרמינל <b>" + esc(tA) + "</b>" : "") + (tA && tB ? " ← " : "") + (tB ? (tA ? "" : "נחיתה בטרמינל ") + "<b>" + esc(tB) + "</b>" : "") + "</span>" : "";
           var maps = !own ? [] : [P.map ? { u: P.map, l: "מפת מושבים" } : null, P.map2 ? { u: P.map2, l: P.map2_l || "עוד מפה" } : null].filter(function (x) { return x && url(x.u); });
           var isNext = dyn && J.nextF === f, soon = isNext && f._dep - nowMs <= 24 * HR, xt = "";
+          // check-in (Oren 7.12.2026, every flight on every trip): f.ci {url, done, open_h (default 24), close_h (default 3)}.
+          // not done: a link; open and not done: red blinking "צ׳ק-אין נפתח !"; done (a matching confirmation mail exists): green tag, no link. Reminder push: sq-push tripCiTick.
+          var cik = "", cib = "", ci = f.ci;
+          if (ci && (ci.done || (ci.url && url(ci.url)))) {
+            var cOpen = f._dep - (+ci.open_h || 24) * HR, cClose = f._dep - (+ci.close_h || 3) * HR, cnow = dyn || !isNaN(f._dep) ? nowMs : NaN;
+            if (ci.done) cib = '<span class="tp-cid">' + ic("check") + "צ׳ק-אין בוצע</span>";
+            else if (!isNaN(cnow) && cnow >= cClose) cib = '<span class="tp-cix">הצ׳ק-אין האונליין נסגר, ממשיכים בדלפק בשדה</span>';
+            else {
+              var isOpen = !isNaN(cnow) && cnow >= cOpen;
+              cib = '<a class="tp-cil' + (isOpen ? " on" : "") + '" href="' + esc(url(ci.url)) + '" target="_blank" rel="noopener">' + (isOpen ? '<b>צ׳ק-אין נפתח !</b>' : '<b>צ׳ק-אין אונליין</b>') + "<span>" + (isOpen ? "נסגר ב-" + fmtT(cClose, f._za).hm : "נפתח ב-" + fmtT(cOpen, f._za).d + " " + fmtT(cOpen, f._za).hm) + "</span><u>לצ׳ק-אין ›</u></a>";
+              if (isOpen) cik = " ciblink";
+            }
+          }
+
           if (dyn || f._dep) {
             var evs = flightTimes(f), nk = -1;
             evs.forEach(function (e, i) { if (nk < 0 && e.ms > nowMs && !e.txt) nk = i; });
@@ -445,10 +459,10 @@
                   (e.txt ? esc(e.txt) : '<b dir="ltr">' + T.hm + "</b><small>" + esc(T.w + " " + T.d + (e.lbl ? " · " + e.lbl : (e.z === "Asia/Jerusalem" ? " · שעון ישראל" : ""))) + "</small>") + "</span></li>";
               }).join("") + '</ol><p class="tp-xtn">הזמנים לפי כללי הטיסה הרגילים (העלייה נפתחת 40 דקות לפני ההמראה ונסגרת 15 דקות לפני). שעת כל נקודה בשעון השדה שלה.</p></details>';
           }
-          return '<details class="tp-bp"' + (soon ? " open" : "") + '><summary><div class="tp-fs">' + mk +
+          return '<details class="tp-bp' + cik + '"' + (soon ? " open" : "") + '><summary><div class="tp-fs">' + mk +
             '<div class="tp-fsm"><b dir="ltr">' + esc(((f.air || "") + " " + (f.no || "")).trim()) + "</b><span>" + esc([f.dir, dShort(f.d)].filter(Boolean).join(" · ")) + "</span></div>" +
             '<div class="tp-fst"><b dir="ltr">' + esc(f.dep || "") + " → " + esc(f.arr || "") + "</b><span>" + esc(cityOf(A) + " ← " + cityOf(B)) + "</span></div>" +
-            chev() + '</div>' +
+            chev() + '</div>' + (cib ? '<div class="tp-ci">' + cib + "</div>" : "") +
             "</summary><div class=\"tp-more tp-fmore\">" +
             (f.logo ? '<div class="tp-fwm"><img src="' + esc(img(base, f.logo)) + '" alt="' + esc(f.air || "") + '" loading="lazy"></div>' : "") +
             '<div class="tp-bpm"><div class="tp-ap"><b>' + esc(A.c) + "</b><span>" + esc(A.n) + "</span><i>" + esc(f.dep) + '</i></div><div class="tp-fly">' + plane + esc(f.dur || "") + '</div><div class="tp-ap r"><b>' + esc(B.c) + "</b><span>" + esc(B.n) + "</span><i>" + esc(f.arr) + "</i></div></div>" +
