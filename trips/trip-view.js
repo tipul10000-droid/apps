@@ -407,7 +407,10 @@
       var lv = at(T.leave); if (isNaN(lv)) lv = dep - (tlv ? Math.max(150, arrH ? arrH * 60 + 30 : 0) : 240) * 60000;
       var bd = at(T.board); if (isNaN(bd)) bd = dep - 40 * 60000;
       var gt = at(T.gate); if (isNaN(gt)) gt = dep - 15 * 60000;
-      ev.push({ k: "צ׳ק-אין אונליין חינם נפתח", ms: ci, z: za, txt: f.ci_txt });
+      var cx = f.ci || {}, cdone = !!cx.done, cc = dep - ((+cx.close_h) || 3) * HR;
+      if (cx.early_h && +cx.early_h > (+cx.open_h || 24)) ev.push({ k: "צ׳ק-אין מוקדם בתשלום נפתח", ms: dep - (+cx.early_h) * HR, z: za, ci: 1, nonext: 1 });
+      ev.push({ k: "צ׳ק-אין אונליין חינם נפתח", ms: ci, z: za, txt: f.ci_txt, ci: 1, nonext: cdone });
+      if (cx.url || cx.done || cx.open_h) ev.push({ k: "צ׳ק-אין אונליין נסגר", ms: cc, z: za, ci: 1, nonext: 1 });
       ev.push({ k: f.leave_l || (tlv ? "יוצאים לנתב״ג" : "יוצאים לשדה"), ms: lv, z: za, sub: arrH ? "בשדה עד " + fmtT(dep - arrH * HR, za).hm : "" });
       ev.push({ k: "העלייה למטוס נפתחת", ms: bd, z: za });
       ev.push({ k: "השער נסגר", ms: gt, z: za });
@@ -435,7 +438,7 @@
           var trm = own ? "<span>טרמינל <b>" + esc(A.t || "?") + "</b> ← <b>" + esc(B.t || "?") + "</b></span>"
             : tA || tB ? "<span>" + (tA ? "טרמינל <b>" + esc(tA) + "</b>" : "") + (tA && tB ? " ← " : "") + (tB ? (tA ? "" : "נחיתה בטרמינל ") + "<b>" + esc(tB) + "</b>" : "") + "</span>" : "";
           var maps = !own ? [] : [P.map ? { u: P.map, l: "מפת מושבים" } : null, P.map2 ? { u: P.map2, l: P.map2_l || "עוד מפה" } : null].filter(function (x) { return x && url(x.u); });
-          var isNext = dyn && J.nextF === f, soon = isNext && f._dep - nowMs <= 24 * HR, xt = "";
+          var isNext = dyn && J.nextF === f, soon = isNext && f._dep - nowMs <= 24 * HR, xt = "", nm = "";
           // check-in (Oren 7.12.2026, every flight on every trip): f.ci {url, done, open_h (default 24), close_h (default 3)}.
           // not done: a link; open and not done: a small calm marker "צ׳ק-אין נפתח"; done (a matching confirmation mail exists): green tag, no link. Reminder push: sq-push tripCiTick.
           var cik = "", cib = "", ci = f.ci;
@@ -448,14 +451,16 @@
               var closeTx = "נסגר " + TC.w + " " + TC.d + " ב-" + TC.hm;
               // low-cost: ci.early_h = paid early window (seat buyers); only the FREE window (open_h) is "open" and gets the reminder
               var early = ci.early_h && !isNaN(cnow) && cnow >= f._dep - (+ci.early_h) * HR && !isOpen ? '<small class="tp-cie">כבר אפשר בתשלום (מוקדם). החינמי נפתח בקרוב</small>' : "";
-              cib = '<a class="tp-cil' + (isOpen ? " on" : "") + '" href="' + esc(url(ci.url)) + '" target="_blank" rel="noopener">' + (isOpen ? '<b>צ׳ק-אין חינם נפתח</b>' : '<b>צ׳ק-אין חינם</b>') + "<span>" + (isOpen ? closeTx : "נפתח " + TO.w + " " + TO.d + " ב-" + TO.hm + " · " + closeTx) + "</span><u>לצ׳ק-אין ›</u></a>" + early;
+              cib = '<a class="tp-cil' + (isOpen ? " on" : "") + '" href="' + esc(url(ci.url)) + '" target="_blank" rel="noopener">' + (isOpen ? '<b>צ׳ק-אין חינם נפתח</b>' : '<b>צ׳ק-אין חינם</b>') + "<span>" + (isOpen ? closeTx : "נפתח " + TO.w + " " + TO.d + " ב-" + TO.hm) + "</span><u>לצ׳ק-אין ›</u></a>" + early;
               
             }
           }
 
           if (dyn || f._dep) {
             var evs = flightTimes(f), nk = -1;
-            evs.forEach(function (e, i) { if (nk < 0 && e.ms > nowMs && !e.txt) nk = i; });
+            evs.sort(function (a, b) { return a.ms - b.ms; });
+            evs.forEach(function (e, i) { if (nk < 0 && e.ms > nowMs && !e.txt && !e.nonext) nk = i; });
+            if (nk >= 0 && (dyn || !isNaN(nowMs))) { var NE = evs[nk], NT = fmtT(NE.ms, NE.z); nm = '<div class="tp-nm"><span>הבא</span><b>' + esc(NE.k) + "</b><i>" + esc(NT.w + " " + NT.d + " · " + NT.hm) + "</i></div>"; }
             xt = '<details class="tp-xt"' + (soon ? " open" : "") + '><summary><span class="i">' + ic("clock") + "</span><b>זמנים מדויקים</b>" + chev() + '</summary><ol class="tp-xtl">' +
               evs.map(function (e, i) {
                 var T = fmtT(e.ms, e.z), past = dyn && e.ms <= nowMs;
@@ -466,7 +471,7 @@
           return '<details class="tp-bp' + cik + '"' + (soon ? " open" : "") + '><summary><div class="tp-fs">' + mk +
             '<div class="tp-fsm"><b dir="ltr">' + esc(((f.air || "") + " " + (f.no || "")).trim()) + "</b><span>" + esc([f.dir, dShort(f.d)].filter(Boolean).join(" · ")) + "</span></div>" +
             '<div class="tp-fst"><b dir="ltr">' + esc(f.dep || "") + " → " + esc(f.arr || "") + "</b><span>" + esc(cityOf(A) + " ← " + cityOf(B)) + "</span></div>" +
-            chev() + '</div>' + (cib ? '<div class="tp-ci">' + cib + "</div>" : "") +
+            chev() + '</div>' + (isNext ? nm : "") + (cib ? '<div class="tp-ci">' + cib + "</div>" : "") +
             "</summary><div class=\"tp-more tp-fmore\">" +
             (f.logo ? '<div class="tp-fwm"><img src="' + esc(img(base, f.logo)) + '" alt="' + esc(f.air || "") + '" loading="lazy"></div>' : "") +
             '<div class="tp-bpm"><div class="tp-ap"><b>' + esc(A.c) + "</b><span>" + esc(A.n) + "</span><i>" + esc(f.dep) + '</i></div><div class="tp-fly">' + plane + esc(f.dur || "") + '</div><div class="tp-ap r"><b>' + esc(B.c) + "</b><span>" + esc(B.n) + "</span><i>" + esc(f.arr) + "</i></div></div>" +
