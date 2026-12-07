@@ -1,5 +1,5 @@
 // Side Quests trip check-in reminders (Oren 7.12.2026, every trip). Also sent to the subscriptions of the trip's shared page (sq_docs trip_push, written by sq_trip_push). Self-contained, called by pg_cron "sq-checkin" every 5 minutes (action=tick), SQL-gated.
-// A flight in sq_docs trips/<id>.flights[] with ci {url, done, open_h (default 24), close_h (default 3)}: check-in is open from dep - open_h until dep - close_h.
+// A flight in sq_docs trips/<id>.flights[] with ci {url, done, open_h = FREE window (default 24; never the paid early one), early_h = paid early window (low-cost, display only), close_h (default 3)}: check-in is open from dep - open_h until dep - close_h.
 // While open and ci.done is empty: one push when it opens (even if late), again every 3 hours, and a last call when 2 hours are left. Quiet 23:00-07:00 Israel.
 // Flight time = d + dep in the DEPARTURE airport's local time (TLV = Asia/Jerusalem, else the trip tz). Marking it done = ci.done (ISO) on the flight, through the door.
 import webpush from "npm:web-push@3.6.7";
@@ -67,9 +67,9 @@ async function ciTick() {
     const key = d.id + "|" + String(f.no || f.d), last = sent[key] || 0, left = closeAt - now;
     const lastCall = left <= 2 * 3600000 && !sent[key + "|last"];
     if (!lastCall && last && now - last < 3 * 3600000) continue;
-    const cl = new Date(closeAt + zOffMs(closeAt, tz)), hm = String(cl.getUTCHours()).padStart(2, "0") + ":" + String(cl.getUTCMinutes()).padStart(2, "0");
+    const cl = new Date(closeAt + zOffMs(closeAt, tz)), hm = String(cl.getUTCHours()).padStart(2, "0") + ":" + String(cl.getUTCMinutes()).padStart(2, "0") + " (" + ["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","שבת"][cl.getUTCDay()] + " " + cl.getUTCDate() + "." + (cl.getUTCMonth() + 1) + ")";
     const route = ((f.from && (f.from.city || f.from.c)) || "") + " ← " + ((f.to && (f.to.city || f.to.c)) || "");
-    const n = await sendAll({ title: (lastCall ? "⚠️ צ׳ק-אין נסגר בעוד " + Math.max(1, Math.round(left / 3600000)) + " שעות · " : "✈️ צ׳ק-אין נפתח · ") + String(f.no || "").trim(), body: short(route + " · הצ׳ק-אין האונליין נסגר ב-" + hm + ". לוחצים ומבצעים."), tag: "sq-tci-" + key, url: /^https:\/\//.test(String(ci.url || "")) ? ci.url : APP_URL }, tps.filter((x: any) => x.trip === d.id));
+    const n = await sendAll({ title: (lastCall ? "⚠️ צ׳ק-אין נסגר בעוד " + Math.max(1, Math.round(left / 3600000)) + " שעות · " : "✈️ צ׳ק-אין נפתח · ") + String(f.no || "").trim(), body: short(route + " · הצ׳ק-אין החינמי נסגר ב-" + hm + ". לוחצים ומבצעים."), tag: "sq-tci-" + key, url: /^https:\/\//.test(String(ci.url || "")) ? ci.url : APP_URL }, tps.filter((x: any) => x.trip === d.id));
     if (n > 0) { sent[key] = now; if (lastCall) sent[key + "|last"] = now; out.push(key); }
   }
   for (const k of Object.keys(sent)) if (now - sent[k] > 14 * 86400000) delete sent[k];

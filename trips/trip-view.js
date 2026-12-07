@@ -403,11 +403,11 @@
       var A = f.from || {}, B = f.to || {}, T = f.times || {}, za = f._za, dep = f._dep, ev = [];
       var at = function (hm) { return hm ? zEpoch(f.d, hm, za) : NaN; };
       var tlv = A.c === "TLV", arrH = +f.arrive_h || 0;
-      var ci = at(T.ci); if (isNaN(ci)) ci = dep - 24 * HR;
+      var ci = at(T.ci); if (isNaN(ci)) ci = dep - ((f.ci && +f.ci.open_h) || 24) * HR;
       var lv = at(T.leave); if (isNaN(lv)) lv = dep - (tlv ? Math.max(150, arrH ? arrH * 60 + 30 : 0) : 240) * 60000;
       var bd = at(T.board); if (isNaN(bd)) bd = dep - 40 * 60000;
       var gt = at(T.gate); if (isNaN(gt)) gt = dep - 15 * 60000;
-      ev.push({ k: "צ׳ק-אין אונליין נפתח", ms: ci, z: za, txt: f.ci_txt });
+      ev.push({ k: "צ׳ק-אין אונליין חינם נפתח", ms: ci, z: za, txt: f.ci_txt });
       ev.push({ k: f.leave_l || (tlv ? "יוצאים לנתב״ג" : "יוצאים לשדה"), ms: lv, z: za, sub: arrH ? "בשדה עד " + fmtT(dep - arrH * HR, za).hm : "" });
       ev.push({ k: "העלייה למטוס נפתחת", ms: bd, z: za });
       ev.push({ k: "השער נסגר", ms: gt, z: za });
@@ -444,8 +444,11 @@
             if (ci.done) cib = '<span class="tp-cid">' + ic("check") + "צ׳ק-אין בוצע</span>";
             else if (!isNaN(cnow) && cnow >= cClose) cib = '<span class="tp-cix">הצ׳ק-אין האונליין נסגר, ממשיכים בדלפק בשדה</span>';
             else {
-              var isOpen = !isNaN(cnow) && cnow >= cOpen;
-              cib = '<a class="tp-cil' + (isOpen ? " on" : "") + '" href="' + esc(url(ci.url)) + '" target="_blank" rel="noopener">' + (isOpen ? '<b>צ׳ק-אין נפתח</b>' : '<b>צ׳ק-אין אונליין</b>') + "<span>" + (isOpen ? "נסגר ב-" + fmtT(cClose, f._za).hm : "נפתח ב-" + fmtT(cOpen, f._za).d + " " + fmtT(cOpen, f._za).hm) + "</span><u>לצ׳ק-אין ›</u></a>";
+              var isOpen = !isNaN(cnow) && cnow >= cOpen, TC = fmtT(cClose, f._za), TO = fmtT(cOpen, f._za);
+              var closeTx = "נסגר " + TC.w + " " + TC.d + " ב-" + TC.hm;
+              // low-cost: ci.early_h = paid early window (seat buyers); only the FREE window (open_h) is "open" and gets the reminder
+              var early = ci.early_h && !isNaN(cnow) && cnow >= f._dep - (+ci.early_h) * HR && !isOpen ? '<small class="tp-cie">כבר אפשר בתשלום (מוקדם). החינמי נפתח בקרוב</small>' : "";
+              cib = '<a class="tp-cil' + (isOpen ? " on" : "") + '" href="' + esc(url(ci.url)) + '" target="_blank" rel="noopener">' + (isOpen ? '<b>צ׳ק-אין חינם נפתח</b>' : '<b>צ׳ק-אין חינם</b>') + "<span>" + (isOpen ? closeTx : "נפתח " + TO.w + " " + TO.d + " ב-" + TO.hm + " · " + closeTx) + "</span><u>לצ׳ק-אין ›</u></a>" + early;
               
             }
           }
