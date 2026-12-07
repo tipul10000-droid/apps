@@ -108,6 +108,7 @@
 
   // אייקונים נקיים בקו אחד (Lucide, ISC) במקום אימוג׳ים, בצבע הטקסט (אורן 19.11.2026).
   var ICP = {
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     sight: '<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2l8 5H4z"/>',
     view: '<path d="M12 10V2"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m16 6-4 4-4-4"/><path d="M16 18a4 4 0 0 0-8 0"/>',
@@ -163,6 +164,7 @@
   function em(e, cls) { e = e == null ? "" : String(e); return ICP[e] || EMO[e] ? ic(e, cls) : esc(e); }
   function ic(k, cls) { var d = ICP[k] || ICP[EMO[k]] || ICP.bulb; return '<svg class="tp-ic' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>"; }
   // section that opens and closes; closed by default (Oren 19.11.2026: a lot of knowledge, less scrolling)
+  var GMART = '<svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice"><rect width="360" height="120" fill="#e8f0e1"/><path d="M0 84C60 70 90 100 150 82S250 52 360 70V120H0Z" fill="#cfe3f5"/><rect x="214" y="10" width="64" height="34" rx="8" fill="#c9e4c5"/><rect x="40" y="18" width="52" height="30" rx="8" fill="#c9e4c5"/><path d="M-10 40L120 66 220 36 370 58" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M-10 40L120 66 220 36 370 58" fill="none" stroke="#f7d36b" stroke-width="5" stroke-linecap="round"/><path d="M96 0L130 120M250 0L214 120" stroke="#fff" stroke-width="6" fill="none"/><g transform="translate(150 6)"><path d="M30 0C14 0 2 12 2 28c0 20 28 44 28 44s28-24 28-44C58 12 46 0 30 0z" fill="#ea4335"/><circle cx="30" cy="27" r="10" fill="#fff"/></g><g transform="translate(250 38) scale(.5)"><path d="M30 0C14 0 2 12 2 28c0 20 28 44 28 44s28-24 28-44C58 12 46 0 30 0z" fill="#1a73e8"/><circle cx="30" cy="27" r="10" fill="#fff"/></g><g transform="translate(60 52) scale(.5)"><path d="M30 0C14 0 2 12 2 28c0 20 28 44 28 44s28-24 28-44C58 12 46 0 30 0z" fill="#fbbc04"/><circle cx="30" cy="27" r="10" fill="#fff"/></g></svg>';
   function sx(k, title, small, body, open, sub) {
     return '<section class="tp-sec"><details class="tp-sx" data-k="' + esc(k) + '"' + (open ? " open" : "") + '><summary class="tp-sh">' + ic(k, "e") + '<span class="tp-sht"><h2>' + title + "</h2>" + (sub || "") + "</span>" + (small ? "<small>" + small + "</small>" : "") + chev() + '</summary><div class="tp-sxb">' + body + "</div></details></section>";
   }
@@ -338,7 +340,7 @@
 
     // ---- map ----
     if (t.map) {
-      SEC.map=(sx("map", "המסלול", esc(t.map.note || ""), '<div class="tp-card tp-map">' + mapSvg(t.map) +
+      SEC.map=(sx("map", esc(t.map.h || "המסלול"), esc(t.map.note || ""), '<div class="tp-card tp-map">' + mapSvg(t.map) +
         '<div class="tp-legend"><span style="color:var(--acc)"><u style="border-top-style:dashed"></u>טיסה</span><span style="color:var(--acc2)"><u></u>רכבת</span>' + (t.map.legend || []).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div></div>"));
     }
 
@@ -347,7 +349,7 @@
     // first, last and key:true (e.g. the concert day) (Oren 21.11.2026)
     var dsh = t.days_full ? days.map(function (d, i) { return [d, i]; }) : days.map(function (d, i) { return [d, i]; }).filter(function (x) { return x[1] === 0 || x[1] === days.length - 1 || x[0].key || (ph.k === "trip" && x[0].d === ph.today); });
     if (days.length) {
-      SEC.days=('<section class="tp-sec"><div class="tp-sh">' + ic("cal", "e") + (t.days_full ? '<h2>יום אחרי יום <span class="tp-h2s">(הצעת תכנון)</span></h2>' : "<h2>ימים מרכזיים</h2>") + '<small>לחיצה פותחת</small></div><div class="tp-days">' +
+      SEC.days=('<section class="tp-sec"><div class="tp-sh">' + ic("cal", "e") + "<h2>תכנון ימים</h2>" + '<small><span class="tp-lg fx">' + ic("lock") + 'נעוץ בלו״ז</span><span class="tp-lg sg">הצעה</span></small></div><div class="tp-days">' +
         dsh.map(function (x) { var d = x[0], i = x[1];
           var isT = ph.k === "trip" && d.d === ph.today, hm = isT ? nowHM(t.tz) : "", nextDone = false;
           return '<details class="tp-day' + (isT ? " today" : "") + '"' + (isT || (ph.k === "pre" && i === 0 && o.openFirst) ? " open" : "") + "><summary>" +
@@ -355,7 +357,7 @@
             '<div class="tp-dt"><small>' + esc((isT ? "היום · " : "") + "יום " + dowOf(d.d) + " " + dShort(d.d) + (d.city ? " · " + d.city : "")) + "</small><b>" + esc(d.title) + "</b>" + (d.sub ? "<span>" + esc(d.sub) + "</span>" : "") + "</div>" + chev() + "</summary>" +
             '<ul class="tp-tl">' + (d.items || []).map(function (it) {
               var nx = isT && !nextDone && it.t && it.t >= hm; if (nx) nextDone = true;
-              return '<li class="' + (it.open ? "open " : "") + (nx ? "next" : "") + '"><span class="t">' + esc(it.t || "") + '</span><span class="e">' + esc(it.e || "•") + '</span><span class="x"><b>' + logos(base, it) + esc(it.h) + "</b>" + (it.s ? "<span>" + esc(it.s) + "</span>" : "") + gml(it) + "</span></li>";
+              return '<li class="' + (it.open ? "open " : "") + (it.fx ? "fx " : "") + (nx ? "next" : "") + '"><span class="t">' + esc(it.t || "") + '<br>' + (it.fx ? '<i class="tp-fxl">' + ic("lock") + "נעוץ בלו״ז</i>" : '<i class="tp-sgl">הצעה</i>') + '</span><span class="e">' + esc(it.e || "•") + '</span><span class="x"><b>' + logos(base, it) + esc(it.h) + "</b>" + (it.s ? "<span>" + esc(it.s) + "</span>" : "") + gml(it) + "</span></li>";
             }).join("") + "</ul>" + (gq(d) ? '<div class="tp-dgl">' + gml(d) + "</div>" : "") + "</details>";
         }).join("") + "</div></section>");
     }
@@ -423,9 +425,9 @@
       var pct = kTot ? Math.round((fIn / kTot - 1) * 100) : 0;
       var vk = !kTot ? "" : pct > 5 ? "over" : pct < -5 ? "under" : "on";
       var vtx = vk === "over" ? "מעל המפתח ב-" + nis(fIn - kTot) + " (" + pct + "%)" : vk === "under" ? "מתחת למפתח ב-" + nis(kTot - fIn) + " (" + (-pct) + "%)" : vk ? "בתוך המפתח (" + (pct > 0 ? "+" : "") + pct + "%)" : "";
-      var ST = { paid: ["שולם", "g"], due: ["משלמים במקום", ""], pending: ["מחכה לאישור חיוב", "w"], missing: ["חסר", "r"], est: ["הערכה לשטח", "s"] };
+      var ST = { paid: ["שולם", "g"], due: ["משלמים במקום", ""], pending: ["מחכה לאישור חיוב", "w"], missing: ["חסר", "r"], est: ["הערכה ביעד", "s"] };
       var B = [];
-      B.push('<div class="tp-cs3"><div><span>שולם</span><b dir="ltr">' + nis(paid) + '</b></div><div><span>עוד לשלם או להזמין</span><b dir="ltr">' + nis(toPay) + '</b></div><div><span>הוצאות בשטח</span><b dir="ltr">' + nis(field) + "</b></div></div>");
+      B.push('<div class="tp-cs3"><div><span>שולם</span><b dir="ltr">' + nis(paid) + '</b></div><div><span>עוד לשלם או להזמין</span><b dir="ltr">' + nis(toPay) + '</b></div><div><span>הוצאות ביעד</span><b dir="ltr">' + nis(field) + "</b></div></div>");
       B.push('<div class="tp-cv v-' + vk + '"><div><span>צפוי בסך הכול</span><b dir="ltr">' + nis(fAll) + "</b></div>" + (kTot ? '<div><span>מול המפתח</span><b>' + esc(vtx) + "</b></div>" : "") + "</div>");
       // line by line against the key
       var lines = KL.map(function (l) {
@@ -445,7 +447,7 @@
       // live: card charges abroad during the trip vs the field budget
       var L = C.live, fr = String(t.from || "");
       if (ph.k === "pre" || !L) {
-        B.push('<div class="tp-clive">' + ic("cash", "e") + "<div><b>מעקב תוך כדי הטיול</b><span>מ-" + esc(dShort(fr)) + ", כל חיוב באשראי בחו״ל בימי הטיול נכנס לכאן לבד (פעם בשעה) מול תקציב השטח של " + esc(nis(field)) + ". מה ששולם מראש לא נספר פעמיים.</span></div></div>");
+        B.push('<div class="tp-clive">' + ic("cash", "e") + "<div><b>מעקב תוך כדי הטיול</b><span>מ-" + esc(dShort(fr)) + ", כל חיוב באשראי בחו״ל בימי הטיול נכנס לכאן לבד (פעם בשעה) מול תקציב היעד של " + esc(nis(field)) + ". מה ששולם מראש לא נספר פעמיים.</span></div></div>");
       } else {
         var ndays = Math.max(1, Math.round((ymd(t.to) - ymd(t.from)) / DAY) + 1), dn = ph.k === "trip" ? ph.n : ndays;
         var exp = Math.round(field * dn / ndays), sp = +L.total || 0, ok = sp <= exp;
@@ -453,7 +455,7 @@
         var KN = { food: "אוכל", transport: "תחבורה", shopping: "קניות", attractions: "אטרקציות", other: "אחר" };
         B.push('<div class="tp-clive on ' + (ok ? "ok" : "bad") + '"><div class="h"><b>' + (ph.k === "trip" ? "עד עכשיו בטיול" : "בפועל בטיול") + '</b><span dir="ltr">' + nis(sp) + " / " + nis(field) + "</span></div>" +
           '<div class="bar"><i style="width:' + w + '%"></i><u style="inset-inline-start:' + we + '%"></u></div>' +
-          "<p>" + esc(ok ? (ph.k === "trip" ? "בתקציב: עד יום " + dn + " צפוי עד " + nis(exp) + "." : "נשארתם בתקציב השטח.") : "מעל הקצב: עד יום " + dn + " צפוי עד " + nis(exp) + ", יצא " + nis(sp) + ".") + "</p>" +
+          "<p>" + esc(ok ? (ph.k === "trip" ? "בתקציב: עד יום " + dn + " צפוי עד " + nis(exp) + "." : "נשארתם בתקציב היעד.") : "מעל הקצב: עד יום " + dn + " צפוי עד " + nis(exp) + ", יצא " + nis(sp) + ".") + "</p>" +
           '<div class="by">' + Object.keys(L.by || {}).map(function (k) { return "<span>" + esc(KN[k] || k) + ' <b dir="ltr">' + nis(L.by[k]) + "</b></span>"; }).join("") + "</div>" +
           ((L.last || []).length ? '<details class="tp-cl"><summary><span class="x">' + L.n + " חיובים, האחרונים</span></summary>" + L.last.map(function (x) { return '<div class="tp-clr"><span>' + esc(dShort(x.d)) + '</span><span class="x" dir="ltr">' + esc(x.m) + '</span><span dir="ltr">' + nis(x.ils) + "</span></div>"; }).join("") + "</details>" : "") +
           '<small>עודכן מהאשראי ' + esc((function () { try { return new Date(L.at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } })()) + "</small></div>");
@@ -518,7 +520,7 @@
     // ---- our Google Maps list: one direct link; every place is managed in Google Maps itself (Oren 21.11.2026) ----
     var mp = t.maps || null, lurl = mp && url(mp.url || "");
     var lnm = mp && (mp.name || "הרשימה שלנו ב-Google Maps"), lsb = mp && (mp.label || "כל המקומות שלנו, ב-Google Maps");
-    if (lurl) SEC.places = '<section class="tp-sec"><a class="tp-glist" href="' + esc(lurl) + '" target="_blank" rel="noopener">' + GMAPS + '<span class="x"><b dir="auto">' + esc(lnm) + "</b>" + (lsb !== lnm ? "<small>" + esc(lsb) + "</small>" : "") + '</span><span class="go">›</span></a></section>';
+    if (lurl) SEC.places = '<section class="tp-sec"><a class="tp-glist big" href="' + esc(lurl) + '" target="_blank" rel="noopener"><span class="gmart" aria-hidden="true">' + GMART + '</span><span class="gmb"><span class="gmk">הרשימה שלנו ב-Google Maps</span><b dir="auto">' + esc(lnm) + '</b><small>' + esc(lsb !== lnm ? lsb : "כל המקומות שאספנו לטיול") + '</small><span class="gmgo">פתיחה ב-Google Maps ›</span></span></a></section>';
     else if (mp) SEC.places = '<section class="tp-sec"><div class="tp-glist off">' + GMAPS + '<span class="x"><b>רשימת Google Maps</b><small>' + esc(mp.pending || "תגיע בקרוב") + "</small></span></div></section>";
 
     // ---- gallery ----
@@ -529,7 +531,7 @@
     // links (owner page only; a planned trip keeps its older planning pages here)
     var lk = (Array.isArray(t.links) ? t.links : []).filter(function (l) { return l && url(l.url || ""); });
     if (own && lk.length) SEC.links=(sx("link", "קישורים", String(lk.length), '<div class="tp-grid">' + lk.map(function (l) { return '<a class="tp-tile full tp-lk" href="' + esc(url(l.url)) + '" target="_blank" rel="noopener"><b>' + esc(l.label || "קישור") + "</b>" + (l.s ? "<span>" + esc(l.s) + "</span>" : "") + "</a>"; }).join("") + "</div>"));
-    if (own && Array.isArray(t.gaps) && t.gaps.length) SEC.gaps=(sx("bulb", "עוד לתכנן", "רק אצלך", '<div class="tp-gaps" data-gaps></div>'));
+    if (own && Array.isArray(t.gaps) && t.gaps.length) SEC.gaps=(sx("bulb", "נותר עוד לתכנן", "רק אצלך", '<div class="tp-gaps" data-gaps></div>'));
 
     // ---- 🎒 gear & preparations: what we bought for the trip + a packing list per person (Oren 21.11.2026) ----
     var gear = (Array.isArray(t.gear) ? t.gear : []).filter(function (g) { return g && g.h; });
@@ -560,8 +562,8 @@
     }
     // ---- the Google Maps list always sits right under the hotels (Oren 21.11.2026)
     // ---- order by mode (Oren 21.11.2026): planning = anticipation (flights, hotel, the destination first); trip = what happens today first ----
-    var ORD = ph.k === "pre" || t.stage === "plan" ? ["flights", "hotels", "places", "prep", "music", "days", "dest", "moves", "photos", "map", "ops", "costs", "links", "gaps", "deck"]
-      : ["days", "hotels", "places", "flights", "moves", "prep", "music", "dest", "photos", "map", "ops", "costs", "links", "gaps", "deck"];
+    var ORD = ph.k === "pre" || t.stage === "plan" ? ["flights", "hotels", "places", "prep", "music", "days", "moves", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"]
+      : ["days", "hotels", "places", "flights", "moves", "prep", "music", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
     ORD.concat(["wa"]).forEach(function (k) { if (SEC[k]) H.push(SEC[k]); });
     H.push('<div class="tp-foot">' + esc(t.foot || "נבנה באהבה לטיול הזה") + '<div class="tp-credit">Side Quests</div></div></div>');
     // a re-render (e.g. after a list change) keeps what was open and the add box in focus

@@ -7,12 +7,12 @@
 <script>if(window.self!==window.top)document.documentElement.classList.add("embed");</script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#8E1B2C">
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.TRIP_BUILD="1.2";window.SQ_DASH=(new URLSearchParams(location.search).get("dash")||"rome");</script>
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.TRIP_BUILD="1.3";window.SQ_DASH=(new URLSearchParams(location.search).get("dash")||"rome");</script>
 <script src="sq-db.js?v=11"></script>
 <title>טיול</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Rubik:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="../trips/trip.css?v=28">
+<link rel="stylesheet" href="../trips/trip.css?v=29">
 <style>
 /* מיני דשבורד לטיול, הדף של אורן (19.11.2026). שלושה מצבים: ✏️ עריכה (פלייסהולדרים, מה עוד לתכנן, טקסטים),
    👀 תצוגה (בדיוק מה שמי שמקבל את הלינק רואה) ו-🔗 שיתוף (הלינק הקבוע, וואטסאפ, הפעלה/כיבוי ותצוגה מקדימה).
@@ -60,12 +60,13 @@ html.pvm .hero,html.pvm #ownTop,html.pvm #ownBot,html.pvm .sqnws,html.pvm .sqtsk
   font:800 13px/1 Assistant,system-ui,sans-serif;background:rgba(20,18,16,.78);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 html.pvm .pvx{display:inline-flex}
 .pv{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(232,181,74,.18);font-weight:800;font-size:13.5px;margin-top:14px}
+.vbtn2{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:6px 12px;font:800 13px/1 Assistant,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .vbtn{display:block;width:100%;margin:12px 0 0;padding:12px;border-radius:12px;border:0;background:#D97757;color:#fff;font:800 15px/1.2 Assistant,system-ui,sans-serif;cursor:pointer}
 </style>
 <link rel="stylesheet" href="dash-back.css?v=10">
 <script src="dash-sub.js?v=11" defer></script>
 <script src="sq-gfx.js?v=2"></script>
-<script src="../trips/trip-view.js?v=30"></script>
+<script src="../trips/trip-view.js?v=31"></script>
 <script src="sq-voice.js?v=2"></script>
 </head>
 <body>
@@ -116,7 +117,7 @@ html.pvm .pvx{display:inline-flex}
     if($("rg"))$("rg").onclick=()=>{if(!confirm("ליצור לינק חדש? מי שיש לו את הלינק הישן לא יוכל להיכנס."))return;save({share:{...s,token:newTok(),on:true}}).then(()=>{st.textContent="✓ לינק חדש נוצר";});};
   }
   // 25.88 (Oren 27.11.2026): one voice-chat button per trip, a new chat that starts with everything the trip card knows (sq-voice.js)
-  function drawVoice(){if(!window.SQVoice)return;$("ownTop").innerHTML=`<button type="button" class="vbtn" id="vbtn">🎙 צ׳אט קולי לנסיעה</button>`;$("vbtn").onclick=()=>SQVoice.open(SQVoice.trip(live(trip)));}
+  function drawVoice(){if(!window.SQVoice)return;const top=document.querySelector(".hero .top");if(!top||$("vbtn"))return;top.insertAdjacentHTML("beforeend",`<button type="button" class="vbtn2" id="vbtn" aria-label="צ׳אט קולי לנסיעה">🎙 צ׳אט</button>`);$("vbtn").onclick=()=>SQVoice.open(SQVoice.trip(live(trip)));}
   function drawEditExtras(){
     const sp=trip.sync_prompt||"";
     /* collapsed to one small button; opens below, closes again after a save (Oren 21.11.2026) */
@@ -151,7 +152,7 @@ html.pvm .pvx{display:inline-flex}
     if(!trip){$("app").innerHTML='<div class="own" style="padding:60px 16px;text-align:center">טוען…</div>';return;}
     $("ttl").textContent=(trip.flag?trip.flag+" ":"")+(trip.title||"טיול");document.title=trip.title||"טיול";
     const th=trip.theme||{};if(th.c1)document.documentElement.style.setProperty("--hero",th.c1);if(th.c2)document.documentElement.style.setProperty("--hero2",th.c2);
-    $("ownTop").innerHTML="";$("ownBot").innerHTML="";
+    $("ownTop").innerHTML="";$("ownBot").innerHTML="";{const vb=$("vbtn");if(vb)vb.remove();}
     if(mode==="share"){$("app").innerHTML="";drawShare();return;}
     if(mode==="view"){const t=pubTrip();TripView.render($("app"),t,{mode:"view",img:"../trips/img/",gfx,wa:t.wa,onPack});return;}
     TripView.render($("app"),live(trip),{mode:"edit",img:"../trips/img/",gfx,wa:(trip.share||{}).wa,slot:slotUI,gaps:gapsUI,onPack});
