@@ -18,6 +18,16 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (pk) { if (!pk || !pk.people) throw new Error("no"); j.trip.pack = pk; try { localStorage.setItem(CK, JSON.stringify(j)); } catch (e) {} return pk; });
   }
+  // a page saved to the home screen may keep an old copy of this HTML: when the server's page names a newer trip-view.js, reload once (Oren 7.12.2026)
+  function fresh() {
+    var cur = (document.querySelector('script[src*="trip-view.js"]') || {}).src || "", m = /trip-view\.js\?v=(\d+)/.exec(cur); if (!m) return;
+    fetch(location.pathname, { cache: "no-store", referrerPolicy: "no-referrer" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (h) {
+      var n = /trip-view\.js\?v=(\d+)/.exec(h); if (!n || +n[1] <= +m[1]) return;
+      var last = +(sessionStorage.getItem("trips_fresh") || 0); if (Date.now() - last < 60000) return;
+      sessionStorage.setItem("trips_fresh", String(Date.now())); location.reload();
+    }).catch(function () {});
+  }
+  fresh(); document.addEventListener("visibilitychange", function () { if (!document.hidden) fresh(); });
   var cached = null; try { cached = JSON.parse(localStorage.getItem(CK) || "null"); } catch (e) {}
   if (cached && cached.trip) show(cached);
   fetch(URL_, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON }, body: JSON.stringify({ p_token: tok }), referrerPolicy: "no-referrer" })

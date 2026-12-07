@@ -596,8 +596,8 @@
 
     // ---- our Google Maps list: one direct link; every place is managed in Google Maps itself (Oren 21.11.2026) ----
     var mp = t.maps || null, lurl = mp && url(mp.url || "");
-    var lnm = mp && (mp.name || "הרשימה שלנו ב-Google Maps"), lsb = mp && (mp.label || "כל המקומות שלנו, ב-Google Maps");
-    if (lurl) SEC.places = '<section class="tp-sec"><a class="tp-glist big" href="' + esc(lurl) + '" target="_blank" rel="noopener"><span class="gmart" aria-hidden="true">' + GMART + '</span><span class="gmb"><span class="gmk">הרשימה שלנו ב-Google Maps</span><b dir="auto">' + esc(lnm) + '</b><small>' + esc(lsb !== lnm ? lsb : "כל המקומות שאספנו לטיול") + '</small><span class="gmgo">פתיחה ב-Google Maps ›</span></span></a></section>';
+    var lnm = mp && (mp.name || "הרשימה שלנו"), lsb = mp && (mp.label || "כל המקומות שלנו, ב-Google Maps");
+    if (lurl) SEC.places = '<section class="tp-sec"><a class="tp-glist big min" href="' + esc(lurl) + '" target="_blank" rel="noopener"><span class="gmart" aria-hidden="true">' + GMART + '</span><span class="gmb"><b dir="auto">' + esc(lnm) + '</b><span class="gmgo" aria-hidden="true">›</span></span></a></section>';
     else if (mp) SEC.places = '<section class="tp-sec"><div class="tp-glist off">' + GMAPS + '<span class="x"><b>רשימת Google Maps</b><small>' + esc(mp.pending || "תגיע בקרוב") + "</small></span></div></section>";
 
     // ---- gallery ----
