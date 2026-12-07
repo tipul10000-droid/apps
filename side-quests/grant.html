@@ -6,7 +6,7 @@
 <script src="nozoom.js?v=3"></script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2D4A2B">
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.GR_BUILD="1.0";window.SQ_DASH="grant";</script>
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.GR_BUILD="2.0";window.SQ_DASH="grant";</script>
 <script src="sq-db.js?v=11"></script>
 <script src="sq-fid.js?v=1"></script>
 <script src="dash-lock.js?v=2"></script>
@@ -103,7 +103,7 @@ const n0=v=>Math.round(v).toLocaleString("en-US");
 const SH=v=>"₪"+n0(v);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 let meta=null,ui={};
-const KEY="grant_in";
+const KEY="grant_in2";
 /* מדרגות מס הכנסה שנתיות (ברירת מחדל, דורסים ב-_meta.tax.brackets): [תקרה, שיעור]; המדרגה העליונה 47% + 3% מס יסף = 50% */
 const BR0=[[84120,.10],[120720,.14],[193800,.20],[269280,.31],[560280,.35],[721560,.47],[null,.50]];
 function T(){const t=meta.tax||{};return{br:(t.brackets&&t.brackets.length?t.brackets:BR0),cap:t.ni_cap_month||51910,rate:t.ni_rate||.12};}
@@ -120,57 +120,28 @@ function calc(tr,price,inc,oth){
 function load(){let u={};try{u=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){}
   ui={p:(meta.tranches||[]).map((t,i)=>Number(u.p&&u.p[i])||meta.price_now),inc:(meta.tranches||[]).map((t,i)=>Number(u.inc&&u.inc[i])||meta.income_ex),oth:Number(u.oth)||meta.other_monthly||0};}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ui));}catch(e){}}
-function hero(){const maxP=meta.base_price*(1+meta.cap_pct);
-  return `<div class="top"><a class="sqhome" href="./"><span>→</span><img src="icon-192.png?v=2" alt=""><span>Side Quests</span></a><span class="sqhome">${meta.updated?"עודכן "+esc(meta.updated):""}</span></div>
-  <h1>🎁 ${esc(meta.title||"מענק מניה")}</h1><p>${esc(meta.sub||"כמה יהיה נטו, לפי שער המניה ולפי המס")}</p>
-  <div class="kpis"><div class="kpi"><b>${SH(meta.base_grant)}</b><span>מענק בסיס</span></div><div class="kpi"><b>${n0(meta.base_price)}</b><span>שער בסיס (${esc(meta.price_date||"")})</span></div><div class="kpi"><b>${n0(maxP)}</b><span>שער למקסימום (+${Math.round(meta.cap_pct*100)}%)</span></div></div>`;}
+function hero(){return `<div class="top"><a class="sqhome" href="./"><span>→</span><img src="icon-192.png?v=2" alt=""><span>Side Quests</span></a></div><h1>🎁 מענק המניה</h1>`;}
 function inputs(){
   const maxP=meta.base_price*(1+meta.cap_pct),lo=Math.round(meta.base_price*.6),hi=Math.round(maxP*1.35);
-  const tr=meta.tranches||[];
-  let h=`<section class="calm-off"><div class="sh"><h2>מה אם...</h2><small>הכול מתעדכן מיד</small></div>`;
-  tr.forEach((t,i)=>{h+=`<div class="card"><label class="fld"><span class="l"><span>שער המניה ב-${esc(dd(t.date))}</span><small>${esc(t.label||"")}</small></span>
-    <input type="range" data-r="p${i}" min="${lo}" max="${hi}" step="1" value="${ui.p[i]}">
-    <input class="num" type="number" inputmode="decimal" data-n="p${i}" value="${Math.round(ui.p[i])}"></label>
-    <div class="chips" data-ch="${i}"><button data-set="${i}:${meta.price_now}">היום ${n0(meta.price_now)}</button><button data-set="${i}:${meta.base_price}">בסיס ${n0(meta.base_price)}</button><button data-set="${i}:${Math.ceil(maxP)}">מקסימום ${n0(Math.ceil(maxP))}</button><button data-set="${i}:${Math.round(maxP*.97)}">3% מתחת</button></div>
-    <label class="fld" style="margin-top:12px"><span class="l"><span>הכנסה שנתית חייבת לפני המענק, שנת ${esc(String(t.pay||t.date).slice(0,4))}</span></span>
-    <input class="num" type="number" inputmode="numeric" data-n="inc${i}" value="${Math.round(ui.inc[i])}"></label></div>`;});
-  h+=`<div class="card"><label class="fld" style="margin:0"><span class="l"><span>שכר חייב בביטוח לאומי בחודש התשלום, בלי המענק</span><small>קובע כמה ב"ל ומס בריאות יורדים</small></span>
-    <input class="num" type="number" inputmode="numeric" data-n="oth" value="${Math.round(ui.oth)}"></label></div></section><div id="res"></div>`;
-  return h;}
+  return `<section class="calm-off"><div class="card"><label class="fld" style="margin:0"><span class="l"><span>שער המניה</span><small>היום ${n0(meta.price_now)}</small></span>
+    <input type="range" data-r="p" min="${lo}" max="${hi}" step="1" value="${ui.p[0]}">
+    <input class="num" type="number" inputmode="decimal" data-n="p" value="${Math.round(ui.p[0])}"></label>
+    <div class="chips"><button data-set="${meta.price_now}">היום ${n0(meta.price_now)}</button><button data-set="${meta.base_price}">בסיס ${n0(meta.base_price)}</button><button data-set="${Math.ceil(maxP)}">מקסימום ${n0(Math.ceil(maxP))}</button></div></div></section><div id="res"></div>`;}
 function results(){
-  const tr=meta.tranches||[];let tot={G:0,tax:0,ni:0,net:0};const out=[];
-  let h=`<section class="calm-off"><div class="sh"><h2>כמה נכנס, ומתי</h2><small>נטו לתלוש</small></div><div class="tl">`;
-  tr.forEach((t,i)=>{const c=calc(t,ui.p[i],ui.inc[i],ui.oth);out.push(c);tot.G+=c.G;tot.tax+=c.tax;tot.ni+=c.ni;tot.net+=c.net;
-    h+=`<div class="ev"><div class="d">${esc(dd(t.pay))} · משכורת ${esc(t.month||"")}</div>
-    <div class="card"><div class="tr"><h3>${esc(t.label||"חלק "+(i+1))} · ${Math.round(t.pct*100)}%</h3><span class="tag ${c.maxed?"max":"mid"}">${c.maxed?"מקסימום":"עלייה "+(c.rise*100).toFixed(1)+"%"+(c.rise<0?" (מתחת לבסיס)":"")}</span></div>
+  const tr=meta.tranches||[];let h=`<section class="calm-off">`;
+  tr.forEach(t=>{const c=calc(t,ui.p[0],meta.income_ex,meta.other_monthly||0);
+    h+=`<div class="card"><div class="tr"><h3>${esc(dd(t.pay))}</h3><span class="tag ${c.maxed?"max":"mid"}">${c.maxed?"מקסימום":"עלייה "+(c.rise*100).toFixed(0)+"%"}</span></div>
     <div class="big">${SH(c.net)} <small>נטו</small></div>
-    <div class="kv"><span>מענק כולל (בסיס + הצמדה)</span><b>${SH(c.total)}</b></div>
-    <div class="kv"><span>החלק הזה, ברוטו</span><b>${SH(c.G)}</b></div>
-    <div class="kv"><span>מס הכנסה</span><b class="neg">−${SH(c.tax)}</b></div>
-    <div class="kv"><span>ביטוח לאומי ומס בריאות</span><b class="neg">−${SH(c.ni)}</b></div>
-    <div class="kv"><span>מס שולי בפועל על המענק</span><b>${c.G?((c.tax+c.ni)/c.G*100).toFixed(1):0}%</b></div></div></div>`;});
-  h+=`<div class="ev sub"><div class="d">סה"כ</div><div class="card"><div class="big">${SH(tot.net)} <small>נטו, מתוך ${SH(tot.G)} ברוטו</small></div></div></div></div>`;
-  const mx=Math.max(...out.map(c=>c.net),1);
-  h+=`<div class="card"><b>נטו לפי תשלום</b><div class="bars">${out.map((c,i)=>`<div><span>${SH(c.net)}</span><i style="height:${Math.max(4,c.net/mx*60)}px"></i><span>${esc(dd(tr[i].pay))}</span></div>`).join("")}</div></div></section>`;
-  /* רגישות לשער */
-  const t0=tr[0],p0=[meta.base_price,meta.base_price*1.1,meta.base_price*1.2,meta.base_price*1.3,meta.base_price*1.4,meta.base_price*(1+meta.cap_pct)];
-  h+=`<section class="calm-off"><div class="sh"><h2>רגישות לשער</h2><small>${esc(t0.label||"חלק ראשון")}</small></div><div class="card"><table><tr><th>שער</th><th class="n">עלייה</th><th class="n">ברוטו</th><th class="n">נטו</th></tr>`;
-  p0.forEach(p=>{const c=calc(t0,p,ui.inc[0],ui.oth);h+=`<tr class="${c.maxed?"hl":""}"><td>${n0(p)}</td><td class="n">${(c.rise*100).toFixed(0)}%</td><td class="n">${SH(c.G)}</td><td class="n">${SH(c.net)}</td></tr>`;});
-  h+=`</table><p class="note" style="margin:8px 0 0">מעל שער המקסימום אין תוספת: ההצמדה נעצרת. מתחת לשער הבסיס מניחים שהמענק נשאר בסכום הבסיס.</p></div></section>`;
-  /* מדרגות */
-  tr.forEach((t,i)=>{const c=out[i];h+=`<section class="calm-off"><div class="sh"><h2>איך המס נבנה</h2><small>${esc(t.label||"")} · ${esc(String(t.pay).slice(0,4))}</small></div><div class="card"><table><tr><th>מדרגה (שנתי)</th><th class="n">מהמענק</th><th class="n">שיעור</th><th class="n">מס</th></tr>`;
-    c.rows.forEach(r=>{h+=`<tr><td>${n0(r.lo)}${r.hi==null?" ומעלה":"–"+n0(r.hi)}</td><td class="n">${SH(r.part)}</td><td class="n">${Math.round(r.r*100)}%</td><td class="n">${SH(r.tax)}</td></tr>`;});
-    h+=`<tr class="hl"><td>ב"ל ובריאות</td><td class="n">${SH(Math.min(c.G,c.room))}</td><td class="n">${Math.round(T().rate*100)}%</td><td class="n">${SH(c.ni)}</td></tr></table></div></section>`;});
-  const nt=(meta.notes||[]);
-  h+=`<section class="calm-off"><details class="more"><summary>הנחות ופרטים</summary><div class="card note" style="margin-top:8px">${nt.map(x=>"• "+esc(x)).join("<br>")}</div></details></section>`;
+    <div class="kv"><span>ברוטו</span><b>${SH(c.G)}</b></div></div>`;});
+  h+=`<p class="note" style="margin:10px 2px 0">הערכה, לא ייעוץ מס. מעל שער ${n0(Math.ceil(meta.base_price*(1+meta.cap_pct)))} אין תוספת.</p></section>`;
   $("res").innerHTML=h;}
-function render(){$("hero").innerHTML=hero();$("app").innerHTML=inputs();results();$("foot").innerHTML=`מחשבון מענק ${esc(window.GR_BUILD)} · הערכה, לא ייעוץ מס`;}
-function sync(k,v){const m=/^(p|inc)(\d+)$/.exec(k);if(m)ui[m[1]][+m[2]]=v;else if(k==="oth")ui.oth=v;save();results();}
+function render(){$("hero").innerHTML=hero();$("app").innerHTML=inputs();results();$("foot").innerHTML="";}
+function sync(v){ui.p=ui.p.map(()=>v);save();results();}
 document.addEventListener("input",e=>{const r=e.target.dataset.r,n=e.target.dataset.n;
-  if(r){const v=+e.target.value;const x=document.querySelector(`[data-n="${r}"]`);if(x)x.value=Math.round(v);sync(r,v);}
-  else if(n){const v=parseFloat(e.target.value);if(!isFinite(v))return;const x=document.querySelector(`[data-r="${n}"]`);if(x)x.value=v;sync(n,v);}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-set]");if(!b)return;const [i,v]=b.dataset.set.split(":");
-  const r=document.querySelector(`[data-r="p${i}"]`),x=document.querySelector(`[data-n="p${i}"]`);if(r)r.value=+v;if(x)x.value=Math.round(+v);sync("p"+i,+v);});
+  if(r){const v=+e.target.value;const x=document.querySelector('[data-n="p"]');if(x)x.value=Math.round(v);sync(v);}
+  else if(n){const v=parseFloat(e.target.value);if(!isFinite(v))return;const x=document.querySelector('[data-r="p"]');if(x)x.value=v;sync(v);}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-set]");if(!b)return;const v=+b.dataset.set;
+  const r=document.querySelector('[data-r="p"]'),x=document.querySelector('[data-n="p"]');if(r)r.value=v;if(x)x.value=Math.round(v);sync(v);});
 window.claude.use("db").then(db=>{if(!db)return;
   db.collection("grant").onSnapshot(s=>{s.docs.forEach(x=>{if(x.id==="_meta")meta=x.data();});
     if(!meta||!meta.base_grant){$("app").innerHTML='<div class="empty">אין נתונים</div>';return;}
