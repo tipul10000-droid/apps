@@ -436,7 +436,7 @@
           var maps = !own ? [] : [P.map ? { u: P.map, l: "מפת מושבים" } : null, P.map2 ? { u: P.map2, l: P.map2_l || "עוד מפה" } : null].filter(function (x) { return x && url(x.u); });
           var isNext = dyn && J.nextF === f, soon = isNext && f._dep - nowMs <= 24 * HR, xt = "";
           // check-in (Oren 7.12.2026, every flight on every trip): f.ci {url, done, open_h (default 24), close_h (default 3)}.
-          // not done: a link; open and not done: red blinking "צ׳ק-אין נפתח !"; done (a matching confirmation mail exists): green tag, no link. Reminder push: sq-push tripCiTick.
+          // not done: a link; open and not done: a small calm marker "צ׳ק-אין נפתח"; done (a matching confirmation mail exists): green tag, no link. Reminder push: sq-push tripCiTick.
           var cik = "", cib = "", ci = f.ci;
           if (ci && (ci.done || (ci.url && url(ci.url)))) {
             var cOpen = f._dep - (+ci.open_h || 24) * HR, cClose = f._dep - (+ci.close_h || 3) * HR, cnow = dyn || !isNaN(f._dep) ? nowMs : NaN;
@@ -444,8 +444,8 @@
             else if (!isNaN(cnow) && cnow >= cClose) cib = '<span class="tp-cix">הצ׳ק-אין האונליין נסגר, ממשיכים בדלפק בשדה</span>';
             else {
               var isOpen = !isNaN(cnow) && cnow >= cOpen;
-              cib = '<a class="tp-cil' + (isOpen ? " on" : "") + '" href="' + esc(url(ci.url)) + '" target="_blank" rel="noopener">' + (isOpen ? '<b>צ׳ק-אין נפתח !</b>' : '<b>צ׳ק-אין אונליין</b>') + "<span>" + (isOpen ? "נסגר ב-" + fmtT(cClose, f._za).hm : "נפתח ב-" + fmtT(cOpen, f._za).d + " " + fmtT(cOpen, f._za).hm) + "</span><u>לצ׳ק-אין ›</u></a>";
-              if (isOpen) cik = " ciblink";
+              cib = '<a class="tp-cil' + (isOpen ? " on" : "") + '" href="' + esc(url(ci.url)) + '" target="_blank" rel="noopener">' + (isOpen ? '<b>צ׳ק-אין נפתח</b>' : '<b>צ׳ק-אין אונליין</b>') + "<span>" + (isOpen ? "נסגר ב-" + fmtT(cClose, f._za).hm : "נפתח ב-" + fmtT(cOpen, f._za).d + " " + fmtT(cOpen, f._za).hm) + "</span><u>לצ׳ק-אין ›</u></a>";
+              
             }
           }
 
