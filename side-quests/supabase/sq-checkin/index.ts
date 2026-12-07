@@ -77,6 +77,51 @@ async function ciTick() {
   return { ci: out };
 }
 
+// Leave-by reminders for EVERY fixed event of a trip (Oren 7.12.2026, permanent, all trips): flights (leave for the airport), trains and restaurants (any day item with fx:true).
+// Flight leave = f.times.leave, else TLV max(150, arrive_h*60+30) min / abroad 240 min before take-off (same as trips/trip-view.js flightTimes). Day item leave = it.leave "HH:MM", else t - it.lv min, default train 40 / restaurant 30 / other 20.
+// Skipped: take-off, landing, hotel check-in and the airport-leave rows (the flight covers them), it.nr:true. Two pushes per event: 30 min before leaving and at leaving time. Not quiet-hours gated (a fixed event is time-critical).
+const SKIP_E = /[✈🛬🛫🏠🏨🚗🧳]/u, TRAIN_E = /🚆|🚄|🚅/u, FOOD_E = /[🍝🍷🥂🍽🍕🥪🍴🍜🥘]/u;
+const mapsUrl = (x: any) => x.g && /^https:\/\//.test(x.g) ? x.g : x.q ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(x.q) : APP_URL;
+async function fixedTick() {
+  const now = Date.now();
+  const docs = (await listColl(APP, "trips")).filter((d: any) => !d._deleted && (Array.isArray(d.flights) || Array.isArray(d.days)));
+  const st = (await getDoc(SRV, "state", "tfixrem")) || {};
+  const sent: Record<string, number> = st.sent || {};
+  const tps = (await listColl(APP, "trip_push")).filter((x: any) => x.on === true);
+  const out: string[] = [];
+  const ev: { id: string; trip: string; leave: number; at: number; title: string; body: string; url: string }[] = [];
+  for (const d of docs) {
+    const tz0 = d.tz || "Europe/Rome";
+    for (const f of d.flights || []) {
+      const tz = f.from && f.from.c === "TLV" ? "Asia/Jerusalem" : tz0;
+      const dep = zEpochS(f.d, f.dep, tz); if (isNaN(dep)) continue;
+      const tlv = f.from && f.from.c === "TLV", arrH = +f.arrive_h || 0;
+      let lv = f.times && f.times.leave ? zEpochS(f.d, f.times.leave, tz) : NaN;
+      if (isNaN(lv)) lv = dep - (tlv ? Math.max(150, arrH ? arrH * 60 + 30 : 0) : 240) * 60000;
+      ev.push({ id: d.id + "|f|" + String(f.no || f.d), trip: d.id, leave: lv, at: dep, title: (f.leave_l || (tlv ? "יוצאים לנתב״ג" : "יוצאים לשדה")) + " · " + String(f.no || "").trim(), body: "המראה " + f.dep + " (" + ((f.from && (f.from.city || f.from.c)) || "") + " ← " + ((f.to && (f.to.city || f.to.c)) || "") + ")", url: tlv ? "https://www.google.com/maps/search/?api=1&query=Ben+Gurion+Airport+Terminal+1" : APP_URL });
+    }
+    for (const day of d.days || []) for (const it of day.items || []) {
+      if (!it || !it.fx || !it.t || it.nr || SKIP_E.test(String(it.e || ""))) continue;
+      const tz = day.tz || tz0, at = zEpochS(day.d, it.t, tz); if (isNaN(at)) continue;
+      let lv = it.leave ? zEpochS(day.d, it.leave, tz) : NaN;
+      if (isNaN(lv)) lv = at - (+it.lv || (TRAIN_E.test(String(it.e || "")) ? 40 : FOOD_E.test(String(it.e || "")) ? 30 : 20)) * 60000;
+      ev.push({ id: d.id + "|i|" + day.d + "|" + it.t + "|" + String(it.h || "").slice(0, 24), trip: d.id, leave: lv, at, title: (TRAIN_E.test(String(it.e || "")) ? "🚆 יוצאים לרכבת" : FOOD_E.test(String(it.e || "")) || /ארוחה|ארוחת/.test(String(it.h)) ? "🍽️ יוצאים למסעדה" : "יוצאים") + " · " + short(it.h, 60), body: "ב-" + it.t + (it.s ? " · " + short(it.s, 80) : ""), url: mapsUrl(it) });
+    }
+  }
+  for (const e of ev) {
+    if (now > e.at) continue;
+    for (const [k, off, pre] of [["a", 30 * 60000, "בעוד 30 דק׳ · "], ["b", 0, "עכשיו · "]] as [string, number, string][]) {
+      const when = e.leave - off, key = e.id + "|" + k;
+      if (sent[key] || now < when || now > when + 25 * 60000) continue;
+      const n = await sendAll({ title: pre + e.title, body: e.body, tag: "sq-tfx-" + key, url: e.url }, tps.filter((x: any) => x.trip === e.trip));
+      if (n > 0) { sent[key] = now; out.push(key); }
+    }
+  }
+  for (const k of Object.keys(sent)) if (now - sent[k] > 14 * 86400000) delete sent[k];
+  if (out.length) await putDoc(SRV, "state", "tfixrem", { sent, at: new Date().toISOString() });
+  return { fx: out };
+}
+
 Deno.serve(async (_req) => {
-  try { return json(await ciTick()); } catch (e: any) { return json({ error: String(e?.message || e) }, 500); }
+  try { return json({ ...(await ciTick()), ...(await fixedTick()) }); } catch (e: any) { return json({ error: String(e?.message || e) }, 500); }
 });
