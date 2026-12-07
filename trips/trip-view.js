@@ -298,7 +298,7 @@
     if (cdOn) {
       H.push('<section class="tp-cd" aria-label="ספירה לאחור"><div class="h">' + ic("plane") + '<span>ההמראה בעוד</span></div><div class="tp-cdg" dir="ltr">' +
         [["d", "ימים"], ["h", "שעות"], ["m", "דקות"], ["s", "שניות"]].map(function (x) { return '<div><b data-cd="' + x[0] + '">00</b><span>' + x[1] + "</span></div>"; }).join("") + // days on the left → seconds on the right, airport-board style (Oren 21.11.2026)
-        "</div></section>"); // the flight itself is right below in "טיסות", no repeat here
+        '</div><div class="tp-nmslot"></div></section>'); // the flight itself is right below in "טיסות", no repeat here
     }
     // (the stats strip is gone: every number in it was already in the chips, the flights or the hotels; Oren 21.11.2026)
 
@@ -379,7 +379,7 @@
       f._arr = zEpoch(ad, f.arr, f._zb);
     });
     var dyn = o.mode !== "edit" && t.stage !== "plan" && fl.length && fl.every(function (f) { return !isNaN(f._dep) && !isNaN(f._arr); });
-    var HR = 3600000, J = { flightSoon: false, hotelTop: false, started: false, over: false, nextF: null };
+    var NM_HTML = "", HR = 3600000, J = { flightSoon: false, hotelTop: false, started: false, over: false, nextF: null };
     var ho = Array.isArray(t.hotels) ? t.hotels : [];
     if (dyn) {
       var fDeps = fl.map(function (f) { return f._dep; }), fArrs = fl.map(function (f) { return f._arr; });
@@ -438,7 +438,7 @@
           var trm = own ? "<span>טרמינל <b>" + esc(A.t || "?") + "</b> ← <b>" + esc(B.t || "?") + "</b></span>"
             : tA || tB ? "<span>" + (tA ? "טרמינל <b>" + esc(tA) + "</b>" : "") + (tA && tB ? " ← " : "") + (tB ? (tA ? "" : "נחיתה בטרמינל ") + "<b>" + esc(tB) + "</b>" : "") + "</span>" : "";
           var maps = !own ? [] : [P.map ? { u: P.map, l: "מפת מושבים" } : null, P.map2 ? { u: P.map2, l: P.map2_l || "עוד מפה" } : null].filter(function (x) { return x && url(x.u); });
-          var isNext = dyn && J.nextF === f, soon = isNext && f._dep - nowMs <= 24 * HR, xt = "", nm = "";
+          var isNext = dyn && J.nextF === f, /*nm goes under the countdown*/ soon = isNext && f._dep - nowMs <= 24 * HR, xt = "", nm = "";
           // check-in (Oren 7.12.2026, every flight on every trip): f.ci {url, done, open_h (default 24), close_h (default 3)}.
           // not done: a link; open and not done: a small calm marker "צ׳ק-אין נפתח"; done (a matching confirmation mail exists): green tag, no link. Reminder push: sq-push tripCiTick.
           var cik = "", cib = "", ci = f.ci;
@@ -460,7 +460,7 @@
             var evs = flightTimes(f), nk = -1;
             evs.sort(function (a, b) { return a.ms - b.ms; });
             evs.forEach(function (e, i) { if (nk < 0 && e.ms > nowMs && !e.txt && !e.nonext) nk = i; });
-            if (nk >= 0 && (dyn || !isNaN(nowMs))) { var NE = evs[nk], NT = fmtT(NE.ms, NE.z); nm = '<div class="tp-nm"><span>הבא</span><b>' + esc(NE.k) + "</b><i>" + esc(NT.w + " " + NT.d + " · " + NT.hm) + "</i></div>"; }
+            if (nk >= 0 && (dyn || !isNaN(nowMs))) { var NE = evs[nk], NT = fmtT(NE.ms, NE.z); nm = '<div class="tp-nm"><span>הבא</span><b>' + esc(NE.k) + "</b><i>" + esc(NT.w + " " + NT.d + " · " + NT.hm) + "</i></div>"; if (isNext) NM_HTML = nm; }
             xt = '<details class="tp-xt"' + (soon ? " open" : "") + '><summary><span class="i">' + ic("clock") + "</span><b>זמנים מדויקים</b>" + chev() + '</summary><ol class="tp-xtl">' +
               evs.map(function (e, i) {
                 var T = fmtT(e.ms, e.z), past = dyn && e.ms <= nowMs;
@@ -471,7 +471,7 @@
           return '<details class="tp-bp' + cik + '"' + (soon ? " open" : "") + '><summary><div class="tp-fs">' + mk +
             '<div class="tp-fsm"><b dir="ltr">' + esc(((f.air || "") + " " + (f.no || "")).trim()) + "</b><span>" + esc([f.dir, dShort(f.d)].filter(Boolean).join(" · ")) + "</span></div>" +
             '<div class="tp-fst"><b dir="ltr">' + esc(f.dep || "") + " → " + esc(f.arr || "") + "</b><span>" + esc(cityOf(A) + " ← " + cityOf(B)) + "</span></div>" +
-            chev() + '</div>' + (isNext ? nm : "") + (cib ? '<div class="tp-ci">' + cib + "</div>" : "") +
+            chev() + '</div>' + "" + (cib ? '<div class="tp-ci">' + cib + "</div>" : "") +
             "</summary><div class=\"tp-more tp-fmore\">" +
             (f.logo ? '<div class="tp-fwm"><img src="' + esc(img(base, f.logo)) + '" alt="' + esc(f.air || "") + '" loading="lazy"></div>' : "") +
             '<div class="tp-bpm"><div class="tp-ap"><b>' + esc(A.c) + "</b><span>" + esc(A.n) + "</span><i>" + esc(f.dep) + '</i></div><div class="tp-fly">' + plane + esc(f.dur || "") + '</div><div class="tp-ap r"><b>' + esc(B.c) + "</b><span>" + esc(B.n) + "</span><i>" + esc(f.arr) + "</i></div></div>" +
@@ -669,6 +669,12 @@
     var wasOpen = [].map.call(root.querySelectorAll("details[open][data-k]"), function (d) { return d.getAttribute("data-k"); });
     var ae = document.activeElement, fk = ae && root.contains(ae) && ae.closest(".tp-pa") ? ae.closest(".tp-pp").getAttribute("data-k") : "";
     root.innerHTML = H.join("");
+    // "next event" line: its own small line under the take-off countdown, not part of the flight row (Oren 7.12.2026)
+    if (NM_HTML) {
+      var slot = root.querySelector(".tp-nmslot");
+      if (slot) slot.innerHTML = NM_HTML;
+      else { var fb = root.querySelector("details.tp-bp"); if (fb && fb.parentNode) { var dv = document.createElement("div"); dv.className = "tp-nmslot"; dv.innerHTML = NM_HTML; fb.parentNode.insertBefore(dv, fb); } }
+    }
     wasOpen.forEach(function (k) { var d = root.querySelector('details[data-k="' + k.replace(/["\\]/g, "") + '"]'); if (d) d.open = true; });
     if (fk) { var fi = root.querySelector('details[data-k="' + fk.replace(/["\\]/g, "") + '"] .tp-pa input'); if (fi) fi.focus({ preventScroll: true }); }
     packWire(root, t, o);
