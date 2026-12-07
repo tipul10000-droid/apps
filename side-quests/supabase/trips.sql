@@ -117,3 +117,29 @@ begin
 end $$;
 revoke all on function sq_trip_pack(text, jsonb) from public;
 grant execute on function sq_trip_pack(text, jsonb) to anon;
+
+-- Trip reminders on the shared page (Oren 7.12.2026): the public page registers a Web Push subscription for ONE trip (the token's trip).
+-- The ONLY write door: stores/updates sq_docs sidequests/trip_push/<md5(endpoint)> {trip, endpoint, keys, on}. sq-checkin reads them with the service role.
+create or replace function sq_trip_push(p_token text, p_sub jsonb, p_on boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare did text; ep text; k jsonb; pid text;
+begin
+  if p_token is null or length(p_token) < 24 or p_token !~ '^[A-Za-z0-9_-]+$' then return null; end if;
+  if p_sub is null or jsonb_typeof(p_sub) <> 'object' then return null; end if;
+  ep := p_sub->>'endpoint'; k := p_sub->'keys';
+  if ep is null or ep !~ '^https://' or length(ep) > 600 or k is null or coalesce(k->>'p256dh','') = '' or coalesce(k->>'auth','') = '' then return null; end if;
+  select x.id into did from sq_docs x
+   where x.app = 'sidequests' and x.collection = 'trips'
+     and coalesce(x.data->>'_deleted','false') <> 'true'
+     and coalesce((x.data->'share'->>'on')::boolean, false)
+     and x.data->'share'->>'token' = p_token
+   limit 1;
+  if did is null then return null; end if;
+  pid := 'tp-' || md5(ep);
+  insert into sq_docs (app, collection, id, data)
+  values ('sidequests', 'trip_push', pid, jsonb_build_object('trip', did, 'endpoint', ep, 'keys', jsonb_build_object('p256dh', k->>'p256dh', 'auth', k->>'auth'), 'on', coalesce(p_on, true), 'at', now()))
+  on conflict (app, collection, id) do update set data = excluded.data, version = sq_docs.version + 1, updated_at = now();
+  return jsonb_build_object('ok', true, 'on', coalesce(p_on, true));
+end $$;
+revoke all on function sq_trip_push(text, jsonb, boolean) from public;
+grant execute on function sq_trip_push(text, jsonb, boolean) to anon;

@@ -108,6 +108,7 @@
 
   // אייקונים נקיים בקו אחד (Lucide, ISC) במקום אימוג׳ים, בצבע הטקסט (אורן 19.11.2026).
   var ICP = {
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
     copy: '<rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
@@ -418,7 +419,7 @@
     // ---- flights ----
     if (fl.length) {
       var plane = '<svg viewBox="0 0 84 26" aria-hidden="true"><path d="M4 18 Q42 -2 80 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 4"/><g transform="translate(42 8)">' + PLANE + "</g></svg>";
-      SEC.flights=('<section class="tp-sec"><div class="tp-sh">' + ic("planef", "e") + '<h2>טיסות</h2><small>לחיצה לפרטים</small></div>' +
+      SEC.flights=('<section class="tp-sec"><div class="tp-sh">' + ic("planef", "e") + '<h2>טיסות</h2><small>' + (o.rm ? '<button type="button" class="tp-rm" data-rm hidden aria-pressed="false">' + ic("bell") + '<span>תזכורות: לא</span></button>' : "") + 'לחיצה לפרטים</small></div>' +
         fl.map(function (f) {
           var A = f.from || {}, B = f.to || {}, P = f.plane || {}, lg = loungeOf(t, A, f);
           // collapsed = one compact row: airline logo (tail emblem when there is one), airline + flight no., direction and date,

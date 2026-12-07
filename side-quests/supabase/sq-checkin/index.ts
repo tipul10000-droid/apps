@@ -1,4 +1,4 @@
-// Side Quests trip check-in reminders (Oren 7.12.2026, every trip). Self-contained, called by pg_cron "sq-checkin" every 5 minutes (action=tick), SQL-gated.
+// Side Quests trip check-in reminders (Oren 7.12.2026, every trip). Also sent to the subscriptions of the trip's shared page (sq_docs trip_push, written by sq_trip_push). Self-contained, called by pg_cron "sq-checkin" every 5 minutes (action=tick), SQL-gated.
 // A flight in sq_docs trips/<id>.flights[] with ci {url, done, open_h (default 24), close_h (default 3)}: check-in is open from dep - open_h until dep - close_h.
 // While open and ci.done is empty: one push when it opens (even if late), again every 3 hours, and a last call when 2 hours are left. Quiet 23:00-07:00 Israel.
 // Flight time = d + dep in the DEPARTURE airport's local time (TLV = Asia/Jerusalem, else the trip tz). Marking it done = ci.done (ISO) on the flight, through the door.
@@ -24,15 +24,15 @@ async function listColl(app: string, coll: string) {
   const { data } = await sb.from("sq_docs").select("id,data").eq("app", app).eq("collection", coll);
   return (data || []).filter((r: any) => !(r.data && r.data._deleted)).map((r: any) => ({ id: r.id, ...(r.data || {}) }));
 }
-async function sendAll(msg: { title: string; body: string; tag: string; url: string }) {
+async function sendAll(msg: { title: string; body: string; tag: string; url: string }, extra: any[] = []) {
   const k = await getDoc(SRV, "secrets", "vapid");
   if (!k?.pub || !k?.priv) return 0;
   webpush.setVapidDetails(APP_URL, k.pub, k.priv);
-  const list = (await listColl(APP, "push_subs")).filter((s: any) => s.endpoint && s.keys?.p256dh && s.keys?.auth);
+  const list = (await listColl(APP, "push_subs")).map((s: any) => ({ ...s, _c: "push_subs" })).concat(extra.map((s: any) => ({ ...s, _c: "trip_push" }))).filter((s: any) => s.endpoint && s.keys?.p256dh && s.keys?.auth);
   let ok = 0;
   await Promise.allSettled(list.map(async (s: any) => {
     try { await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, JSON.stringify(msg), { TTL: 3600, urgency: "high" }); ok++; }
-    catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) await putDoc(APP, "push_subs", s.id, { _deleted: true, gone_at: new Date().toISOString() }); }
+    catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) await putDoc(APP, s._c, s.id, { _deleted: true, gone_at: new Date().toISOString() }); }
   }));
   return ok;
 }
@@ -57,6 +57,7 @@ async function ciTick() {
   const st = (await getDoc(SRV, "state", "tcirem")) || {};
   const sent: Record<string, number> = st.sent || {};
   const out: string[] = [];
+  const tps = (await listColl(APP, "trip_push")).filter((x: any) => x.on === true);
   for (const d of docs) for (const f of d.flights) {
     const ci = f && f.ci; if (!ci || ci.done) continue;
     const tz = f.from && f.from.c === "TLV" ? "Asia/Jerusalem" : (d.tz || "Europe/Rome");
@@ -68,7 +69,7 @@ async function ciTick() {
     if (!lastCall && last && now - last < 3 * 3600000) continue;
     const cl = new Date(closeAt + zOffMs(closeAt, tz)), hm = String(cl.getUTCHours()).padStart(2, "0") + ":" + String(cl.getUTCMinutes()).padStart(2, "0");
     const route = ((f.from && (f.from.city || f.from.c)) || "") + " ← " + ((f.to && (f.to.city || f.to.c)) || "");
-    const n = await sendAll({ title: (lastCall ? "⚠️ צ׳ק-אין נסגר בעוד " + Math.max(1, Math.round(left / 3600000)) + " שעות · " : "✈️ צ׳ק-אין נפתח · ") + String(f.no || "").trim(), body: short(route + " · הצ׳ק-אין האונליין נסגר ב-" + hm + ". לוחצים ומבצעים."), tag: "sq-tci-" + key, url: /^https:\/\//.test(String(ci.url || "")) ? ci.url : APP_URL });
+    const n = await sendAll({ title: (lastCall ? "⚠️ צ׳ק-אין נסגר בעוד " + Math.max(1, Math.round(left / 3600000)) + " שעות · " : "✈️ צ׳ק-אין נפתח · ") + String(f.no || "").trim(), body: short(route + " · הצ׳ק-אין האונליין נסגר ב-" + hm + ". לוחצים ומבצעים."), tag: "sq-tci-" + key, url: /^https:\/\//.test(String(ci.url || "")) ? ci.url : APP_URL }, tps.filter((x: any) => x.trip === d.id));
     if (n > 0) { sent[key] = now; if (lastCall) sent[key + "|last"] = now; out.push(key); }
   }
   for (const k of Object.keys(sent)) if (now - sent[k] > 14 * 86400000) delete sent[k];

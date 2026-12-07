@@ -10,8 +10,19 @@
   function show(j) {
     var t = j.trip; document.title = (t.flag ? t.flag + " " : "") + (t.title || "הטיול שלנו");
     var tc = document.querySelector('meta[name="theme-color"]'); if (tc && t.theme && t.theme.c1) tc.content = t.theme.c1;
-    TripView.render(app, t, { mode: "view", img: document.documentElement.getAttribute("data-img") || "img/", gfx: j.gfx || {}, wa: t.wa, onPack: function (op) { return pack(j, op); } });
+    TripView.render(app, t, { mode: "view", img: document.documentElement.getAttribute("data-img") || "img/", gfx: j.gfx || {}, wa: t.wa, rm: !!window.TripPush, onPack: function (op) { return pack(j, op); } });
+    var rb = app.querySelector("[data-rm]"); if (rb && window.TripPush) TripPush.mount(rb, { tok: tok, rpc: URL_.replace("sq_trip_public", "sq_trip_push"), anon: ANON, vapid: "BG4jnuAYF7dwLbC_NQAdtdlaVWLk3TKpS0E221Y3J9KrhkspmnMokjUUQwt3gCnsID8dmwCCiCjCGM94qoDCPEQ" });
   }
+  // a manifest built here, so a page saved to the home screen opens THIS link (the token lives only on the device, never in the repo) and can receive push
+  (function () {
+    try {
+      var base = new URL("../", location.href).href.replace(/trips\/.*$/, "trips/");
+      var man = { name: document.title || "הטיול", short_name: "הטיול", start_url: location.href, scope: base, display: "standalone", background_color: "#fbf7ef", theme_color: "#8a1c2b", lang: "he", dir: "rtl",
+        icons: [{ src: new URL("icon-512.png", location.href).href, sizes: "512x512", type: "image/png" }, { src: new URL("icon-180.png", location.href).href, sizes: "180x180", type: "image/png" }] };
+      var l = document.querySelector('link[rel="manifest"]') || document.head.appendChild(Object.assign(document.createElement("link"), { rel: "manifest" }));
+      l.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(man));
+    } catch (e) {}
+  })();
   // packing lists: everyone with the link adds and ticks (sq_trip_pack touches only trip.pack of this shared trip)
   function pack(j, op) {
     return fetch(URL_.replace("sq_trip_public", "sq_trip_pack"), { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON }, body: JSON.stringify({ p_token: tok, p_op: op }), referrerPolicy: "no-referrer" })
