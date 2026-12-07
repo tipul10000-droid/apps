@@ -108,6 +108,9 @@
 
   // אייקונים נקיים בקו אחד (Lucide, ISC) במקום אימוג׳ים, בצבע הטקסט (אורן 19.11.2026).
   var ICP = {
+    heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+    copy: '<rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     sight: '<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2l8 5H4z"/>',
@@ -362,8 +365,57 @@
         }).join("") + "</div></section>");
     }
 
-    // ---- flights ----
+
+    // ---- journey state (Oren 7.12.2026): the page re-orders itself as the trip moves ----
     var fl = Array.isArray(t.flights) ? t.flights : [];
+    var AIRTZ = function (a) { return a && a.c === "TLV" ? "Asia/Jerusalem" : (t.tz || "Europe/Rome"); };
+    var nowMs = zEpoch(ph.today, nowHM(t.tz), t.tz);
+    fl.forEach(function (f) {
+      var A = f.from || {}, B = f.to || {};
+      f._za = AIRTZ(A); f._zb = AIRTZ(B);
+      f._dep = zEpoch(f.d, f.dep, f._za);
+      var ad = f.d; if (f.arr && f.dep && f.arr < f.dep) ad = new Date(ymd(f.d) + DAY).toISOString().slice(0, 10);
+      f._arr = zEpoch(ad, f.arr, f._zb);
+    });
+    var dyn = o.mode !== "edit" && t.stage !== "plan" && fl.length && fl.every(function (f) { return !isNaN(f._dep) && !isNaN(f._arr); });
+    var HR = 3600000, J = { flightSoon: false, hotelTop: false, started: false, over: false, nextF: null };
+    var ho = Array.isArray(t.hotels) ? t.hotels : [];
+    if (dyn) {
+      var fDeps = fl.map(function (f) { return f._dep; }), fArrs = fl.map(function (f) { return f._arr; });
+      J.started = nowMs >= Math.min.apply(null, fDeps); J.over = nowMs >= Math.max.apply(null, fArrs);
+      J.nextF = fl.filter(function (f) { return f._arr > nowMs; }).sort(function (a, b) { return a._dep - b._dep; })[0] || null;
+      J.flightSoon = !!J.nextF && J.nextF._dep - nowMs <= 24 * HR;
+      var hin = function (h) { return zEpoch(h.in, "15:00", t.tz); }, hout = function (h) { return zEpoch(h.out, "12:00", t.tz); };
+      if (J.started && !J.over) {
+        var cur = ho.filter(function (h) { return hin(h) <= nowMs && nowMs < hout(h); })[0];
+        var nxt = ho.filter(function (h) { return hin(h) > nowMs; }).sort(function (a, b) { return hin(a) - hin(b); })[0];
+        J.hotelTop = !!nxt && (!cur || hin(nxt) - nowMs <= 20 * HR);
+        // only what is still ahead: past hotels drop out, the one about to start comes first
+        ho = ho.filter(function (h) { return hout(h) > nowMs; }).sort(function (a, b) { return (a === nxt ? -1 : b === nxt ? 1 : 0) || hin(a) - hin(b); });
+      }
+      if (J.started && !J.over) fl = fl.filter(function (f) { return f._arr > nowMs; }); // flights already flown stop mattering
+    }
+    // exact times of a flight (Oren 7.12.2026): the work-flight rules. Real values win: f.times {ci, leave, board, gate} "HH:MM" on the flight date, f.ci_txt, f.leave_l
+    var pad2 = function (v) { return (v < 10 ? "0" : "") + v; };
+    var fmtT = function (ms, tz) { var l = new Date(ms + tzOff(ms, tz)); return { hm: pad2(l.getUTCHours()) + ":" + pad2(l.getUTCMinutes()), d: l.getUTCDate() + "." + (l.getUTCMonth() + 1), w: HEB_DOW[l.getUTCDay()] }; };
+    function flightTimes(f) {
+      var A = f.from || {}, B = f.to || {}, T = f.times || {}, za = f._za, dep = f._dep, ev = [];
+      var at = function (hm) { return hm ? zEpoch(f.d, hm, za) : NaN; };
+      var tlv = A.c === "TLV", arrH = +f.arrive_h || 0;
+      var ci = at(T.ci); if (isNaN(ci)) ci = dep - 24 * HR;
+      var lv = at(T.leave); if (isNaN(lv)) lv = dep - (tlv ? Math.max(150, arrH ? arrH * 60 + 30 : 0) : 240) * 60000;
+      var bd = at(T.board); if (isNaN(bd)) bd = dep - 40 * 60000;
+      var gt = at(T.gate); if (isNaN(gt)) gt = dep - 15 * 60000;
+      ev.push({ k: "צ׳ק-אין אונליין נפתח", ms: ci, z: za, txt: f.ci_txt });
+      ev.push({ k: f.leave_l || (tlv ? "יוצאים לנתב״ג" : "יוצאים לשדה"), ms: lv, z: za, sub: arrH ? "בשדה עד " + fmtT(dep - arrH * HR, za).hm : "" });
+      ev.push({ k: "העלייה למטוס נפתחת", ms: bd, z: za });
+      ev.push({ k: "השער נסגר", ms: gt, z: za });
+      ev.push({ k: "ההמראה", ms: dep, z: za, big: 1 });
+      ev.push({ k: "הנחיתה", ms: f._arr, z: f._zb, big: 1, lbl: "שעון " + cityOf(B) });
+      return ev;
+    }
+    var firstUp = true;
+    // ---- flights ----
     if (fl.length) {
       var plane = '<svg viewBox="0 0 84 26" aria-hidden="true"><path d="M4 18 Q42 -2 80 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 4"/><g transform="translate(42 8)">' + PLANE + "</g></svg>";
       SEC.flights=('<section class="tp-sec"><div class="tp-sh">' + ic("planef", "e") + '<h2>טיסות</h2><small>לחיצה לפרטים</small></div>' +
@@ -382,7 +434,18 @@
           var trm = own ? "<span>טרמינל <b>" + esc(A.t || "?") + "</b> ← <b>" + esc(B.t || "?") + "</b></span>"
             : tA || tB ? "<span>" + (tA ? "טרמינל <b>" + esc(tA) + "</b>" : "") + (tA && tB ? " ← " : "") + (tB ? (tA ? "" : "נחיתה בטרמינל ") + "<b>" + esc(tB) + "</b>" : "") + "</span>" : "";
           var maps = !own ? [] : [P.map ? { u: P.map, l: "מפת מושבים" } : null, P.map2 ? { u: P.map2, l: P.map2_l || "עוד מפה" } : null].filter(function (x) { return x && url(x.u); });
-          return '<details class="tp-bp"><summary><div class="tp-fs">' + mk +
+          var isNext = dyn && J.nextF === f, soon = isNext && f._dep - nowMs <= 24 * HR, xt = "";
+          if (dyn || f._dep) {
+            var evs = flightTimes(f), nk = -1;
+            evs.forEach(function (e, i) { if (nk < 0 && e.ms > nowMs && !e.txt) nk = i; });
+            xt = '<details class="tp-xt"' + (soon ? " open" : "") + '><summary><span class="i">' + ic("clock") + "</span><b>זמנים מדויקים</b>" + chev() + '</summary><ol class="tp-xtl">' +
+              evs.map(function (e, i) {
+                var T = fmtT(e.ms, e.z), past = dyn && e.ms <= nowMs;
+                return '<li class="' + (past ? "past " : "") + (e.big ? "big " : "") + (isNext && i === nk ? "nx" : "") + '"><span class="k">' + esc(e.k) + (e.sub ? "<small>" + esc(e.sub) + "</small>" : "") + '</span><span class="v">' +
+                  (e.txt ? esc(e.txt) : '<b dir="ltr">' + T.hm + "</b><small>" + esc(T.w + " " + T.d + (e.lbl ? " · " + e.lbl : (e.z === "Asia/Jerusalem" ? " · שעון ישראל" : ""))) + "</small>") + "</span></li>";
+              }).join("") + '</ol><p class="tp-xtn">הזמנים לפי כללי הטיסה הרגילים (העלייה נפתחת 40 דקות לפני ההמראה ונסגרת 15 דקות לפני). שעת כל נקודה בשעון השדה שלה.</p></details>';
+          }
+          return '<details class="tp-bp"' + (soon ? " open" : "") + '><summary><div class="tp-fs">' + mk +
             '<div class="tp-fsm"><b dir="ltr">' + esc(((f.air || "") + " " + (f.no || "")).trim()) + "</b><span>" + esc([f.dir, dShort(f.d)].filter(Boolean).join(" · ")) + "</span></div>" +
             '<div class="tp-fst"><b dir="ltr">' + esc(f.dep || "") + " → " + esc(f.arr || "") + "</b><span>" + esc(cityOf(A) + " ← " + cityOf(B)) + "</span></div>" +
             chev() + '</div>' +
@@ -393,13 +456,13 @@
             (lg ? '<div class="tp-lng">' + (lg.logo ? '<img src="' + esc(img(base, lg.logo)) + '" alt="" loading="lazy">' : '<span class="i">' + ic("sofa") + "</span>") + '<div><b>' + esc(lg.h) + "</b><span>" + esc(lg.s) + "</span>" + gml(lg) + "</div></div>" : "") +
             '<div class="tear"></div><dl class="tp-kv">' +
             pk.concat(f.kv || []).map(function (x) { return "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>" +
+            xt +
             (maps.length ? '<div class="tp-gls tp-sm">' + maps.map(function (x) { return '<a class="tp-gl" href="' + esc(url(x.u)) + '" target="_blank" rel="noopener">' + ic("seat") + "<span>" + esc(x.l) + "</span></a>"; }).join("") + "</div>" : "") +
             '<div class="tp-gls">' + [A, B].map(function (p) { return p.c || p.n ? '<span>' + esc(p.n || p.c) + gml({ g: p.g, q: p.q || (p.c ? p.c + " Airport" + (p.t && p.t !== "?" ? " Terminal " + p.t : "") : p.n) }) + "</span>" : ""; }).join("") + "</div></div></details>";
         }).join("") + "</section>");
     }
 
     // ---- hotels ----
-    var ho = Array.isArray(t.hotels) ? t.hotels : [];
     if (ho.length) {
       SEC.hotels=('<section class="tp-sec"><div class="tp-sh">' + ic("hotel", "e") + '<h2>איפה ישנים</h2><small>' + esc(ho.length > 1 ? t.nights_l || "" : "") + "</small></div>" + // one hotel: its card already says the nights
         ho.map(function (x) {
@@ -553,19 +616,32 @@
       SEC.prep = sx("bag", "ציוד והכנות", esc(gIn ? gIn + " בדרך" : pc.n ? pc.d + "/" + pc.n + " מוכן" : ""), GB.join(""));
     }
 
+    // ---- share card (Oren 7.12.2026): whoever got the link can pass the trip on ----
+    if (o.mode !== "edit" && !own) {
+      SEC.share = '<section class="tp-sec tp-shr"><div class="tp-sh">' + ic("heart", "e") + '<h2>רוצים לשתף?</h2></div><div class="tp-shb"><button type="button" class="tp-shbtn" data-share="1">' + ic("share") + '<span>שיתוף</span></button><button type="button" class="tp-shbtn" data-copy="1">' + ic("copy") + '<span data-cl>העתקת קישור</span></button></div></section>';
+    }
     // ---- WhatsApp to the owner (view) ----
     var wa = String(o.wa || "").replace(/\D/g, "");
     if (wa && o.mode !== "edit") {
       var txt = (t.wa_text || ("היי, ראיתי את הדף של הטיול \"" + (t.title || "") + "\" ויש לי המלצה: "));
       SEC.wa=('<a class="tp-wa" href="https://wa.me/' + wa + "?text=" + encodeURIComponent(txt) + '" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.2-.6-.4z"/></svg><span>' +
-        esc(t.wa_label || "יש לכם המלצה? שלחו לאורן") + "<small>" + esc(t.wa_sub || "מסעדה, מקום, טיפ או תמונה, ישר לוואטסאפ") + "</small></span></a>");
+        esc(t.wa_label || "תוספות, הערות, תכנונים נוספים? שלחו בוואטסאפ!") + "<small>" + esc(t.wa_sub || "מסעדה, מקום, טיפ או תמונה") + "</small></span></a>");
     }
     // ---- the Google Maps list always sits right under the hotels (Oren 21.11.2026)
     // ---- order by mode (Oren 21.11.2026): planning = anticipation (flights, hotel, the destination first); trip = what happens today first ----
-    var ORD = ph.k === "pre" || t.stage === "plan" ? ["flights", "hotels", "places", "prep", "music", "days", "moves", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"]
-      : ["days", "hotels", "places", "flights", "moves", "prep", "music", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
-    ORD.concat(["wa"]).forEach(function (k) { if (SEC[k]) H.push(SEC[k]); });
-    H.push('<div class="tp-foot">' + esc(t.foot || "נבנה באהבה לטיול הזה") + '<div class="tp-credit">Side Quests</div></div></div>');
+    var REST = ["moves", "prep", "music", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
+    var ORD;
+    if (dyn && J.started && !J.over) {
+      // in the middle of the trip (Oren 7.12.2026, a general SQ rule for every trip): what matters now leads. The Google Maps list and the days lead
+      // most of the vacation; a flight within 24h or a hotel about to start jumps to the top; flights already flown and past hotels are gone.
+      ORD = [].concat(J.flightSoon ? ["flights"] : [], J.hotelTop ? ["hotels"] : [], ["places", "days", "hotels", "flights"], REST);
+    } else if (dyn && J.over) ORD = ["days", "places", "hotels", "flights"].concat(REST);
+    else if (ph.k === "pre" || t.stage === "plan" || (dyn && !J.started)) ORD = ["flights", "hotels", "places", "prep", "music", "days", "moves", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
+    else ORD = ["days", "hotels", "places", "flights", "moves", "prep", "music", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
+    var seen = {}; ORD = ORD.filter(function (k) { return seen[k] ? 0 : (seen[k] = 1); });
+    ORD.concat(["share", "wa"]).forEach(function (k) { if (SEC[k]) H.push(SEC[k]); });
+    var sqf = /^Side Quests/i.test(t.foot || "");
+    H.push('<div class="tp-foot">' + (sqf ? '<span class="tp-sqf"><img src="' + esc(img(base, "sq-logo.png")) + '" alt="" width="22" height="22">' + esc(t.foot) + "</span>" : esc(t.foot || "נבנה באהבה לטיול הזה") + '<div class="tp-credit">Side Quests</div>') + "</div></div>");
     // a re-render (e.g. after a list change) keeps what was open and the add box in focus
     var wasOpen = [].map.call(root.querySelectorAll("details[open][data-k]"), function (d) { return d.getAttribute("data-k"); });
     var ae = document.activeElement, fk = ae && root.contains(ae) && ae.closest(".tp-pa") ? ae.closest(".tp-pp").getAttribute("data-k") : "";
@@ -573,6 +649,8 @@
     wasOpen.forEach(function (k) { var d = root.querySelector('details[data-k="' + k.replace(/["\\]/g, "") + '"]'); if (d) d.open = true; });
     if (fk) { var fi = root.querySelector('details[data-k="' + fk.replace(/["\\]/g, "") + '"] .tp-pa input'); if (fi) fi.focus({ preventScroll: true }); }
     packWire(root, t, o);
+    root.querySelectorAll("[data-share]").forEach(function (b) { b.onclick = function () { var u = location.href.split("#")[0], tt = t.title || document.title; if (navigator.share) navigator.share({ title: tt, url: u }).catch(function () {}); else window.open("https://wa.me/?text=" + encodeURIComponent(tt + " " + u), "_blank", "noopener"); }; });
+    root.querySelectorAll("[data-copy]").forEach(function (b) { b.onclick = function () { var u = location.href.split("#")[0], l = b.querySelector("[data-cl]"), done = function () { l.textContent = "הועתק ✓"; setTimeout(function () { l.textContent = "העתקת קישור"; }, 1800); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, done); else { var x = document.createElement("textarea"); x.value = u; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e) {} x.remove(); done(); } }; });
     var cdb = root.querySelector(".tp-cdg");
     if (cdb) {
       var cdq = {}; cdb.querySelectorAll("[data-cd]").forEach(function (b) { cdq[b.getAttribute("data-cd")] = b; });
