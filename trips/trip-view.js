@@ -197,12 +197,28 @@
     plush: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 22c-3 6 0 12 8 12l2-8z" fill="#E86FA2"/><path d="M56 22c3 6 0 12-8 12l-2-8z" fill="#E86FA2"/><path d="M18 12l-2-7 8 4zM46 12l2-7-8 4z" fill="#E9852F"/><path d="M19 10.5l-1-3.5 3.6 2zM45 10.5l1-3.5-3.6 2z" fill="#8BC34A"/><rect x="14" y="9" width="36" height="42" rx="17" fill="#F08A35"/><rect x="17" y="46" width="30" height="9" rx="4.5" fill="#E2772A"/><circle cx="32" cy="31" r="10.5" fill="#EEF2F7" stroke="#C9692A" stroke-width="2"/><rect x="29.5" y="25" width="5" height="12" rx="2" fill="#D7DEE6"/><ellipse cx="32" cy="18.5" rx="6" ry="4" fill="#FFF3E6"/><rect x="29.4" y="20.5" width="2.2" height="3" rx=".6" fill="#fff" stroke="#C9692A" stroke-width=".6"/><rect x="32.4" y="20.5" width="2.2" height="3" rx=".6" fill="#fff" stroke="#C9692A" stroke-width=".6"/><circle cx="25" cy="17" r="1.6" fill="#2B2E33"/><circle cx="39" cy="17" r="1.6" fill="#2B2E33"/><path d="M22 11.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="#C6E36B"/><rect x="29" y="55" width="6" height="7" rx="2" fill="#4F555C"/></svg>'
   };
   var GST = { ordered: ["box", "הוזמן"], shipped: ["truck", "בדרך"], arrived: ["check", "הגיע הביתה"], packed: ["bag", "ארוז"] };
+  function gotIt(g) { return !!g.arr || g.st === "arrived" || g.st === "packed"; }
+  // tap a product to flip it between "waiting" and "arrived" (green check). Oren 8.12.2026, every trip with gear.
   function gearRow(g, own) {
-    var st = GST[g.st] || GST.ordered, art = ART[g.art] || '<span class="ico">' + em(g.e || "🎁") + "</span>";
-    var eta = g.st === "arrived" || g.st === "packed" ? "" : g.eta ? " · מגיע " + g.eta : "";
-    return '<div class="tp-gr" data-g="' + esc(g.id || "") + '"><div class="art">' + art + '</div><div class="x"><b>' + esc(g.h) + (g.qty > 1 ? ' <small dir="ltr">×' + esc(g.qty) + "</small>" : "") + "</b>" +
-      (g.s ? "<span>" + esc(g.s) + "</span>" : "") + '<div class="m"><span class="tp-pill' + (g.st === "arrived" || g.st === "packed" ? " g" : "") + '">' + ic(st[0]) + esc(st[1] + eta) + "</span>" +
-      (g.for ? '<span class="tp-pill">' + esc(g.for) + "</span>" : "") + (own && g.price != null ? '<span class="tp-pill pr" dir="ltr">' + esc((g.ccy || "₪") + g.price) + "</span>" : "") + "</div></div></div>";
+    var got = gotIt(g), st = got ? GST.arrived : (g.st === "shipped" ? GST.shipped : GST.ordered), art = ART[g.art] || '<span class="ico">' + em(g.e || "🎁") + "</span>";
+    var eta = got ? "" : g.eta ? " · מגיע " + g.eta : "";
+    return '<div class="tp-gr' + (got ? " got" : "") + '" data-g="' + esc(g.id || "") + '" role="button" tabindex="0" aria-pressed="' + (got ? "true" : "false") + '"><div class="art">' + art + '</div><div class="x"><b>' + esc(g.h) + (g.qty > 1 ? ' <small dir="ltr">×' + esc(g.qty) + "</small>" : "") + "</b>" +
+      (g.s ? "<span>" + esc(g.s) + "</span>" : "") + '<div class="m"><span class="tp-pill' + (got ? " g" : "") + '">' + ic(st[0]) + esc((got ? "הגיע" : (g.st === "shipped" ? st[1] : "ממתין")) + eta) + "</span>" +
+      (g.for ? '<span class="tp-pill">' + esc(g.for) + "</span>" : "") + (own && g.price != null ? '<span class="tp-pill pr" dir="ltr">' + esc((g.ccy || "₪") + g.price) + "</span>" : "") + '</div></div><span class="gck" aria-hidden="true">' + ic("check") + "</span></div>";
+  }
+  function gearWire(root, t, o) {
+    var box = root.querySelector(".tp-gear"); if (!box) return;
+    function flip(row) {
+      var id = row.getAttribute("data-g"), g = (t.gear || []).filter(function (x) { return x && x.id === id; })[0]; if (!g) return;
+      var was = { arr: g.arr, st: g.st }, on = !gotIt(g);
+      g.arr = on; if (!on && g.st === "arrived") g.st = "ordered"; else if (on && g.st !== "packed") g.st = "arrived";
+      var tmp = document.createElement("div"); tmp.innerHTML = gearRow(g, o.mode === "edit"); row.replaceWith(tmp.firstChild);
+      var cnt = root.querySelector(".tp-gear-n"); if (cnt) cnt.textContent = (t.gear || []).filter(function (x) { return x && !gotIt(x); }).length || "";
+      var r = o.onGear ? o.onGear({ id: id, arr: on }) : null;
+      if (r && r.then) r.then(null, function () { g.arr = was.arr; g.st = was.st; var cur = box.querySelector('[data-g="' + id + '"]'); if (cur) { var w = document.createElement("div"); w.innerHTML = gearRow(g, o.mode === "edit"); cur.replaceWith(w.firstChild); } });
+    }
+    box.addEventListener("click", function (e) { var r = e.target.closest(".tp-gr"); if (r) flip(r); });
+    box.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("tp-gr")) { e.preventDefault(); flip(e.target); } });
   }
   function packCount(p) { var it = p.items || []; return { n: it.length, d: it.filter(function (x) { return x && x.done; }).length }; }
   function packRow(p, t, own, wa) {
@@ -635,8 +651,8 @@
         GB.push('<div class="tp-pps">' + rest.concat(mine).map(function (p) { return packRow(p, t, own, waN); }).join("") + "</div>");
       }
       var pc = ppl.reduce(function (a, p) { var c = packCount(p); a.n += c.n; a.d += c.d; return a; }, { n: 0, d: 0 });
-      var gIn = gear.filter(function (g) { return g.st !== "arrived" && g.st !== "packed"; }).length;
-      SEC.prep = sx("bag", "ציוד והכנות", esc(gIn ? gIn + " בדרך" : pc.n ? pc.d + "/" + pc.n + " מוכן" : ""), GB.join(""));
+      var gIn = gear.filter(function (g) { return !gotIt(g); }).length;
+      SEC.prep = sx("bag", "ציוד והכנות", esc(gIn ? gIn + " ממתינים" : gear.length && !pc.n ? "הכול הגיע ✓" : pc.n ? pc.d + "/" + pc.n + " מוכן" : ""), GB.join(""));
     }
 
     // ---- share card (Oren 7.12.2026): whoever got the link can pass the trip on ----
@@ -678,6 +694,7 @@
     wasOpen.forEach(function (k) { var d = root.querySelector('details[data-k="' + k.replace(/["\\]/g, "") + '"]'); if (d) d.open = true; });
     if (fk) { var fi = root.querySelector('details[data-k="' + fk.replace(/["\\]/g, "") + '"] .tp-pa input'); if (fi) fi.focus({ preventScroll: true }); }
     packWire(root, t, o);
+    gearWire(root, t, o);
     root.querySelectorAll("[data-share]").forEach(function (b) { b.onclick = function () { var u = location.href.split("#")[0], tt = t.title || document.title; if (navigator.share) navigator.share({ title: tt, url: u }).catch(function () {}); else window.open("https://wa.me/?text=" + encodeURIComponent(tt + " " + u), "_blank", "noopener"); }; });
     root.querySelectorAll("[data-copy]").forEach(function (b) { b.onclick = function () { var u = location.href.split("#")[0], l = b.querySelector("[data-cl]"), done = function () { l.textContent = "הועתק ✓"; setTimeout(function () { l.textContent = "העתקת קישור"; }, 1800); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, done); else { var x = document.createElement("textarea"); x.value = u; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e) {} x.remove(); done(); } }; });
     var cdb = root.querySelector(".tp-cdg");

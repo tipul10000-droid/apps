@@ -10,7 +10,7 @@
   function show(j) {
     var t = j.trip; document.title = (t.flag ? t.flag + " " : "") + (t.title || "הטיול שלנו");
     var tc = document.querySelector('meta[name="theme-color"]'); if (tc && t.theme && t.theme.c1) tc.content = t.theme.c1;
-    TripView.render(app, t, { mode: "view", img: document.documentElement.getAttribute("data-img") || "img/", gfx: j.gfx || {}, wa: t.wa, rm: !!window.TripPush, onPack: function (op) { return pack(j, op); } });
+    TripView.render(app, t, { mode: "view", img: document.documentElement.getAttribute("data-img") || "img/", gfx: j.gfx || {}, wa: t.wa, rm: !!window.TripPush, onPack: function (op) { return pack(j, op); }, onGear: function (op) { return gear(j, op); } });
     var rb = app.querySelector("[data-rm]"); if (rb && window.TripPush) TripPush.mount(rb, { tok: tok, rpc: URL_.replace("sq_trip_public", "sq_trip_push"), anon: ANON, vapid: "BG4jnuAYF7dwLbC_NQAdtdlaVWLk3TKpS0E221Y3J9KrhkspmnMokjUUQwt3gCnsID8dmwCCiCjCGM94qoDCPEQ" });
   }
   // a manifest built here, so a page saved to the home screen opens THIS link (the token lives only on the device, never in the repo) and can receive push
@@ -28,6 +28,12 @@
     return fetch(URL_.replace("sq_trip_public", "sq_trip_pack"), { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON }, body: JSON.stringify({ p_token: tok, p_op: op }), referrerPolicy: "no-referrer" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (pk) { if (!pk || !pk.people) throw new Error("no"); j.trip.pack = pk; try { localStorage.setItem(CK, JSON.stringify(j)); } catch (e) {} return pk; });
+  }
+  // gear: tap a product = arrived / waiting (sq_trip_gear touches only trip.gear[].arr/st of this shared trip)
+  function gear(j, op) {
+    return fetch(URL_.replace("sq_trip_public", "sq_trip_gear"), { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON }, body: JSON.stringify({ p_token: tok, p_op: op }), referrerPolicy: "no-referrer" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (ok) { if (ok !== true) throw new Error("no"); try { localStorage.setItem(CK, JSON.stringify(j)); } catch (e) {} return ok; });
   }
   // a page saved to the home screen may keep an old copy of this HTML: when the server's page names a newer trip-view.js, reload once (Oren 7.12.2026)
   function fresh() {
