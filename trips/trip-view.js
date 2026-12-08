@@ -89,7 +89,7 @@
       return out;
     }
     function dayIdx(day) { return D && D.daily ? D.daily.time.indexOf(day) : -1; }
-    function dayEm(day) { var H = hoursOf(day).filter(function (x) { return x.h >= 7 && x.h <= 22; }); return H.length ? wxAdvice(H).em.join("") : ""; }
+    function dayEm(day, n) { var H = hoursOf(day).filter(function (x) { return x.h >= 7 && x.h <= 22; }); return H.length ? wxAdvice(H).em.slice(0, n || 4).join("") : ""; }
     function render() {
       var w = wx[city], h = "";
       if (wx.length > 1) h += '<div class="wxcs">' + wx.map(function (x, i) { return '<button type="button" class="wxcb' + (i === city ? " on" : "") + '" data-wxc="' + i + '">' + esc(x.city) + "</button>"; }).join("") + "</div>";
@@ -111,7 +111,7 @@
       h += '<div class="tp-wxs">' + (stale ? "אין חיבור כרגע, מוצג העדכון מ-" : "עודכן ") + esc(hm) + (ago > 1 ? " (לפני " + (ago >= 120 ? Math.round(ago / 60) + " שעות" : ago + " דק׳") + ")" : "") + " · מקור: Open-Meteo (מודלים ECMWF/ICON)" + (days.some(function (d) { return dayIdx(d) < 0; }) ? " · ימים רחוקים: ממוצע לתאריכים" : "") + "</div>";
       box.innerHTML = h; if (fb) fb.hidden = true;
       var cr = chip.querySelector(".wxc"), ce = chip.querySelector(".wxe"), cx = chip.querySelector(".wxr"), k0 = dayIdx(fd || "");
-      if (cr && fd) cr.textContent = dayEm(fd);
+      if (cr && fd) cr.textContent = dayEm(fd, 2);
       if (k0 >= 0) { ce.textContent = wxIcon(D.daily.weather_code[k0]); cx.textContent = Math.round(D.daily.temperature_2m_min[k0]) + "°–" + Math.round(D.daily.temperature_2m_max[k0]) + "°"; }
       box.querySelectorAll("[data-wxc]").forEach(function (b) { b.onclick = function () { city = +b.getAttribute("data-wxc"); go(); }; });
       box.querySelectorAll("[data-wxd]").forEach(function (b) { b.onclick = function () { focus = b.getAttribute("data-wxd"); render(); }; });
@@ -374,7 +374,7 @@
     var wx = Array.isArray(t.weather) ? t.weather : [], WXC = "";
     if (wx.length) {
       var whi = Math.max.apply(null, wx.map(function (w) { return +w.hi; }).filter(isFinite)), wlo = Math.min.apply(null, wx.map(function (w) { return +w.lo; }).filter(isFinite));
-      WXC = '<button type="button" class="tp-chip tp-wxc noico" data-wxt aria-expanded="false" aria-label="מזג אוויר ולבוש מומלץ, לחצו לפרטים"><span class="wxe">' + esc(wx[0].e || "⛅") + '</span> <span class="wxr" dir="ltr">' + (isFinite(wlo) ? wlo + "°–" : "") + (isFinite(whi) ? whi + "°" : "") + '</span><span class="wxc"></span><span class="wxk">מזג אוויר ולבוש</span><span class="wxv" aria-hidden="true">\u2304</span></button>';
+      WXC = '<button type="button" class="tp-chip tp-wxc noico" data-wxt aria-expanded="false" aria-label="מזג אוויר ולבוש מומלץ, לחצו לפרטים"><span class="wxe">' + esc(wx[0].e || "⛅") + '</span> <span class="wxr" dir="ltr">' + (isFinite(wlo) ? wlo + "°–" : "") + (isFinite(whi) ? whi + "°" : "") + '</span><span class="wxv" aria-hidden="true">\u2304</span></button>';
     }
     // the live countdown already says how many days are left, so the "עוד N ימים" chip steps aside while it shows (Oren 21.11.2026: no duplicates)
     var fl0 = (Array.isArray(t.flights) ? t.flights : [])[0], cdAt = fl0 ? zEpoch(fl0.d, fl0.dep, "Asia/Jerusalem") : NaN;
