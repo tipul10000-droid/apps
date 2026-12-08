@@ -135,6 +135,7 @@
     mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
     cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
     school: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.7 8.97a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.17 1.17 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
     bag: '<path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14"/><path d="M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/>',
     target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
     thermo: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
@@ -640,7 +641,20 @@
     // ---- 🎒 gear & preparations: what we bought for the trip + a packing list per person (Oren 21.11.2026) ----
     var gear = (Array.isArray(t.gear) ? t.gear : []).filter(function (g) { return g && g.h; });
     var ppl = t.pack && Array.isArray(t.pack.people) ? t.pack.people.filter(function (p) { return p && p.id; }) : [];
-    if (gear.length || ppl.length) {
+    // ---- 🛡️ free travel-insurance check (Oren 8.12.2026, EVERY trip abroad, work or private, short ones too) ----
+    // t.ins = {st: check|free|paid|na, note} ; default (no field) = check. Owner view only. free = Cal card gives 5 free days per trip.
+    var insB = "", insBadge = "";
+    if (own && ((t.flights || []).length || t.ins)) {
+      var I = t.ins && typeof t.ins === "object" ? t.ins : {}, ist = I.st || "check", idone = ist !== "check";
+      var ihead = { check: "לבדוק ביטוח נסיעות חינם", free: "ביטוח חינם סודר", paid: "ביטוח בתשלום סודר", na: "ביטוח לא נדרש" }[ist] || "לבדוק ביטוח נסיעות חינם";
+      var isub = I.note || (idone ? "" : "לפני שמשלמים על פוליסה: כרטיס אשראי שנותן ביטוח חינם לנסיעה (כאל: עד 5 ימים לנסיעה, גם קצרה). כל נוסע בכרטיס שלו. חוסך הרבה כסף, במיוחד בנסיעות קצרות.");
+      insB = '<div class="tp-sub">' + ic("shield") + "<b>ביטוח נסיעות</b><small>" + (idone ? "סודר" : "לבדוק לפני שקונים") + "</small></div>" +
+        '<div class="tp-gear"><div class="tp-gr' + (idone ? " got" : "") + '"><div class="x"><b>' + esc(ihead) + "</b>" + (isub ? "<span>" + esc(isub) + "</span>" : "") +
+        (idone ? "" : '<div class="m"><a class="tp-pill" href="https://www.cal-online.co.il/goingabroad/abroad-benefits/insurance/" target="_blank" rel="noopener">כאל: ביטוח חינם</a></div>') +
+        '</div><span class="gck" aria-hidden="true">' + ic("check") + "</span></div></div>";
+      insBadge = idone ? "" : "ביטוח לבדוק";
+    }
+    if (gear.length || ppl.length || insB) {
       var GB = [], waN = String((t.pack && t.pack.wa) || "").replace(/\D/g, "");
       if (gear.length) {
         var gtot = own ? gear.reduce(function (a, g) { return a + (+g.price || 0) * (g.ccy && g.ccy !== "₪" ? 0 : 1); }, 0) : 0;
@@ -653,8 +667,9 @@
         GB.push('<div class="tp-pps">' + rest.concat(mine).map(function (p) { return packRow(p, t, own, waN); }).join("") + "</div>");
       }
       var pc = ppl.reduce(function (a, p) { var c = packCount(p); a.n += c.n; a.d += c.d; return a; }, { n: 0, d: 0 });
+      if (insB) GB.unshift(insB);
       var gIn = gear.filter(function (g) { return !gotIt(g); }).length;
-      SEC.prep = sx("bag", "ציוד והכנות", esc(gIn ? gIn + " ממתינים" : gear.length && !pc.n ? "הכול הגיע ✓" : pc.n ? pc.d + "/" + pc.n + " מוכן" : ""), GB.join(""));
+      SEC.prep = sx("bag", "ציוד והכנות", esc(insBadge || (gIn ? gIn + " ממתינים" : gear.length && !pc.n ? "הכול הגיע ✓" : pc.n ? pc.d + "/" + pc.n + " מוכן" : "")), GB.join(""));
     }
 
     // ---- share card (Oren 7.12.2026): whoever got the link can pass the trip on ----
