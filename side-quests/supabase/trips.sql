@@ -143,3 +143,34 @@ begin
 end $$;
 revoke all on function sq_trip_push(text, jsonb, boolean) from public;
 grant execute on function sq_trip_push(text, jsonb, boolean) to anon;
+
+-- Gear arrived toggle on the shared page (Oren 8.12.2026): tap a product = arrived / waiting. The ONLY write door for it:
+-- touches nothing but data.gear[].arr and .st of the one trip whose share is on and whose token matches. Returns true/null.
+create or replace function sq_trip_gear(p_token text, p_op jsonb)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare did text; d jsonb; iid text; want boolean;
+begin
+  if p_token is null or length(p_token) < 24 or p_token !~ '^[A-Za-z0-9_-]+$' then return null; end if;
+  if p_op is null or jsonb_typeof(p_op) <> 'object' then return null; end if;
+  iid := p_op->>'id';
+  if iid is null or iid !~ '^[A-Za-z0-9_-]{1,40}$' or jsonb_typeof(p_op->'arr') <> 'boolean' then return null; end if;
+  want := (p_op->>'arr')::boolean;
+  select x.id, x.data into did, d from sq_docs x
+   where x.app = 'sidequests' and x.collection = 'trips'
+     and coalesce(x.data->>'_deleted','false') <> 'true'
+     and coalesce((x.data->'share'->>'on')::boolean, false)
+     and x.data->'share'->>'token' = p_token
+   limit 1 for update;
+  if d is null or jsonb_typeof(d->'gear') <> 'array' then return null; end if;
+  if not exists (select 1 from jsonb_array_elements(d->'gear') e(v) where v->>'id' = iid) then return null; end if;
+  update sq_docs set data = data || jsonb_build_object('gear',
+           (select jsonb_agg(case when v->>'id' = iid then v || jsonb_build_object('arr', want, 'st',
+              case when want and v->>'st' <> 'packed' then 'arrived' when not want and v->>'st' = 'arrived' then 'ordered' else v->>'st' end) else v end order by o)
+              from jsonb_array_elements(d->'gear') with ordinality e(v, o)),
+         'updated_at', to_char(now() at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"')),
+         version = version + 1, updated_at = now()
+   where app = 'sidequests' and collection = 'trips' and id = did;
+  return true;
+end $$;
+revoke all on function sq_trip_gear(text, jsonb) from public;
+grant execute on function sq_trip_gear(text, jsonb) to anon;
