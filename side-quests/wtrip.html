@@ -85,6 +85,8 @@ details.it[open] .ch{transform:rotate(-90deg)}
 footer{margin-top:28px;font-size:12.5px;color:var(--muted);text-align:center}
 </style>
 <link rel="stylesheet" href="dash-back.css?v=10">
+<link rel="stylesheet" href="../trips/trip.css?v=42">
+<script src="../trips/trip-view.js?v=43"></script>
 <script src="dash-sub.js?v=11" defer></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("embed");</script>
 <script src="sq-icons.js?v=2"></script>
@@ -125,7 +127,17 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);text-align:center}
     const H=[];
     if(Array.isArray(B.picks)&&B.picks.length)H.push('<section class="calm-off" data-role="primary"><div class="sh"><h2>'+esc(B.picks_h||"התוכנית כרגע")+'</h2></div><div class="picks">'+
       B.picks.map(p=>'<div class="pk1"><span class="e" aria-hidden="true">'+esc(p.e||"•")+"</span><div><b>"+esc(p.h)+"</b>"+(p.s?"<span>"+esc(p.s)+"</span>":"")+"</div></div>").join("")+"</div></section>");
-    (Array.isArray(B.sections)?B.sections:[]).forEach(s=>{const it=(Array.isArray(s.items)?s.items:[]).filter(x=>x&&x.h);if(!it.length&&!s.note)return;
+    // 26.x (Oren 8.12.2026): a work trip with a Rome-style day-by-day (doc.days, same format as trips/<id>.days) shows it with the shared trip-view.js days section
+    const hasDays=Array.isArray(d.days)&&d.days.length&&window.TripView;
+    if(hasDays){
+      const tmp=document.createElement("div");
+      try{window.TripView.render(tmp,{title:B.title||d.title||"",tz:d.tz||"Europe/Berlin",stage:"plan",days:d.days,days_full:true,from:d.from,to:d.to,flag:d.flag},{mode:"view",img:"../trips/img/"});
+        const ds=tmp.querySelector(".tp-days"),sc=ds&&ds.closest("section");
+        if(sc)H.push('<div class="tp wtd" id="wtDays">'+sc.outerHTML+"</div>");}catch(e){}
+    }
+    (Array.isArray(B.sections)?B.sections:[]).forEach(s=>{
+      if(hasDays&&s.id==="days")s=Object.assign({},s,{h:"תוכנית ב׳ ליום ה׳ (טיול)",i:"🅱️",sub:"",note:"",items:(s.items||[]).filter(x=>x&&x.id==="d17b")});
+      const it=(Array.isArray(s.items)?s.items:[]).filter(x=>x&&x.h);if(!it.length&&!s.note)return;
       H.push('<section data-role="'+esc(s.role||"ref")+'"><div class="sh"><h2>'+esc((s.i?s.i+" ":"")+s.h)+"</h2>"+(s.sub?"<small>"+esc(s.sub)+"</small>":"")+"</div>"+
         (s.note?'<div class="note">'+esc(s.note)+"</div>":"")+(it.length?'<div class="list">'+it.map((x,i)=>item(x,(s.id||"s")+":"+(x.id||i))).join("")+"</div>":"")+"</section>");});
     document.getElementById("app").innerHTML=H.join("");
