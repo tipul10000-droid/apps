@@ -431,6 +431,8 @@
       ev.push({ k: "העלייה למטוס נפתחת", ms: bd, z: za });
       ev.push({ k: "השער נסגר", ms: gt, z: za });
       ev.push({ k: "ההמראה", ms: dep, z: za, big: 1 });
+      // personal reminders on a flight (Oren 8.12.2026): f.rem [{t:"HH:MM" on the flight date, h:"text"}], shown among the times and in "הבא"
+      (Array.isArray(f.rem) ? f.rem : []).forEach(function (r) { var m = at(r && r.t); if (!isNaN(m) && r.h) ev.push({ k: String(r.h), ms: m, z: za, rem: 1 }); });
       ev.push({ k: "הנחיתה", ms: f._arr, z: f._zb, big: 1, lbl: "שעון " + cityOf(B) });
       return ev;
     }
@@ -480,7 +482,7 @@
             xt = '<details class="tp-xt"' + (soon ? " open" : "") + '><summary><span class="i">' + ic("clock") + "</span><b>זמנים מדויקים</b>" + chev() + '</summary><ol class="tp-xtl">' +
               evs.map(function (e, i) {
                 var T = fmtT(e.ms, e.z), past = dyn && e.ms <= nowMs;
-                return '<li class="' + (past ? "past " : "") + (e.big ? "big " : "") + (isNext && i === nk ? "nx" : "") + '"><span class="k">' + esc(e.k) + (e.sub ? "<small>" + esc(e.sub) + "</small>" : "") + '</span><span class="v">' +
+                return '<li class="' + (past ? "past " : "") + (e.big ? "big " : "") + (e.rem ? "rem " : "") + (isNext && i === nk ? "nx" : "") + '"><span class="k">' + (e.rem ? '<span class="i">' + ic("bell") + "</span>" : "") + esc(e.k) + (e.sub ? "<small>" + esc(e.sub) + "</small>" : "") + '</span><span class="v">' +
                   (e.txt ? esc(e.txt) : '<b dir="ltr">' + T.hm + "</b><small>" + esc(T.w + " " + T.d + (e.lbl ? " · " + e.lbl : (e.z === "Asia/Jerusalem" ? " · שעון ישראל" : ""))) + "</small>") + "</span></li>";
               }).join("") + '</ol><p class="tp-xtn">הזמנים לפי כללי הטיסה הרגילים (העלייה נפתחת 40 דקות לפני ההמראה ונסגרת 15 דקות לפני). שעת כל נקודה בשעון השדה שלה.</p></details>';
           }

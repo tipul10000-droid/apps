@@ -90,6 +90,7 @@ async function fixedTick() {
   const tps = (await listColl(APP, "trip_push")).filter((x: any) => x.on === true);
   const out: string[] = [];
   const ev: { id: string; trip: string; leave: number; at: number; title: string; body: string; url: string }[] = [];
+  const rems: { key: string; trip: string; at: number; title: string; body: string }[] = [];
   for (const d of docs) {
     const tz0 = d.tz || "Europe/Rome";
     for (const f of d.flights || []) {
@@ -98,6 +99,10 @@ async function fixedTick() {
       const tlv = f.from && f.from.c === "TLV", arrH = +f.arrive_h || 0;
       let lv = f.times && f.times.leave ? zEpochS(f.d, f.times.leave, tz) : NaN;
       if (isNaN(lv)) lv = dep - (tlv ? Math.max(150, arrH ? arrH * 60 + 30 : 0) : 240) * 60000;
+      for (const r of Array.isArray(f.rem) ? f.rem : []) {
+        const ra = r && r.t && r.h ? zEpochS(f.d, r.t, tz) : NaN; if (isNaN(ra)) continue;
+        rems.push({ key: d.id + "|r|" + String(f.no || f.d) + "|" + r.t, trip: d.id, at: ra, title: "🔔 " + short(r.h, 90), body: "טיסה " + String(f.no || "").trim() + " · המראה " + f.dep });
+      }
       ev.push({ id: d.id + "|f|" + String(f.no || f.d), trip: d.id, leave: lv, at: dep, title: (f.leave_l || (tlv ? "יוצאים לנתב״ג" : "יוצאים לשדה")) + " · " + String(f.no || "").trim(), body: "המראה " + f.dep + " (" + ((f.from && (f.from.city || f.from.c)) || "") + " ← " + ((f.to && (f.to.city || f.to.c)) || "") + ")", url: tlv ? "https://www.google.com/maps/search/?api=1&query=Ben+Gurion+Airport+Terminal+1" : APP_URL });
     }
     for (const day of d.days || []) for (const it of day.items || []) {
@@ -116,6 +121,12 @@ async function fixedTick() {
       const n = await sendAll({ title: pre + e.title, body: e.body, tag: "sq-tfx-" + key, url: e.url }, tps.filter((x: any) => x.trip === e.trip));
       if (n > 0) { sent[key] = now; out.push(key); }
     }
+  }
+  // flight reminders (f.rem): one push at the set time, to SQ and to the trip's share-page subscribers
+  for (const r of rems) {
+    if (sent[r.key] || now < r.at || now > r.at + 25 * 60000) continue;
+    const n = await sendAll({ title: r.title, body: r.body, tag: "sq-trem-" + r.key, url: APP_URL }, tps.filter((x: any) => x.trip === r.trip));
+    if (n > 0) { sent[r.key] = now; out.push(r.key); }
   }
   for (const k of Object.keys(sent)) if (now - sent[k] > 14 * 86400000) delete sent[k];
   if (out.length) await putDoc(SRV, "state", "tfixrem", { sent, at: new Date().toISOString() });
