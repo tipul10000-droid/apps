@@ -13,6 +13,12 @@
 //    = התראה להורים "X התחיל/ה את Y" (בסבב הקרוב, עד 5 דק׳). כשהסשן הראשון נגמר (האפליקציה נסגרה: 5 דק׳ בלי דיווח מאותו מכשיר)
 //    = התראה שנייה עם כמה זמן היה/הייתה באפליקציה, זמן לימוד פעיל ותשובות. יומן: start:<kid>/<app>, firstend:<kid>/<app>.
 //    רק התחלות מאז START (לא על תכנים שכבר התחילו לפני הכלל). ?action=start_preview = מה יישלח, בלי לשלוח.
+// 10. תזכורות חומר למבחנים (אורן 8.12.2026, כל הילדים): מבחן מדשבורד המשפחה (study_kid_events) בעוד 1-14 ימים, שאין לו חומר
+//    (ההורים לא סימנו "החומר אצלנו" באזור ההורים = study_state app 'tmat', ואין לו תוכן תרגול באפליקציה = study_tests באותו תאריך).
+//    לילד: "שלח/י לאבא ואמא צילומים של החומר" ב-17:00, פעם אחת לכל מבחן בכל שלב (14-8 / 7-4 / 3-1 ימים), אחת ביום לכל ילד,
+//    לא אם הילד כבר ביקש להתכונן למבחן הזה (study_requests). להורים: סיכום יומי ב-19:00 של מבחנים בלי חומר ב-10 הימים הקרובים.
+//    ?action=tests_preview = מה יישלח. ?action=tests_send = לשלוח עכשיו (בלי לחכות לשעה; אותם מפתחות ביומן, אז לא כפול).
+//    ?action=tests_remind&pin=&kid=&d= = כפתור "🔔 תזכורת" באזור ההורים: תזכורת לילד על מבחן אחד עכשיו (פעם ביום למבחן).
 // הורים מקבלים רק על ילדי המשפחה שלהם (9.11.2026): ב-study_push להורה kid = '' (משפחה a) או מזהה המשפחה ('b'), והמשפחה של כל ילד מ-study_kids.
 // שעות שקט: ילדים 21:00-07:00, הורים 22:00-07:00 (מה שלא נשלח נשלח אחר כך).
 import webpush from "npm:web-push@3.6.7";
@@ -81,7 +87,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
   const action = url.searchParams.get("action");
-  if (action !== "tick" && action !== "nudge_preview" && action !== "start_preview") return json({ ok: false, err: "action" }, 400);
+  const TA = ["tests_preview", "tests_send", "tests_remind"];
+  if (action !== "tick" && action !== "nudge_preview" && action !== "start_preview" && !TA.includes(action!)) return json({ ok: false, err: "action" }, 400);
   const preview = action !== "tick";
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const keys = await getKeys(sb);
@@ -324,5 +331,79 @@ Deno.serve(async (req) => {
       if (await once(ek, { device: r.device, sec: act, wall })) await push("parent", kid, msg);
     }
   }
-  return json({ ok: true, il, out, nudge: plan, starts });
+  // 10. תזכורות חומר למבחנים
+  const tplan: any[] = [];
+  if (action === "tick" || TA.includes(action!)) {
+    const DOW = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+    const dm = (d: string) => `${+d.slice(8, 10)}.${+d.slice(5, 7)}`;
+    const dow = (d: string) => DOW[new Date(d + "T12:00:00Z").getUTCDay()];
+    const full = (e: any) => (e.sub && !String(e.t).includes(e.sub) && e.sub.length < 30 ? `${e.t} (${e.sub})` : e.t);
+    const { data: tt } = await sb.from("study_tests").select("kid,d,done");
+    const { data: ms } = await sb.from("study_state").select("kid,keys").eq("app", "tmat");
+    const { data: rqs } = await sb.from("study_requests").select("kid,kind,txt,created_at").in("kind", ["test", "quiz"]).eq("hidden", false).gte("created_at", new Date(now - 30 * 864e5).toISOString());
+    const MAT: Record<string, any> = {};
+    (ms || []).forEach((r: any) => (MAT[r.kid] = r.keys?.m || {}));
+    const fams: Record<string, any[]> = {};
+    for (const kid of Object.keys(FAM)) {
+      const { data: ev } = await sb.rpc("study_kid_events", { p_kid: kid });
+      for (const e of ev || []) {
+        const n = dayDiff(il.date, e.d);
+        if (n < 1 || n > 14) continue;
+        const key = `${e.d}|${e.t}`, st = +(MAT[kid]?.[key]?.s || 0);
+        const app = (tt || []).some((t: any) => t.kid === kid && String(t.d) === e.d && !t.done);
+        if (st > 0 || app) continue; // יש חומר או תרגול
+        const asked = (rqs || []).some((r: any) => r.kid === kid && String(r.txt || "").includes(`(${dm(e.d)})`));
+        (fams[FAM[kid]] ||= []).push({ kid, e, n, key, asked });
+      }
+    }
+    const rk = url.searchParams.get("kid"), rd = url.searchParams.get("d");
+    if (action === "tests_remind") {
+      const { data: f } = await sb.rpc("study_parents_fam", { p_pin: url.searchParams.get("pin") || "" });
+      if (!f || f === "bad" || f === "locked" || !rk || FAM[rk] !== f) return json({ ok: false, err: "pin" }, 403);
+      const { data: ev } = await sb.rpc("study_kid_events", { p_kid: rk });
+      const e = (ev || []).find((x: any) => x.d === rd);
+      if (!e) return json({ ok: false, err: "test" }, 404);
+      if (kidQuiet) return json({ ok: false, err: "quiet" });
+      if (!(await once(`tmr:${rk}:${e.d}:${il.date}`))) return json({ ok: false, err: "today" });
+      const boy = !!BOY[rk], n = dayDiff(il.date, e.d);
+      const sent = await push("kid", rk, {
+        title: `📸 ${KN[rk]}, תזכורת מאבא ואמא`,
+        body: g(`יש לך ${full(e)} ביום ${dow(e.d)} ${dm(e.d)} (${inDays(n)}). של{חי|ח} לנו צילומים של החומר (מחברת, דפי עבודה, ההודעה של המורה), ונכין לך תרגול באפליקציה 💪`, boy),
+        tag: `tmat-${rk}`, url: BASE + `${rk}/?tests=1`,
+      });
+      return json({ ok: true, sent });
+    }
+    const kidHour = action === "tests_send" || il.hour === 17, parHour = action === "tests_send" || il.hour === 19;
+    for (const fam of Object.keys(fams)) {
+      const L = fams[fam].sort((a, b) => a.n - b.n);
+      // לילד: המבחן הקרוב ביותר שלו בלי חומר, פעם אחת לכל שלב
+      const byKid: Record<string, any> = {};
+      for (const x of L) if (!x.asked && !byKid[x.kid]) byKid[x.kid] = x;
+      for (const kid of Object.keys(byKid)) {
+        const x = byKid[kid], boy = !!BOY[kid], stg = x.n <= 3 ? "d3" : x.n <= 7 ? "d7" : "d14";
+        const msg = {
+          title: x.n <= 3 ? `⏰ ${KN[kid]}, ${full(x.e)} ${inDays(x.n)}!` : `📅 ${KN[kid]}, יש לך ${full(x.e)} ${inDays(x.n)}`,
+          body: g(`ביום ${dow(x.e.d)} ${dm(x.e.d)}. של{חי|ח} לאבא ואמא צילומים של החומר (מחברת, דפי עבודה, ההודעה של המורה), ונכין לך תרגול באפליקציה כדי שתגיע{י} {מוכנה|מוכן} 💪`, boy),
+          tag: `tmat-${kid}`, url: BASE + `${kid}/?tests=1`,
+        };
+        tplan.push({ to: "kid", kid, msg });
+        if (action === "tests_preview" || kidQuiet || !kidHour) continue;
+        if (!(await once(`tmk:${kid}:${il.date}`))) continue;
+        if (await once(`tmk:${kid}:${x.e.d}:${stg}`)) await push("kid", kid, msg);
+      }
+      // להורים: סיכום יומי
+      const P = L.filter((x) => x.n <= 10);
+      if (!P.length) continue;
+      const line = (x: any) => `${KN[x.kid]}: ${full(x.e)} ${inDays(x.n)} (${dow(x.e.d)} ${dm(x.e.d)})${x.asked ? `, ${BOY[x.kid] ? "ביקש" : "ביקשה"} להתכונן` : ""}`;
+      const msg = {
+        title: `📸 ${P.length === 1 ? "מבחן אחד מחכה" : P.length + " מבחנים מחכים"} לחומר`,
+        body: P.slice(0, 4).map(line).join(" · ") + (P.length > 4 ? ` ועוד ${P.length - 4}` : "") + ". בקשו צילומים מהילדים ושלחו, ונכין תרגול באפליקציה.",
+        tag: `tmatp-${fam}`, url: BASE + "parents/?tests=1",
+      };
+      tplan.push({ to: "parent", fam, msg });
+      if (action === "tests_preview" || parQuiet || !parHour) continue;
+      if (await once(`tmp:${fam}:${il.date}`)) await push("parent", P[0].kid, msg);
+    }
+  }
+  return json({ ok: true, il, out, nudge: plan, starts, tests: tplan });
 });

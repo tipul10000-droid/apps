@@ -100,9 +100,11 @@
     function close(){o.classList.remove('on');var t=B.querySelector('textarea');if(t)t.blur()}
     o.querySelector('.x').onclick=close;o.onclick=function(ev){if(ev.target===o)close()};
     b.onclick=function(){list();o.classList.add('on')};
-    strip();
+    // התראת "שלח/י חומר" (study-push שלב 10) מגיעה עם ?tests=1 ופותחת ישר את רשימת המבחנים
+    var auto=/[?&]tests=1/.test(location.search);function autoOpen(){if(auto&&L.length&&!o.classList.contains('on')){auto=false;b.click()}}
+    strip();autoOpen();
     fetch(SB+'study_kid_events',{method:'POST',headers:{'Content-Type':'application/json',apikey:SK,Authorization:'Bearer '+SK},body:JSON.stringify({p_kid:kid})})
       .then(function(r){return r.ok?r.json():null}).then(function(j){if(!Array.isArray(j))return;
-        if(JSON.stringify(j)===JSON.stringify(C.L||[]))return;C={L:j,at:Date.now()};ls(key,C);strip();if(o.classList.contains('on')&&!cur)list()}).catch(function(){});
+        if(JSON.stringify(j)===JSON.stringify(C.L||[]))return autoOpen();C={L:j,at:Date.now()};ls(key,C);strip();if(o.classList.contains('on')&&!cur)list();autoOpen()}).catch(function(){});
   }};
 })();
