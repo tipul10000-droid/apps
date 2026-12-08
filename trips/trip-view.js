@@ -35,6 +35,91 @@
     try { return new Intl.DateTimeFormat("en-GB", { timeZone: tz || "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()); }
     catch (e) { return "12:00"; }
   }
+
+  // ---- live weather (Open-Meteo, free, no key): hourly for the coming day, calm clothing tips, every trip day (Oren 8.12.2026) ----
+  var WXI = { 0: "☀️", 1: "🌤️", 2: "⛅", 3: "☁️", 45: "🌫️", 48: "🌫️", 51: "🌦️", 53: "🌦️", 55: "🌧️", 56: "🌧️", 57: "🌧️", 61: "🌦️", 63: "🌧️", 65: "🌧️", 66: "🌧️", 67: "🌧️", 71: "🌨️", 73: "🌨️", 75: "❄️", 77: "🌨️", 80: "🌦️", 81: "🌧️", 82: "⛈️", 85: "🌨️", 86: "❄️", 95: "⛈️", 96: "⛈️", 99: "⛈️" };
+  function wxIcon(c) { return WXI[c] || "⛅"; }
+  function wxAdvice(H) {
+    // H = hourly rows of one day (06-23): {h, f (feels-like), p (rain %), g (gust km/h), u (uv)}; calm and practical, never alarmist
+    var tips = [], em = [], f = H.map(function (x) { return x.f; }), mn = Math.min.apply(null, f), mx = Math.max.apply(null, f);
+    var avg = function (a, b) { var r = H.filter(function (x) { return x.h >= a && x.h <= b; }); return r.length ? Math.round(r.reduce(function (s, x) { return s + x.f; }, 0) / r.length) : null; };
+    var am = avg(7, 10), nn = avg(12, 15), pm = avg(18, 22);
+    var pop = Math.max.apply(null, H.map(function (x) { return x.p; })), gust = Math.max.apply(null, H.map(function (x) { return x.g; })), uv = Math.max.apply(null, H.map(function (x) { return x.u; }));
+    if (mn <= 6) { tips.push("קר (עד " + Math.round(mn) + "° בתחושה): מעיל חם, צעיף וכובע יעזרו."); em.push("🧥", "🧣"); }
+    else if (mn <= 12) { tips.push("קריר בבוקר ובערב (עד " + Math.round(mn) + "°): מעיל בינוני או ג׳קט."); em.push("🧥"); }
+    if (mx - mn >= 7 && am != null && nn != null) { tips.push("בבוקר כ-" + am + "° ובצהריים כ-" + nn + "°: שכבות שאפשר להוריד בצהריים."); if (em.indexOf("🧥") < 0) em.push("🧥"); }
+    if (pop >= 40) { var hs = H.filter(function (x) { return x.p >= 40; }); tips.push("צפוי גשם (עד " + pop + "%, בעיקר " + hs[0].h + ":00–" + (hs[hs.length - 1].h + 1) + ":00): מטרייה קטנה בתיק, נעליים שלא חוששות מבוקות."); em.push("☂️"); }
+    else if (pop >= 20) { tips.push("סיכוי קל לטפטוף (עד " + pop + "%): מטרייה מתקפלת לא תזיק."); em.push("☂️"); }
+    if (gust >= 35) { tips.push("יש רוח (משבים עד " + Math.round(gust) + " קמ״ש): מעיל שחוסם רוח, וצעיף או כובע שמגנים על הראש והפנים."); if (em.indexOf("🧣") < 0) em.push("🧣"); }
+    if (mx >= 26) { tips.push("חם בצהריים (עד " + Math.round(mx) + "°): בגדים קלים, כובע ומים בתיק."); em.push("🧢"); }
+    if (uv >= 6) { tips.push("קרניים חזקות בצהריים: משקפי שמש וקרם הגנה."); em.push("🕶️"); }
+    if (!tips.length) { tips.push("מזג אוויר נוח (כ-" + Math.round((mn + mx) / 2) + "°), בלי הכנה מיוחדת."); em.push("👕"); }
+    return { tips: tips, em: em.slice(0, 4) };
+  }
+  function wxLive(root, t, ph, wx, chip, panel) {
+    var box = panel.querySelector("[data-wxlive]"), fb = panel.querySelector("[data-wxfb]");
+    var city = 0, focus = null, D = null, upd = 0, stale = false;
+    var days = []; (function () { var a = String(t.from || ""), b = String(t.to || ""); if (!/^\d{4}-\d\d-\d\d$/.test(a) || !/^\d{4}-\d\d-\d\d$/.test(b)) return; for (var d = new Date(a + "T12:00:00Z"), e = new Date(b + "T12:00:00Z"), n = 0; d <= e && n < 40; d = new Date(d.getTime() + 864e5), n++) days.push(d.toISOString().slice(0, 10)); })();
+    var DOW = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
+    function defFocus() {
+      if (!days.length) return null;
+      if (ph.k === "pre") return days[0];
+      if (ph.k === "trip") { var hh = +String(nowHM(t.tz)).slice(0, 2), i = days.indexOf(ph.today); if (i < 0) return days[0]; return hh >= 21 && days[i + 1] ? days[i + 1] : days[i]; }
+      return null;
+    }
+    function key(w) { return "wx3_" + String(w.city || "").replace(/\W/g, "_") + "_" + (w.lat || ""); }
+    function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+    function geo(w) {
+      if (isFinite(w.lat) && isFinite(w.lon)) return Promise.resolve({ la: +w.lat, lo: +w.lon });
+      var c = ls("wxg_" + w.city); if (c) return Promise.resolve(c);
+      return fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=he&name=" + encodeURIComponent(w.city)).then(function (r) { return r.json(); }).then(function (j) {
+        var q = j && j.results && j.results[0]; if (!q) throw new Error("geo"); var o = { la: q.latitude, lo: q.longitude }; ls("wxg_" + w.city, o); return o; });
+    }
+    function load(w) {
+      var k = key(w), c = ls(k);
+      if (c && Date.now() - c.at < 20 * 60000) return Promise.resolve({ at: c.at, d: c.d, stale: false });
+      return geo(w).then(function (g) {
+        return fetch("https://api.open-meteo.com/v1/forecast?latitude=" + g.la + "&longitude=" + g.lo + "&timezone=auto&forecast_days=16&wind_speed_unit=kmh&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_gusts_10m,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,apparent_temperature_min,apparent_temperature_max,wind_gusts_10m_max,uv_index_max")
+          .then(function (r) { if (!r.ok) throw new Error("wx"); return r.json(); }).then(function (j) { var o = { at: Date.now(), d: j }; ls(k, o); return { at: o.at, d: j, stale: false }; });
+      }).catch(function () { if (c) return { at: c.at, d: c.d, stale: true }; throw new Error("none"); });
+    }
+    function hoursOf(day) {
+      var h = D.hourly, out = []; if (!h) return out;
+      for (var i = 0; i < h.time.length; i++) if (h.time[i].slice(0, 10) === day) { var hr = +h.time[i].slice(11, 13); out.push({ h: hr, tm: h.temperature_2m[i], f: h.apparent_temperature[i], p: h.precipitation_probability[i] || 0, g: h.wind_gusts_10m[i] || 0, u: h.uv_index[i] || 0, c: h.weather_code[i] }); }
+      return out;
+    }
+    function dayIdx(day) { return D && D.daily ? D.daily.time.indexOf(day) : -1; }
+    function dayEm(day) { var H = hoursOf(day).filter(function (x) { return x.h >= 7 && x.h <= 22; }); return H.length ? wxAdvice(H).em.join("") : ""; }
+    function render() {
+      var w = wx[city], h = "";
+      if (wx.length > 1) h += '<div class="wxcs">' + wx.map(function (x, i) { return '<button type="button" class="wxcb' + (i === city ? " on" : "") + '" data-wxc="' + i + '">' + esc(x.city) + "</button>"; }).join("") + "</div>";
+      var fd = focus && dayIdx(focus) >= 0 ? focus : null;
+      if (fd) {
+        var HH = hoursOf(fd), isToday = fd === ph.today, nowH = +String(nowHM(t.tz)).slice(0, 2);
+        var strip = HH.filter(function (x) { return x.h >= 6 && x.h <= 23 && (!isToday || x.h >= nowH); });
+        var day = HH.filter(function (x) { return x.h >= 7 && x.h <= 22; }), ad = day.length ? wxAdvice(day) : null;
+        var di = days.indexOf(fd), lbl = (ph.k === "pre" && di === 0 ? "מחר" : isToday ? "היום" : "יום " + (di + 1)) + " · " + dShort(fd);
+        h += '<div class="wxh"><b>' + esc(lbl) + "</b><span>" + esc(w.city) + "</span></div>";
+        if (strip.length) h += '<div class="wxst" dir="ltr">' + strip.map(function (x) { return '<div class="wxhr"><i>' + (x.h < 10 ? "0" : "") + x.h + '</i><span>' + wxIcon(x.c) + "</span><b>" + Math.round(x.tm) + "°</b><em>" + (x.p >= 20 ? x.p + "%" : " ") + "</em></div>"; }).join("") + "</div>";
+        if (ad) h += '<div class="wxtp">' + ad.tips.map(function (x) { return "<p>" + esc(x).replace(/\d+(?::00)?(?:\u2013\d+:00)?\u00B0?%?/g, "<bdi dir=\"ltr\">$&</bdi>") + "</p>"; }).join("") + '<div class="wxem">' + ad.em.join(" ") + "</div></div>";
+      } else h += '<div class="wxtp"><p>תחזית שעתית תופיע כאן כשהטיול יתקרב (עד 16 ימים קדימה).</p></div>';
+      if (days.length) h += '<div class="wxh"><b>כל ימי הטיול</b></div><div class="wxdl">' + days.map(function (d, i) {
+        var k = dayIdx(d), dt = new Date(d + "T12:00:00Z"), nm = DOW[dt.getUTCDay()] + " " + dShort(d), on = d === fd ? " on" : "";
+        if (k >= 0) { var dd = D.daily; return '<button type="button" class="wxd' + on + '" data-wxd="' + d + '"><span class="n">' + esc(nm) + '</span><span class="i">' + wxIcon(dd.weather_code[k]) + '</span><span class="t" dir="ltr">' + Math.round(dd.temperature_2m_min[k]) + "° / " + Math.round(dd.temperature_2m_max[k]) + '°</span><span class="r">' + (dd.precipitation_probability_max[k] >= 20 ? "💧" + dd.precipitation_probability_max[k] + "%" : "") + '</span><span class="c">' + dayEm(d) + "</span></button>"; }
+        return '<div class="wxd avg"><span class="n">' + esc(nm) + '</span><span class="i">' + esc(w.e || "⛅") + '</span><span class="t" dir="ltr">' + esc(w.lo) + "° / " + esc(w.hi) + '°</span><span class="r">ממוצע</span><span class="c"></span></div>'; }).join("") + "</div>";
+      var hm = new Date(upd).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }), ago = Math.max(0, Math.round((Date.now() - upd) / 60000));
+      h += '<div class="tp-wxs">' + (stale ? "אין חיבור כרגע, מוצג העדכון מ-" : "עודכן ") + esc(hm) + (ago > 1 ? " (לפני " + (ago >= 120 ? Math.round(ago / 60) + " שעות" : ago + " דק׳") + ")" : "") + " · מקור: Open-Meteo (מודלים ECMWF/ICON)" + (days.some(function (d) { return dayIdx(d) < 0; }) ? " · ימים רחוקים: ממוצע לתאריכים" : "") + "</div>";
+      box.innerHTML = h; if (fb) fb.hidden = true;
+      var cr = chip.querySelector(".wxc"), ce = chip.querySelector(".wxe"), cx = chip.querySelector(".wxr"), k0 = dayIdx(fd || "");
+      if (cr && fd) cr.textContent = dayEm(fd);
+      if (k0 >= 0) { ce.textContent = wxIcon(D.daily.weather_code[k0]); cx.textContent = Math.round(D.daily.temperature_2m_min[k0]) + "°–" + Math.round(D.daily.temperature_2m_max[k0]) + "°"; }
+      box.querySelectorAll("[data-wxc]").forEach(function (b) { b.onclick = function () { city = +b.getAttribute("data-wxc"); go(); }; });
+      box.querySelectorAll("[data-wxd]").forEach(function (b) { b.onclick = function () { focus = b.getAttribute("data-wxd"); render(); }; });
+    }
+    function go() { load(wx[city]).then(function (r) { D = r.d; upd = r.at; stale = r.stale; if (!focus) focus = defFocus(); if (focus && dayIdx(focus) < 0 && days[0] && dayIdx(days[0]) >= 0 && ph.k !== "pre") focus = days[0]; render(); }).catch(function () { if (fb) fb.hidden = false; box.innerHTML = ""; }); }
+    focus = defFocus(); go();
+  }
+
   function phase(t) {
     var td = todayIn(t.tz), a = ymd(t.from), b = ymd(t.to), n = ymd(td);
     if (n < a) return { k: "pre", n: Math.round((a - n) / DAY), today: td };
@@ -289,7 +374,7 @@
     var wx = Array.isArray(t.weather) ? t.weather : [], WXC = "";
     if (wx.length) {
       var whi = Math.max.apply(null, wx.map(function (w) { return +w.hi; }).filter(isFinite)), wlo = Math.min.apply(null, wx.map(function (w) { return +w.lo; }).filter(isFinite));
-      WXC = '<button type="button" class="tp-chip tp-wxc" data-wxt aria-expanded="false">' + esc(wx[0].e || "⛅") + ' <span dir="ltr">' + (isFinite(wlo) ? wlo + "°–" : "") + (isFinite(whi) ? whi + "°" : "") + "</span></button>";
+      WXC = '<button type="button" class="tp-chip tp-wxc noico" data-wxt aria-expanded="false" aria-label="מזג אוויר ולבוש מומלץ, לחצו לפרטים"><span class="wxe">' + esc(wx[0].e || "⛅") + '</span> <span class="wxr" dir="ltr">' + (isFinite(wlo) ? wlo + "°–" : "") + (isFinite(whi) ? whi + "°" : "") + '</span><span class="wxc"></span><span class="wxk">מזג אוויר ולבוש</span><span class="wxv" aria-hidden="true">\u2304</span></button>';
     }
     // the live countdown already says how many days are left, so the "עוד N ימים" chip steps aside while it shows (Oren 21.11.2026: no duplicates)
     var fl0 = (Array.isArray(t.flights) ? t.flights : [])[0], cdAt = fl0 ? zEpoch(fl0.d, fl0.dep, "Asia/Jerusalem") : NaN;
@@ -303,9 +388,9 @@
     // (no ChatGPT prompt frame under the header any more, also on Oren's own page; Oren 22.11.2026)
 
     H.push('<div class="w">');
-    if (wx.length) H.push('<div class="tp-wxp" data-wxp><div><div class="tp-card tp-wxin"><div class="tp-grid">' +
+    if (wx.length) H.push('<div class="tp-wxp noico" data-wxp><div><div class="tp-card tp-wxin"><div data-wxlive></div><div data-wxfb><div class="tp-grid">' +
       wx.map(function (w) { return '<div class="tp-tile"><div class="tp-wx"><span class="e">' + esc(w.e || "⛅") + '</span><div><b>' + esc(w.city) + '</b><span class="tmp">' + esc(w.hi) + "°<small> / " + esc(w.lo) + "°</small></span></div></div><span>" + esc(w.s || "") + "</span></div>"; }).join("") + "</div>" +
-      (t.wx_tip ? '<div class="tp-tip">🧥 ' + esc(t.wx_tip) + "</div>" : "") + '<div class="tp-wxs">ממוצע לתאריכים</div></div></div></div>');
+      (t.wx_tip ? '<div class="tp-tip">\uD83E\uDDE5 ' + esc(t.wx_tip) + "</div>" : "") + '<div class="tp-wxs">ממוצע לתאריכים</div></div></div></div></div>');
     // ---- a caption line between the top banner and the countdown, kept exactly as written: no em(), no icon swap (Oren 5.12.2026) ----
     // `cd_cap` in the trip doc; until that field is whitelisted for the shared page, a built-in default per trip, keyed by its hero image
     var CAPS = { "enh-hero2": "ENHYPEN concert \u0AEE\u208D\u02F6 \u2022. \u2022 \u2445\u208E\u10D0 \u2661\uD83C\uDFA4\u2728\uD83E\uDD79 \uD83C\uDDEE\uD83C\uDDF9" };
@@ -727,6 +812,7 @@
 
     var wxb = root.querySelector("[data-wxt]"), wxp = root.querySelector("[data-wxp]");
     if (wxb && wxp) wxb.onclick = function () { var on = !wxp.classList.contains("on"); wxp.classList.toggle("on", on); wxb.setAttribute("aria-expanded", on ? "true" : "false"); wxb.classList.toggle("on", on); };
+    if (wxb && wxp && wx.length) wxLive(root, t, ph, wx, wxb, wxp);
     root.querySelectorAll("[data-sp]").forEach(function (a) {
       a.onclick = function (ev) {
         // the app first (spotify:playlist:<id>); if the page is still visible after a moment, the web player opens
