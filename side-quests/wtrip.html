@@ -127,6 +127,11 @@ footer{margin-top:28px;font-size:12.5px;color:var(--muted);text-align:center}
     const H=[];
     if(Array.isArray(B.picks)&&B.picks.length)H.push('<section class="calm-off" data-role="primary"><div class="sh"><h2>'+esc(B.picks_h||"התוכנית כרגע")+'</h2></div><div class="picks">'+
       B.picks.map(p=>'<div class="pk1"><span class="e" aria-hidden="true">'+esc(p.e||"•")+"</span><div><b>"+esc(p.h)+"</b>"+(p.s?"<span>"+esc(p.s)+"</span>":"")+"</div></div>").join("")+"</div></section>");
+    // 26.x (Oren 8.12.2026): the professional briefing of the trip (doc.brief {title, tldr, updated, sections[{h, items[]}]}), readable offline on the flight
+    if(d.brief&&Array.isArray(d.brief.sections)&&d.brief.sections.length){const br=d.brief;
+      H.push('<section data-role="primary"><div class="sh"><h2>📋 '+esc(br.title||"בריף מקצועי")+'</h2>'+(br.updated?"<small>עודכן "+esc(br.updated)+"</small>":"")+"</div>"+(br.tldr?'<div class="note">'+esc(br.tldr)+"</div>":"")+
+        '<div class="list">'+br.sections.map((x,i)=>'<details class="it" data-sq-item="brief:'+i+'"><summary><span class="e" aria-hidden="true">📌</span><span class="t"><b>'+esc(x.h)+'</b></span><span class="ch" aria-hidden="true">‹</span></summary><div class="b"><ul style="margin:4px 0 8px;padding-inline-start:18px;font-size:14.5px">'+
+        (Array.isArray(x.items)?x.items:[]).map(t=>'<li style="margin:4px 0">'+esc(t)+"</li>").join("")+"</ul></div></details>").join("")+"</div></section>");}
     // 26.x (Oren 8.12.2026): a work trip with a Rome-style day-by-day (doc.days, same format as trips/<id>.days) shows it with the shared trip-view.js days section
     const hasDays=Array.isArray(d.days)&&d.days.length&&window.TripView;
     if(hasDays){
