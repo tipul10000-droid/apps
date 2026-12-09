@@ -427,9 +427,9 @@
     if (own) (Array.isArray(t.gaps) ? t.gaps : []).forEach(function (g) { if (g && g.tid) seenT[g.tid] = 1; });
     (Array.isArray(t.alerts) ? t.alerts : []).forEach(function (a) { if (a && a.h && !(a.tid && seenT[a.tid])) notes.push({ i: a.e || "•", h: a.h, s: a.s || "", g: a.g, q: a.q }); });
     // "good to know" lives here now, only what is critical (crit:true) (Oren 21.11.2026)
-    (Array.isArray(t.notes) ? t.notes : []).forEach(function (n) { if (n && n.h && n.crit) notes.push({ i: n.e || "•", h: n.h, s: n.s || "", g: n.g, q: n.q }); });
+    (Array.isArray(t.notes) ? t.notes : []).forEach(function (n) { if (n && n.h && n.crit) notes.push({ i: n.e || "•", h: n.h, s: n.s || "", g: n.g, q: n.q, L: n.links }); });
     if (notes.length) H[NOTES_I] = ('<section class="tp-notes" aria-label="חשוב לזכור"><div class="h">' + ic("pin") + 'חשוב לזכור</div>' + notes.map(function (n) {
-      return '<div class="it"><span class="ic">' + em(n.i) + "</span><div><b>" + esc(n.h) + "</b>" + (n.s ? "<span>" + esc(n.s) + "</span>" : "") + gml(n) + "</div></div>";
+      return '<div class="it"><span class="ic">' + em(n.i) + "</span><div><b>" + esc(n.h) + "</b>" + (n.s ? "<span>" + esc(n.s) + "</span>" : "") + gml(n) + (Array.isArray(n.L) && n.L.length ? '<span class="tp-nl">' + n.L.filter(function (x) { return x && /^https:\/\//.test(x.u || ""); }).map(function (x) { return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.l) + "</a>"; }).join("") + "</span>" : "") + "</div></div>";
     }).join("") + "</section>");
 
     };
