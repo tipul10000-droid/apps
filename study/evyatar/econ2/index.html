@@ -22,7 +22,7 @@ main{padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;
 .prog .row b{color:var(--fg);font-size:16px}
 .chip{font-size:13px;background:var(--pl);color:#1e3a8a;border-radius:20px;padding:1px 8px;white-space:nowrap}.chip.hot{background:#fff1e6;color:#c2410c}
 .stg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}
-.stg span{height:22px;border-radius:7px;background:#f1f3f7;color:var(--mut);font:600 11px system-ui,Arial,sans-serif;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;white-space:nowrap}
+.stg span{padding:0 2px;height:22px;border-radius:7px;background:#f1f3f7;color:var(--mut);font:600 11px system-ui,Arial,sans-serif;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;white-space:nowrap}
 .stg span i{position:absolute;inset:0 0 0 auto;background:rgba(47,93,158,.16);width:0}
 .stg span em{position:relative;font-style:normal}
 .stg span.cur{background:#dbe7f7;color:#1e3a8a;outline:2px solid #93b4e0}.stg span.ok{background:var(--okb);color:#166534}
@@ -130,7 +130,7 @@ main{padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;
 // נבנה מהתבנית של evyatar/dem. מפתח: ev_econ2. שאלה = [שלב, שאלה, [נכונה, מסיח, מסיח, מסיח], הסבר במשפטים מלאים].
 // 📚 תרגול: 45 שאלות ב-5 שלבים, טעות = ההסבר והשאלה חוזרת אחרי 3 שאלות. 🎯 מבחן לדוגמה (TS): 15 שאלות חדשות בלי משוב באמצע, ציון בסוף ומעבר על הטעויות.
 // המבחן נעול עד סוף התרגול, חוץ מתצוגת בדיקה של הורה. 📘 חזרה = עמודים קצרים לפי נושא: לפני השאלות של כל נושא נפתחת החזרה שלו (S.rs), ואחריה השאלות. הכפתור למעלה פותח את החזרה של הנושא הנוכחי.
-const ST=["תופעת המחסור", "מוצרים ומשאבים", "גורמי ייצור", "שוק ותחרות משוכללת", "דילמות וגישות"];
+const SH=['מחסור','משאבים','ייצור','תחרות','גישות'];const ST=["תופעת המחסור", "מוצרים ומשאבים", "גורמי ייצור", "שוק ותחרות משוכללת", "דילמות וגישות"];
 const QS=[
 [0, "מהי תופעת המחסור?", ["מצב שבו המשאבים העומדים לרשות החברה מוגבלים, בעוד הצרכים והרצונות של בני האדם אינם מוגבלים.", "מצב שבו יש בחברה יותר משאבים מאשר צרכים, ולכן חלק מהמוצרים שיוצרו נשארים בלי קונים.", "מצב שבו המדינה אוסרת על יצרנים לייצר מוצרים מסוימים, ולכן הצרכנים לא מצליחים לקנות אותם.", "מצב שבו מחירי המוצרים עולים מהר מאוד, ולכן רק אנשים עשירים יכולים לספק את הצרכים שלהם."], "תופעת המחסור היא הפער בין משאבים מוגבלים לבין צרכים ורצונות שאינם מוגבלים. בגלל הפער הזה אי אפשר לספק את כולם."],
 [0, "האם הצרכים והרצונות של בני האדם מוגבלים?", ["לא. הם בלתי מוגבלים, ובני האדם תמיד רוצים עוד, גם אחרי שסיפקו חלק מהם.", "כן. כשאדם מספק את צרכיו הבסיסיים, הוא מפסיק לרצות מוצרים נוספים ומרגיש שדי לו.", "כן. הם מוגבלים בהכנסה של האדם, ולכן אנשים עשירים אינם רוצים הרבה מוצרים נוספים.", "לא. הם בלתי מוגבלים, אבל רק אצל אנשים עניים שעוד לא סיפקו את צרכיהם הבסיסיים."], "הצרכים והרצונות של בני האדם בלתי מוגבלים. אפשר לספק אותם באמצעות מוצרים, אבל תמיד נשאר עוד משהו שרוצים."],
@@ -212,7 +212,7 @@ function bar(){const t=M==='t';
  $('pl').innerHTML=t?'🎯 מבחן לדוגמה: <b dir="ltr">'+(S.tt?Math.min(S.tt.i+1,TN):0)+'</b> מתוך '+TN:'<b id="dn" dir="ltr">'+done()+'</b> מתוך '+N+' שאלות';
  $('acc').textContent=t?'🏅 '+(S.mk?S.mk.best:'—'):'🎯 '+(S.att?Math.round(S.okc/S.att*100)+'%':'—');$('stk').textContent='🔥 '+S.st.c;$('stk').style.visibility=t?'hidden':'';
  const sc=stageOf();$('stg').innerHTML=ST.map((n,s)=>{const tt=QS.filter(q=>q[0]===s).length,d=QS.filter((q,i)=>q[0]===s&&S.d[i]).length;
-  return `<span class="${d===tt?'ok':s===sc?'cur':''}"><i style="width:${d/tt*100}%"></i><em>${d===tt?'✓':n}</em></span>`}).join('');
+  return `<span class="${d===tt?'ok':s===sc?'cur':''}"><i style="width:${d/tt*100}%"></i><em>${d===tt?'✓':SH[s]}</em></span>`}).join('');
  const b=$('tmb');b.classList.toggle('on',t);b.classList.toggle('lk',!t&&!testOpen());b.textContent=t?'📚 תרגול':(testOpen()?'🎯 מבחן':'🔒 מבחן')}
 // הסבר ארוך במסך נמוך: מקטינים את הגופן של ההסבר עד שנכנס בלי גלילה
 function fitFb(){const b=$('fb');let f=parseFloat(b.style.fontSize)||15;while(f>10.5&&b.scrollHeight>b.clientHeight+1){f-=.5;b.style.fontSize=f+'px'}}
