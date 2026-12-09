@@ -417,17 +417,22 @@
     H.push(nowBox);
 
     // ---- 📌 important to remember (calm notices: Terminal 1 + t.alerts [{e,h,s}]) ----
+    var NOTES_I = H.length; H.push("");
+    var notesFill = function () {
     var t1f = (Array.isArray(t.flights) ? t.flights : []).filter(function (f) { return isT1(f.from) && (!ph.today || f.d >= ph.today); })[0];
     var notes = [];
-    if (t1f && ph.k !== "post") notes.push(t1Note(t1f));
+    // a stage reminder (the terminal one) lives only until the next timeline milestone after "leave for the airport" (Oren 9.12.2026, every flight ticket)
+    if (t1f && ph.k !== "post" && !stageDone(t1f)) notes.push(t1Note(t1f));
     var seenT = {}; if (t.next_up && t.next_up.tid) seenT[t.next_up.tid] = 1;
     if (own) (Array.isArray(t.gaps) ? t.gaps : []).forEach(function (g) { if (g && g.tid) seenT[g.tid] = 1; });
     (Array.isArray(t.alerts) ? t.alerts : []).forEach(function (a) { if (a && a.h && !(a.tid && seenT[a.tid])) notes.push({ i: a.e || "•", h: a.h, s: a.s || "", g: a.g, q: a.q }); });
     // "good to know" lives here now, only what is critical (crit:true) (Oren 21.11.2026)
     (Array.isArray(t.notes) ? t.notes : []).forEach(function (n) { if (n && n.h && n.crit) notes.push({ i: n.e || "•", h: n.h, s: n.s || "", g: n.g, q: n.q }); });
-    if (notes.length) H.push('<section class="tp-notes" aria-label="חשוב לזכור"><div class="h">' + ic("pin") + 'חשוב לזכור</div>' + notes.map(function (n) {
+    if (notes.length) H[NOTES_I] = ('<section class="tp-notes" aria-label="חשוב לזכור"><div class="h">' + ic("pin") + 'חשוב לזכור</div>' + notes.map(function (n) {
       return '<div class="it"><span class="ic">' + em(n.i) + "</span><div><b>" + esc(n.h) + "</b>" + (n.s ? "<span>" + esc(n.s) + "</span>" : "") + gml(n) + "</div></div>";
     }).join("") + "</section>");
+
+    };
 
     // ---- a slideshow (deck) kept with the trip: one cover card, tap = full-screen swipe viewer (Oren 21.11.2026) ----
     // t.deck {h, sub, pub, slides:[{img, cap}]}; the shared page gets it only when deck.pub is true
@@ -513,7 +518,7 @@
       if (cx.early_h && +cx.early_h > (+cx.open_h || 24)) ev.push({ k: "צ׳ק-אין מוקדם בתשלום נפתח", ms: dep - (+cx.early_h) * HR, z: za, ci: 1, nonext: 1 });
       ev.push({ k: "צ׳ק-אין אונליין חינם נפתח", ms: ci, z: za, txt: f.ci_txt, ci: 1, nonext: cdone });
       if (cx.url || cx.done || cx.open_h) ev.push({ k: "צ׳ק-אין אונליין נסגר", ms: cc, z: za, ci: 1, nonext: 1 });
-      ev.push({ k: f.leave_l || (tlv ? "יוצאים לנתב״ג" : "יוצאים לשדה"), ms: lv, z: za, sub: arrH ? "בשדה עד " + fmtT(dep - arrH * HR, za).hm : "" });
+      ev.push({ k: f.leave_l || (tlv ? "יוצאים לנתב״ג" : "יוצאים לשדה"), ms: lv, z: za, lv: 1, sub: arrH ? "בשדה עד " + fmtT(dep - arrH * HR, za).hm : "" });
       ev.push({ k: "העלייה למטוס נפתחת", ms: bd, z: za });
       ev.push({ k: "השער נסגר", ms: gt, z: za });
       ev.push({ k: "ההמראה", ms: dep, z: za, big: 1 });
@@ -522,6 +527,22 @@
       ev.push({ k: "הנחיתה", ms: f._arr, z: f._zb, big: 1, lbl: "שעון " + cityOf(B) });
       return ev;
     }
+    // true once the milestone that follows "leave for the airport" has passed: stage reminders (terminal etc.) are then hidden
+    function stageDone(f) {
+      if (!f || isNaN(nowMs)) return false;
+      if (isNaN(f._dep)) {
+        var za = AIRTZ(f.from), zb = AIRTZ(f.to), ad = f.d;
+        f._za = za; f._zb = zb; f._dep = zEpoch(f.d, f.dep, za);
+        if (f.arr && f.dep && f.arr < f.dep) ad = new Date(ymd(f.d) + DAY).toISOString().slice(0, 10);
+        f._arr = zEpoch(ad, f.arr, zb);
+      }
+      if (isNaN(f._dep) || isNaN(f._arr)) return false;
+      var evs = flightTimes(f).sort(function (a, b) { return a.ms - b.ms; }), li = -1;
+      evs.forEach(function (e, i) { if (e.lv) li = i; });
+      var nx = li >= 0 ? evs.slice(li + 1).filter(function (e) { return !e.nonext && !e.rem; })[0] : null;
+      return !!nx && nowMs >= nx.ms;
+    }
+    notesFill();
     var firstUp = true;
     // ---- flights ----
     if (fl.length) {
