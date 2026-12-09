@@ -23,6 +23,7 @@
 <div class="top"><img src="../kids/evyatar.webp" alt=""><div><h1>היי אביתר!</h1><p>מה לומדים היום?</p></div></div>
 <div class="list">
 <a class="item" id="dmi" data-c="evyatar/dem" data-t="בוחן" data-gen="1" data-x="1" href="dem/"><span class="ic">🗽</span><span class="tx"><b>היסטוריה: הדמוקרטיה האמריקאית</b><small id="dm">הצהרת העצמאות, החוקה, הרשויות</small><div class="bar" id="dmbr" style="display:none"><i id="dmb" style="width:0"></i></div></span><span class="go">›</span></a>
+<a class="item" id="e2i" data-c="evyatar/econ2" data-t="בוחן" data-gen="1" data-x="1" href="econ2/"><span class="ic">🧮</span><span class="tx"><b>כלכלה: מחסור, תחרות וגישות</b><small id="e2">מחסור, שוק, ניאו-ליברליזם</small><div class="bar" id="e2br" style="display:none"><i id="e2b" style="width:0"></i></div></span><span class="go">›</span></a>
 <a class="item" id="agi" data-c="evyatar/argue" data-t="בוחן" data-gen="1" data-x="1" href="argue/"><span class="ic">✍️</span><span class="tx"><b>בוחן בעברית</b><small id="ag">איך לכתוב טיעון</small><div class="bar" id="agbr" style="display:none"><i id="agb" style="width:0"></i></div></span><span class="go">›</span></a>
 <a class="item" id="pri" data-c="evyatar/pres" data-t="בוחן" data-gen="1" data-x="1" href="pres/"><span class="ic">⏰</span><span class="tx"><b>אנגלית: הכנה לבוחן</b><small id="pr">Present Simple / Continuous</small><div class="bar" id="prbr" style="display:none"><i id="prb" style="width:0"></i></div></span><span class="go">›</span></a>
 <a class="item" id="hsi" data-c="evyatar/hist" data-t="בוחן" data-gen="1" data-x="1" href="hist/"><span class="ic">🇺🇸</span><span class="tx"><b>היסטוריה: הכנה לבוחן</b><small id="hs">כור ההיתוך, טמיעה, פלורליזם</small><div class="bar" id="hsbr" style="display:none"><i id="hsb" style="width:0"></i></div></span><span class="go">›</span></a>
@@ -36,6 +37,10 @@ function dmGate(){var a=document.getElementById('dmi'),ok=StudyContent.ok('evyat
  if(!ok){document.getElementById('dm').textContent='בקרוב! 🚧';return}
  if(StudyContent.isNew('evyatar/dem')&&!a.querySelector('.nwr')){var r=document.createElement('span');r.className='nwr';r.textContent='חדש! ✨';a.appendChild(r)}
  try{var s=JSON.parse(localStorage.getItem('ev_dem'));if(s&&s.d&&s.att){var n=Object.keys(s.d).length;document.getElementById('dm').textContent='הדמוקרטיה האמריקאית · '+n+'/45'+(s.mk?' · בוחן: '+s.mk.best:'');document.getElementById('dmbr').style.display='';document.getElementById('dmb').style.width=(n/45*100)+'%'}}catch(e){}}
+function e2Gate(){var a=document.getElementById('e2i'),ok=StudyContent.ok('evyatar/econ2');a.classList.toggle('soon',!ok);
+ if(!ok){document.getElementById('e2').textContent='בקרוב! 🚧';return}
+ if(StudyContent.isNew('evyatar/econ2')&&!a.querySelector('.nwr')){var r=document.createElement('span');r.className='nwr';r.textContent='חדש! ✨';a.appendChild(r)}
+ try{var s=JSON.parse(localStorage.getItem('ev_econ2'));if(s&&s.d&&s.att){var n=Object.keys(s.d).length;document.getElementById('e2').textContent='מחסור ותחרות · '+n+'/45'+(s.mk?' · מבחן: '+s.mk.best:'');document.getElementById('e2br').style.display='';document.getElementById('e2b').style.width=(n/45*100)+'%'}}catch(e){}}
 function agGate(){var a=document.getElementById('agi'),ok=StudyContent.ok('evyatar/argue');a.classList.toggle('soon',!ok);
  if(!ok){document.getElementById('ag').textContent='בקרוב! 🚧';return}
  if(StudyContent.isNew('evyatar/argue')&&!a.querySelector('.nwr')){var r=document.createElement('span');r.className='nwr';r.textContent='חדש! ✨';a.appendChild(r)}
@@ -56,7 +61,7 @@ function hsGate(){var a=document.getElementById('hsi'),ok=StudyContent.ok('evyat
  if(!ok){document.getElementById('hs').textContent='בקרוב! 🚧';return}
  if(StudyContent.isNew('evyatar/hist')&&!a.querySelector('.nwr')){var r=document.createElement('span');r.className='nwr';r.textContent='חדש! ✨';a.appendChild(r)}
  try{var s=JSON.parse(localStorage.getItem('ev_hist'));if(s&&s.d&&(s.att||Object.keys(s.oa||{}).length)){var n=Object.keys(s.d).length;document.getElementById('hs').textContent=n+' מתוך 64 שאלות'+(s.mk?' · בוחן: '+s.mk.best:'');document.getElementById('hsbr').style.display='';document.getElementById('hsb').style.width=(n/64*100)+'%'}}catch(e){}}
-dmGate();agGate();prGate();psGate();ecGate();hsGate();StudyContent.refresh(function(){location.reload()});
+dmGate();e2Gate();agGate();prGate();psGate();ecGate();hsGate();StudyContent.refresh(function(){location.reload()});
 </script>
 <script src="../kidlist.js?v=8"></script><script>StudyList.init('evyatar')</script>
 
