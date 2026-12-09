@@ -278,7 +278,7 @@
       (x.q ? '<div class="lk">' + gml({ q: x.q }) + "</div>" : "") + (x.u ? '<div class="lk"><a class="tp-pill" href="' + esc(url(x.u)) + '" target="_blank" rel="noopener">אתר רשמי</a></div>' : "") + "</div>";
   }
   function sosGroup(title, body, open) { return '<details class="tp-sosd"' + (open ? " open" : "") + "><summary>" + esc(title) + chev() + '</summary><div class="tb">' + body + "</div></details>"; }
-  function sosSection(t, own) {
+  function sosSection(t, own, base) {
     var c = "", fl = String(t.flag || "").match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
     if (t.sos && t.sos.c) c = t.sos.c; else if (fl) c = String.fromCodePoint.apply(null, Array.from(fl[0]).map(function (ch) { return ch.codePointAt(0) - 0x1F1E6 + 65; }));
     var D = SOS[c] || null, cn = D ? D.cn : (t.sos && t.sos.cn) || "";
@@ -286,9 +286,18 @@
     var B = '<div class="tp-sosnote">הכול במקום אחד, למקרה שיהיה צורך. כדאי לשמור צילום מסך של הסקשן הזה, כי ייתכן שלא תהיה קליטה.</div>' +
       '<div class="tp-sosgrid">' + nums.map(function (n) { return '<a class="tp-sosn" href="tel:' + esc(n[0]) + '"><b dir="ltr">' + esc(n[0]) + "</b><span>" + esc(n[1]) + "</span>" + (n[2] ? "<small>" + esc(n[2]) + "</small>" : "") + "</a>"; }).join("") + "</div>" +
       '<div class="tp-sosnote">מטלפון ישראלי מחייגים את המספר כמו שהוא, בלי קידומת. 112 עובד גם בלי כיסוי של החברה הסלולרית, ושולחים אליו גם מקום (שיתוף מיקום בטלפון).</div>';
-    var I = t.ins && typeof t.ins === "object" ? t.ins : null;
-    if (own && I && (I.st === "free" || I.st === "paid" || I.note)) {
-      B += sosGroup("הביטוח שלנו", '<div class="tp-sosi"><div class="h">' + esc(I.insurer || "ביטוח נסיעות") + "</div>" + (I.note ? '<div class="a">' + esc(I.note) + "</div>" : "") + (I.how ? '<div class="a">' + esc(I.how) + "</div>" : "") +
+    // own insurance (Oren 9.12.2026): public-safe part in t.sos.ins (shown to everyone with the link), owner-only extras (policy link) in t.ins
+    var I0 = t.ins && typeof t.ins === "object" ? t.ins : {}, I1 = t.sos && t.sos.ins && typeof t.sos.ins === "object" ? t.sos.ins : {}, I = {};
+    Object.keys(I0).forEach(function (k) { if (own || k === "st" || k === "note") I[k] = I0[k]; }); Object.keys(I1).forEach(function (k) { I[k] = I1[k]; });
+    if (I.insurer || I.note || I.t || I.wa) {
+      var brand = I.logo ? logo(base, I.logo) : "";
+      var btn = function (h, ic2, lbl, sub) { return h ? '<a class="tp-insb" href="' + esc(h) + '" target="_blank" rel="noopener">' + ic(ic2) + "<b>" + lbl + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</a>" : ""; };
+      var ph = I.t && I.t[0] ? String(I.t[0][0]).replace(/[^\d+]/g, "") : "", wn = I.wa ? String(I.wa).replace(/\D/g, "") : "";
+      var acts = btn(ph ? "tel:" + ph : "", "phone", "חיוג למוקד החירום", esc(I.hours || "")) + btn(wn ? "https://wa.me/" + wn : "", "chat", "וואטסאפ למוקד", I.wa_sub ? esc(I.wa_sub) : "");
+      var more = btn(I.ad_wa ? "https://wa.me/" + String(I.ad_wa).replace(/\D/g, "") : "", "chat", "Air Doctor: רופא בחו״ל", "לא למקרי חירום");
+      B += sosGroup("הביטוח שלנו" + (I.insurer ? ": " + I.insurer : ""), '<div class="tp-sosi">' + (brand ? '<div class="tp-insh">' + brand + '<span class="tp-insn">' + esc(I.insurer || "") + "</span></div>" : "") + (I.note ? '<div class="a">' + esc(I.note) + "</div>" : "") +
+        (I.who ? '<div class="a"><b>למי פונים:</b> ' + esc(I.who) + "</div>" : "") + (I.how ? '<div class="a">' + esc(I.how) + "</div>" : "") +
+        (acts ? '<div class="tp-insg">' + acts + "</div>" : "") + (more ? '<div class="tp-insg one">' + more + "</div>" : "") +
         (I.t ? '<div class="ph">' + I.t.map(function (z) { return sosPhone(z[0], z[1]); }).join("") + "</div>" : "") +
         (Array.isArray(I.links) && I.links.length ? '<div class="lk">' + I.links.map(function (l) { return '<a class="tp-pill" href="' + esc(url(l.u)) + '" target="_blank" rel="noopener">' + esc(l.l) + "</a>"; }).join("") + "</div>" : "") + "</div>", true);
     }
@@ -886,7 +895,7 @@
     // ---- the Google Maps list always sits right under the hotels (Oren 21.11.2026)
     // ---- order by mode (Oren 21.11.2026): planning = anticipation (flights, hotel, the destination first); trip = what happens today first ----
     var REST = ["moves", "prep", "music", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
-    SEC.sos = sosSection(t, own);
+    SEC.sos = sosSection(t, own, base);
     var ORD;
     if (dyn && J.started && !J.over) {
       // in the middle of the trip (Oren 7.12.2026, a general SQ rule for every trip): what matters now leads. The Google Maps list and the days lead
