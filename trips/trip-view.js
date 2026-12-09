@@ -314,7 +314,7 @@
   function gml(x, cls) {
     var u = gq(x), a = aplUrl(x, false); if (!u) return "";
     return '<span class="tp-mlk"><a class="tp-gl' + (cls ? " " + cls : "") + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + GMAPS + '<span dir="ltr">Google Maps</span></a>' +
-      (a ? '<a class="tp-gl' + (cls ? " " + cls : "") + '" href="' + esc(a) + '" target="_blank" rel="noopener">' + APM + '<span dir="ltr">Apple Maps</span></a>' : "") + "</span>";
+      (a ? '<a class="tp-gl ap' + (cls ? " " + cls : "") + '" aria-label="Apple Maps" title="Apple Maps" href="' + esc(a) + '" target="_blank" rel="noopener">' + APM + '<span dir="ltr">Apple Maps</span></a>' : "") + "</span>";
   }
   function img(base, k) { return k ? (/^(data:|https?:)/.test(k) ? k : base + k + (/\.(png|webp|svg|jpg)$/.test(k) ? "" : ".webp")) : ""; }
   // brand logo next to a name (Oren 19.11.2026): hotel, airline, chain. k = "logo-citizenm.png"
