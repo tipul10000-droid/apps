@@ -193,6 +193,7 @@
 
   // אייקונים נקיים בקו אחד (Lucide, ISC) במקום אימוג׳ים, בצבע הטקסט (אורן 19.11.2026).
   var ICP = {
+    sos: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24M14.83 9.17l4.24-4.24M14.83 14.83l4.24 4.24M9.17 14.83l-4.24 4.24"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
@@ -259,6 +260,47 @@
     return '<section class="tp-sec"><details class="tp-sx" data-k="' + esc(k) + '"' + (open ? " open" : "") + '><summary class="tp-sh">' + ic(k, "e") + '<span class="tp-sht"><h2>' + title + "</h2>" + (sub || "") + "</span>" + (small ? "<small>" + small + "</small>" : "") + chev() + '</summary><div class="tp-sxb">' + body + "</div></details></section>";
   }
   function chev() { return '<span class="tp-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; }
+
+  // ---- 🆘 essential info & emergency centre (Oren 9.12.2026, EVERY trip abroad, always the last section) ----
+  // Public facts only (numbers, addresses of embassy / Chabad / synagogues). Country from t.flag (flag emoji) or t.sos.c; city from hotels[].city (Hebrew).
+  // v:0 = collected from public sites, not confirmed with the place: shown with a small "לאמת" tag. Own insurance comes from t.ins (owner view only).
+  var SOS = {
+    IT: { cn: "איטליה", nums: [["112", "חירום כללי", "מוקד אחד לכל אירופה, מעביר למשטרה, אמבולנס וכיבוי"], ["113", "משטרה", "Polizia di Stato"], ["118", "אמבולנס", "חינם, מוקד רפואי"], ["115", "כיבוי אש", "Vigili del Fuoco"]],
+      embassy: { n: "שגרירות ישראל ברומא", a: "Via Michele Mercati 14, Roma", t: [["+39 06 36198586", "מרכזייה"], ["+39 06 36198503", "חירום וסופי שבוע"]], h: "קבלת טלפונים א׳-ו׳ 08:30-10:00 ו-13:30-15:00; סגור מיום ו׳ 14:30 עד יום ב׳ 08:30", q: "Embassy of Israel Via Michele Mercati 14 Roma", u: "https://embassies.gov.il/", v: 0 },
+      cities: { "רומא": [{ k: "chabad", n: "בית חב״ד, פיאצה בולוניה", a: "Viale di Villa Massimo 39, Roma", q: "Chabad Piazza Bologna Viale di Villa Massimo 39 Roma", v: 0 }, { k: "chabad", n: "בית חב״ד רומא (הרב חזן)", a: "Via O. Panciroli 7, Roma", t: [["+39 06 8632 4176"]], q: "Chabad Via Panciroli 7 Roma", v: 0 }, { k: "syn", n: "בית הכנסת הגדול של רומא (Tempio Maggiore)", a: "Lungotevere de' Cenci, Roma · ליד המלון ברובע היהודי", q: "Tempio Maggiore Roma Lungotevere de' Cenci" }],
+        "פירנצה": [{ k: "chabad", n: "בית חב״ד טוסקנה (הרב וולובסקי)", a: "Borgo Pinti 8, Firenze", t: [["+39 388 999 0549"]], q: "Chabad of Tuscany Borgo Pinti 8 Firenze", v: 0 }, { k: "syn", n: "בית הכנסת הגדול של פירנצה (Tempio Maggiore)", a: "Via Luigi Carlo Farini 4, Firenze · משרד הקהילה פתוח א׳-ו׳ 09:30-12:30", q: "Tempio Maggiore Firenze Via Farini 4" }, { k: "note", n: "אין שגרירות ישראל בפירנצה", a: "השגרירות הקרובה ברומא (כשעה וחצי ברכבת מהירה)" }] } }
+  };
+  var SOS_MFA = { t: [["+972 2 5303155", "חדר מצב, משרד החוץ"], ["+972 2 5303287", "אגף ישראלים בחו״ל"]], u: "https://embassies.gov.il/", v: 0 };
+  function sosPhone(n, l) { var d = String(n).replace(/[^\d+]/g, ""); return '<a class="tp-sosp" href="tel:' + esc(d) + '" dir="ltr">' + esc(n) + "</a>" + (l ? '<small class="sl">' + esc(l) + "</small>" : ""); }
+  function sosItem(x) {
+    return '<div class="tp-sosi"><div class="h">' + esc(x.n) + (x.v === 0 ? '<span class="vv">לאמת</span>' : "") + "</div>" + (x.a ? '<div class="a">' + esc(x.a) + "</div>" : "") +
+      (x.h ? '<div class="a">' + esc(x.h) + "</div>" : "") + (x.t ? '<div class="ph">' + x.t.map(function (z) { return sosPhone(z[0], z[1]); }).join("") + "</div>" : "") +
+      (x.q ? '<div class="lk">' + gml({ q: x.q }) + "</div>" : "") + (x.u ? '<div class="lk"><a class="tp-pill" href="' + esc(url(x.u)) + '" target="_blank" rel="noopener">אתר רשמי</a></div>' : "") + "</div>";
+  }
+  function sosGroup(title, body, open) { return '<details class="tp-sosd"' + (open ? " open" : "") + "><summary>" + esc(title) + chev() + '</summary><div class="tb">' + body + "</div></details>"; }
+  function sosSection(t, own) {
+    var c = "", fl = String(t.flag || "").match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
+    if (t.sos && t.sos.c) c = t.sos.c; else if (fl) c = String.fromCodePoint.apply(null, Array.from(fl[0]).map(function (ch) { return ch.codePointAt(0) - 0x1F1E6 + 65; }));
+    var D = SOS[c] || null, cn = D ? D.cn : (t.sos && t.sos.cn) || "";
+    var nums = D ? D.nums : [["112", "חירום כללי", "עובד ברוב מדינות אירופה"]];
+    var B = '<div class="tp-sosnote">הכול במקום אחד, למקרה שיהיה צורך. כדאי לשמור צילום מסך של הסקשן הזה, כי ייתכן שלא תהיה קליטה.</div>' +
+      '<div class="tp-sosgrid">' + nums.map(function (n) { return '<a class="tp-sosn" href="tel:' + esc(n[0]) + '"><b dir="ltr">' + esc(n[0]) + "</b><span>" + esc(n[1]) + "</span>" + (n[2] ? "<small>" + esc(n[2]) + "</small>" : "") + "</a>"; }).join("") + "</div>" +
+      '<div class="tp-sosnote">מטלפון ישראלי מחייגים את המספר כמו שהוא, בלי קידומת. 112 עובד גם בלי כיסוי של החברה הסלולרית, ושולחים אליו גם מקום (שיתוף מיקום בטלפון).</div>';
+    var I = t.ins && typeof t.ins === "object" ? t.ins : null;
+    if (own && I && (I.st === "free" || I.st === "paid" || I.note)) {
+      B += sosGroup("הביטוח שלנו", '<div class="tp-sosi"><div class="h">' + esc(I.insurer || "ביטוח נסיעות") + "</div>" + (I.note ? '<div class="a">' + esc(I.note) + "</div>" : "") + (I.how ? '<div class="a">' + esc(I.how) + "</div>" : "") +
+        (I.t ? '<div class="ph">' + I.t.map(function (z) { return sosPhone(z[0], z[1]); }).join("") + "</div>" : "") +
+        (Array.isArray(I.links) && I.links.length ? '<div class="lk">' + I.links.map(function (l) { return '<a class="tp-pill" href="' + esc(url(l.u)) + '" target="_blank" rel="noopener">' + esc(l.l) + "</a>"; }).join("") + "</div>" : "") + "</div>", true);
+    }
+    if (D && D.embassy) B += sosGroup(D.embassy.n, sosItem(D.embassy), false);
+    B += sosGroup("משרד החוץ: ישראלים בחו״ל", '<div class="tp-sosi"><div class="a">אובדן דרכון, מעצר, פציעה או כל מצוקה: אפשר לפנות לאגף ישראלים בחו״ל ולנציגות הקרובה.</div><div class="ph">' + SOS_MFA.t.map(function (z) { return sosPhone(z[0], z[1]); }).join("") + '</div><div class="lk"><a class="tp-pill" href="' + esc(SOS_MFA.u) + '" target="_blank" rel="noopener">אתרי השגרירויות והקונסוליות</a></div><span class="vv">לאמת</span></div>', false);
+    var seenC = {};
+    (Array.isArray(t.hotels) ? t.hotels : []).forEach(function (h) { var city = h && h.city; if (!city || seenC[city]) return; seenC[city] = 1;
+      var L = D && D.cities && D.cities[city]; if (!L) return;
+      B += sosGroup("בתי חב״ד ובתי כנסת: " + city, L.map(function (x) { return x.k === "note" ? '<div class="tp-sosi"><div class="h">' + esc(x.n) + '</div><div class="a">' + esc(x.a) + "</div></div>" : sosItem(x); }).join(""), false); });
+    B += '<div class="tp-sosnote small">חלק מהפרטים נאספו מאתרים ציבוריים ומסומנים "לאמת": כדאי להתקשר לוודא לפני שנוסעים למקום.</div>';
+    return sx("sos", "מידע חיוני וחירום", cn || "", B, false);
+  }
   // כל מקום בטיול = קישור קטן ושקט לגוגל מפס עם סיכה וכיתוב "Google Maps" (אורן 19.11.2026).
   // x.g = קישור מוכן, x.q = מה לחפש בגוגל מפס. בלי אף אחד מהם = בלי קישור.
   function gq(x) { if (!x) return ""; var g = x.g ? url(x.g) : ""; return g || (x.q ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(x.q) : ""); }
@@ -827,6 +869,7 @@
     // ---- the Google Maps list always sits right under the hotels (Oren 21.11.2026)
     // ---- order by mode (Oren 21.11.2026): planning = anticipation (flights, hotel, the destination first); trip = what happens today first ----
     var REST = ["moves", "prep", "music", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
+    SEC.sos = sosSection(t, own);
     var ORD;
     if (dyn && J.started && !J.over) {
       // in the middle of the trip (Oren 7.12.2026, a general SQ rule for every trip): what matters now leads. The Google Maps list and the days lead
@@ -836,7 +879,7 @@
     else if (ph.k === "pre" || t.stage === "plan" || (dyn && !J.started)) ORD = ["flights", "hotels", "places", "prep", "music", "days", "moves", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
     else ORD = ["days", "hotels", "places", "flights", "moves", "prep", "music", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
     var seen = {}; ORD = ORD.filter(function (k) { return seen[k] ? 0 : (seen[k] = 1); });
-    ORD.concat(["notesLow", "share", "wa"]).forEach(function (k) { if (SEC[k]) H.push(SEC[k]); });
+    ORD.concat(["notesLow", "share", "wa", "sos"]).forEach(function (k) { if (SEC[k]) H.push(SEC[k]); });
     var sqf = /^Side Quests/i.test(t.foot || "");
     H.push('<div class="tp-foot">' + (sqf ? '<span class="tp-sqf"><img src="' + esc(img(base, "sq-logo.png")) + '" alt="" width="22" height="22">' + esc(t.foot) + "</span>" : esc(t.foot || "נבנה באהבה לטיול הזה") + '<div class="tp-credit">Side Quests</div>') + "</div></div>");
     // a re-render (e.g. after a list change) keeps what was open and the add box in focus
