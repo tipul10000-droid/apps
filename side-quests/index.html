@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
 <script>/* 21.0: phase-lock every "sqbeat" animation to the wall clock (same in dashboards via dash-sub.js) */(function(){var D=2400;function lk(a){try{if(a.animationName!=="sqbeat")return;var t=document.timeline;if(!t||t.currentTime==null)return;a.startTime=t.currentTime-(Date.now()%D);}catch(e){}}document.addEventListener("animationstart",function(e){if(e.animationName!=="sqbeat"||!e.target.getAnimations)return;e.target.getAnimations({subtree:!!e.pseudoElement}).forEach(lk);},true);})();</script>
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.14";window.SQ_BUILD_AT="9.12.2026 11:15";window.SQ_SCI={"quest":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-quest.shortcut","share":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-share.shortcut","where":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-location.shortcut","claude":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-claude.shortcut"};
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.SQ_BUILD="26.15";window.SQ_BUILD_AT="9.12.2026 15:20";window.SQ_SCI={"quest":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-quest.shortcut","share":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-share.shortcut","where":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/side-location.shortcut","claude":"shortcuts://import-shortcut?url=https://tipul10000-droid.github.io/apps/side-quests/shortcuts/sq-claude.shortcut"};
 /* 8.1: if anything breaks while loading, show the real error on screen (with a reload button) instead of an endless "טוען…" */
 (function(){var shown=false;function bar(msg){if(shown||!document.body||/ResizeObserver|^Script error/.test(String(msg)))return;if(/Load failed|Failed to fetch|NetworkError|offline|aborted|AbortError/i.test(String(msg))||navigator.onLine===false)return;shown=true;var d=document.createElement("div");d.id="sqErr";d.setAttribute("role","alert");
 d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#B3261E;color:#fff;border-radius:14px;padding:12px 14px;font:15px/1.4 var(--f-body);direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.3)";
@@ -1774,6 +1774,10 @@ details.more[open]>summary{margin-bottom:10px}
 .wf-more i{width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
 .wf-more .wm-o,.wft[open] .wf-more .wm-c{display:none}.wft[open] .wf-more .wm-o{display:inline}.wft[open] .wf-more i{transform:translateY(2px) rotate(-135deg)}
 .wfTop .wft.cmp:not([open]) .wf-more{display:none}
+.wf-cmpcd{display:none}
+.wfTop .wft.cmp:not([open]) .wf-cmpcd{display:flex;align-items:baseline;gap:6px;flex-basis:100%;margin-top:2px;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.88)}
+.wf-cmpcd .wf-cdk{font-family:var(--f-display,inherit);font-size:24px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;direction:ltr;unicode-bidi:isolate}
+.wf-cmpcd .wf-cdk.dy{direction:rtl;font-size:18px}
 .wf-apw{display:grid;gap:6px}.wf-apb{width:100%;border:0;font:inherit;text-align:start;cursor:pointer}.wf-apb[aria-expanded=true] .wf-bgo{opacity:.7}
 .wf-apm{display:grid;gap:0;border:1px solid rgba(255,255,255,.3);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.28);color:#fff}.wf-apm[hidden]{display:none}
 .wf-apr{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.22);color:#fff}.wf-apr:first-child{border-top:0}.wf-apr span{flex:1;font-weight:700;font-size:14px;color:#fff}
@@ -5917,11 +5921,11 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
     const E=[];
     if(elal&&l.upgrade!==false)E.push({k:"up",i:"⬆️",l:"בקשת שדרוג",at:dep-72*H,end:dep-6*H,off,win:true,sub:"פלטינום · מקום פנוי"});
     const ci=l.checkin_h!=null?Number(l.checkin_h):24;E.push({k:"ci",i:"🎫",l:"צ׳ק-אין נפתח",at:dep-ci*H,off});
-    E.push({k:"go",i:tlv?"🚕":"🚗",l:tlv?"למטה למונית":"יציאה לשדה",at:dep-leaveMin*M,off,sub:tlv?"":(l.leave_from||d.leave_from||"מוויטרבו")});
+    E.push({k:"go",i:tlv?"🚕":"🚗",l:tlv?"למטה למונית":"יציאה לשדה",cl:tlv?"מונית לשדה":"יציאה לשדה",at:dep-leaveMin*M,off,sub:tlv?"":(l.leave_from||d.leave_from||"מוויטרבו")});
     E.push({k:"board",i:"🚪",l:"בורדינג נפתח"+gate,at:bAt,off});
-    E.push({k:"gate",i:"⛔",l:"בורדינג נסגר",at:gAt,off});
-    E.push({k:"dep",i:"🛫",l:"המראה",at:dep,off});
-    if(arr!=null){const fm=Math.round((arr-dep)/M);E.push({k:"arr",i:"🛬",l:"נחיתה",at:arr,off:offA,dur:Math.floor(fm/60)+":"+String(fm%60).padStart(2,"0")+" ש׳ טיסה"});}
+    E.push({k:"gate",i:"⛔",l:"בורדינג נסגר",cl:"סגירת השער",at:gAt,off});
+    E.push({k:"dep",i:"🛫",l:"המראה",cl:"המראה",at:dep,off});
+    if(arr!=null){const fm=Math.round((arr-dep)/M);E.push({k:"arr",i:"🛬",l:"נחיתה",cl:"נחיתה",at:arr,off:offA,dur:Math.floor(fm/60)+":"+String(fm%60).padStart(2,"0")+" ש׳ טיסה"});}
     // 25.38 (Oren 22.11.2026): all math is on real elapsed time (ISO with offset); a time shown in a non-Israel clock says whose clock it is
     const cF=(l.from&&l.from.city)||"",cT=(l.to&&l.to.city)||"";
     for(const e of E){const o=e.k==="arr"?offA:off,c=e.k==="arr"?cT:cF;if(o!==wfILoff(e.at)||(e.k==="arr"&&offA!==off))e.tz=o===wfILoff(e.at)?"שעון ישראל":"שעון "+(c||"מקומי");}
@@ -5930,8 +5934,11 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
   function wfNext(evs,now){let best=null;for(const e of evs){for(const [t,lab] of [[e.at,e.win?e.l+" נפתח":e.l],[e.end,e.l+" נסגר"]]){if(t==null||t<=now)continue;if(!best||t<best.t)best={t,l:lab,e};}}return best;}
   function wfCD(ms){if(ms<0)ms=0;const s=Math.floor(ms/1000);if(s>=86400){const dd=Math.floor(s/86400),hh=Math.floor(s%86400/3600);return dd+(dd===1?" יום":" ימים")+(hh?" ו-"+hh+" שע׳":"");}
     return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
+  // 26.15 (Oren 9.12.2026): the collapsed ticket shows ONE labelled countdown to the next key moment: "עוד 1:23:05 לנחיתה"
+  function wfCDc(ms){if(ms<0)ms=0;const s=Math.floor(ms/1000);if(s>=86400)return wfCD(ms);const h=Math.floor(s/3600),m=String(Math.floor(s%3600/60)).padStart(2,"0"),c=String(s%60).padStart(2,"0");return (h?h+":":"")+m+":"+c;}
+  function wfKey(evs,now){return evs.filter(e=>e.cl&&e.at>now).sort((a,b)=>a.at-b.at)[0]||null;}
   let wfTick=null;function wfTickOn(){if(wfTick)return;wfTick=setInterval(()=>{const L=document.querySelectorAll("[data-wfcd]");if(!L.length){clearInterval(wfTick);wfTick=null;return;}
-    const now=Date.now();for(const el of L){const t=+el.dataset.wfcd;if(t<=now){try{if(quest==="travel")renderTravel();else renderMain();}catch(e){}return;}const v=wfCD(t-now);if(el.textContent!==v)el.textContent=v;}},1000);}
+    const now=Date.now();for(const el of L){const t=+el.dataset.wfcd;if(t<=now){try{if(quest==="travel")renderTravel();else renderMain();}catch(e){}return;}const v=el.dataset.wfk?wfCDc(t-now):wfCD(t-now);if(el.textContent!==v)el.textContent=v;}},1000);}
   function wfTimes(evs,now,nx,pick){return h("div",{class:"wf-tm"},...evs.map(e=>{const a=e.at!=null?wfAt(e.at,e.off):null,b=e.end!=null?wfAt(e.end,e.off):null;
       const past=(e.end||e.at)!=null&&(e.end||e.at)<=now,on=nx&&nx.e===e,open=e.win&&e.at<=now&&e.end>now;
       return h("div",{class:"wf-ti"+(past?" past":"")+(on?" on":"")+(open?" open":"")+(pick&&!past?" pk":""),"data-k":e.k,onclick:pick&&!past?ev=>{ev.preventDefault();ev.stopPropagation();pick(e,ev.currentTarget);}:null},h("span",{class:"wf-tii","aria-hidden":"true"},e.i),
@@ -5941,7 +5948,7 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
   const wfSel={};
   function wfPick(id,evs,now){let n=wfNext(evs,now);const k=wfSel[id];if(k){const e=evs.find(x=>x.k===k);const t=e?(e.at>now?e.at:(e.end&&e.end>now?e.end:null)):null;
       if(t)n={t,l:e.at>now?(e.win?e.l+" נפתחת":e.l):e.l+" נסגרת",e,sel:1};else delete wfSel[id];}return n;}
-  function wfBig(nxt,now,inAir,nx){return nxt?[h("b",{class:"wf-cd"+(nxt.t>=now+86400000?" dy":""),"data-wfcd":nxt.t<now+86400000?String(nxt.t):null},wfCD(nxt.t-now)),h("span",{class:"wf-cdl"},"עד "+nxt.l+" · "+wfAt(nxt.t,nxt.e.off).hm+(nxt.sel?" · ✕":""))]:h("b",{class:"wf-cd"},inAir?"נוחת "+wfHM(nx.arr):"");}
+  function wfBig(nxt,now,inAir,nx){return nxt?[h("b",{class:"wf-cd"+(nxt.t>=now+86400000?" dy":""),"data-wfcd":nxt.t<now+86400000?String(nxt.t):null},wfCD(nxt.t-now)),h("span",{class:"wf-cdl"},"⏳ סופר לאחור · עד "+nxt.l+" · "+wfAt(nxt.t,nxt.e.off).hm+(nxt.sel?" · ✕":""))]:h("b",{class:"wf-cd"},inAir?"נוחת "+wfHM(nx.arr):"");}
   function wfLive(){const now=Date.now();return wfDocs.filter(d=>!d._deleted&&!d.planned&&Array.isArray(d.legs)&&d.legs.length).map(d=>{const legs=d.legs.slice().sort((a,b)=>(wfMs(a.dep)||0)-(wfMs(b.dep)||0));
       const first=wfMs(legs[0].dep),last=wfMs(legs[legs.length-1].arr)||wfMs(legs[legs.length-1].dep);return {d,legs,first,last};})
     .filter(x=>x.first&&x.last&&now<x.last+6*3600000).sort((a,b)=>a.first-b.first);}
@@ -6121,14 +6128,16 @@ window.SQSplash=window.SQ_RESUME?{stage:function(){},done:function(){}}:make();w
         const big=det.querySelector(".wf-big");if(big)big.replaceChildren(...[].concat(wfBig(n,t,inAir,nx)));
         det.querySelectorAll("summary .wf-ti").forEach(x=>x.classList.toggle("on",!!n&&x.dataset.k===n.e.k));wfTickOn();};
       // 25.57 (Oren 22.11.2026): while the flight is more than a day away, the ticket is one small line with the countdown; tap = everything
-      const cmp=!inAir&&dep-now>86400000;
+      const far=!inAir&&dep-now>86400000,cmp=true; // 26.15: collapsed by default always (tap = everything); the active flight keeps its air look + one key countdown
+      const key=wfKey(evs,now);if(key&&key.at-now<86400000)wfTickOn();
       // 25.64 (Oren 22.11.2026): in Italy the "עכשיו ב..." card already has work / hotel / chat; the ticket keeps only what is its own
       const lv=wfInItaly(d,legs)&&!wfOnRoad();
       const det=h("details",{class:"wft"+(inAir?" air":"")+(cmp?" cmp":""),"data-sq-item":"wf-"+d.id,open:wfOpen["t:"+d.id]?true:null,ontoggle:ev=>{wfOpen["t:"+d.id]=ev.currentTarget.open;}},
         h("summary",{class:"wfs"},h("span",{class:"wf-ey","aria-hidden":"true"},ey),
           h("div",{class:"wf-big",onclick:nxt&&nxt.sel?ev=>{ev.preventDefault();ev.stopPropagation();const b=det.querySelector('summary .wf-ti[data-k="'+nxt.e.k+'"]');wfSel[d.id]=null;if(b)pick({k:null},b);}:null},wfBig(nxt,now,inAir,nx)),
           h("div",{class:"wf-row"},lg?h("img",{class:"wf-sl",src:"../trips/img/"+lg,alt:nx.airline||""}):h("span",{class:"wf-sl wf-sln","aria-hidden":"true"},"✈️"),
-            h("span",{class:"wf-tt"},h("b",null,(d.flag?d.flag+" ":"")+(cmp?"טיסה "+(legs.indexOf(nx)>0?"הביתה":"")+" · "+wfDay(nx.dep):(d.title||"טיסת עבודה"))),h("small",null,[wfAir(nx),(nx.from&&nx.from.city||"")+" ← "+(nx.to&&nx.to.city||""),cmp?"":wfDay(nx.dep)].filter(Boolean).join(" · "))),cmp?h("span",{class:"wf-cmpx","aria-hidden":"true"},"‹"):null),
+            h("span",{class:"wf-tt"},h("b",null,(d.flag?d.flag+" ":"")+(far?"טיסה "+(legs.indexOf(nx)>0?"הביתה":"")+" · "+wfDay(nx.dep):(d.title||"טיסת עבודה"))),h("small",null,[wfAir(nx),(nx.from&&nx.from.city||"")+" ← "+(nx.to&&nx.to.city||""),far?"":wfDay(nx.dep)].filter(Boolean).join(" · "))),cmp?h("span",{class:"wf-cmpx","aria-hidden":"true"},"‹"):null),
+          key?h("div",{class:"wf-cmpcd"},h("span",{class:"wf-ck","aria-hidden":"true"},"⏱"),h("span",null,"עוד"),h("b",{class:"wf-cdk"+(key.at-now>=86400000?" dy":""),"data-wfcd":key.at-now<86400000?String(key.at):null,"data-wfk":"1"},wfCDc(key.at-now)),h("span",null,"ל"+key.cl)):null,
           wfTimes(evs,now,nxt,pick),
           // 25.84 (Oren 27.11.2026): a tiny iOS switch in the top-left corner of the ticket, "תזכורות" above it, no row of its own. 25.81: reminders switch: when on, every time above fires a Side Quests push the moment it arrives (sq-push wfRemTick reads work_flights/<id>.remind)
           h("button",{type:"button",class:"wf-rem"+(d.remind===true?" on":""),role:"switch","aria-label":"תזכורות לכל מועד","aria-checked":d.remind===true?"true":"false",onclick:ev=>{ev.preventDefault();ev.stopPropagation();const b=ev.currentTarget,v=!(b.getAttribute("aria-checked")==="true");b.setAttribute("aria-checked",v?"true":"false");b.classList.toggle("on",v);d.remind=v;

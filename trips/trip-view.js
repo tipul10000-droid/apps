@@ -504,7 +504,9 @@
       if (J.started && !J.over) fl = fl.filter(function (f) { return f._arr > nowMs; }); // flights already flown stop mattering
     }
     // exact times of a flight (Oren 7.12.2026): the work-flight rules. Real values win: f.times {ci, leave, board, gate} "HH:MM" on the flight date, f.ci_txt, f.leave_l
+    var rNow = new URLSearchParams(location.search).get("now") ? nowMs : Date.now(); // seconds are real in live mode (nowMs is minute-based)
     var pad2 = function (v) { return (v < 10 ? "0" : "") + v; };
+    var cdFmt = function (d) { var r = Math.max(0, Math.floor(d / 1000)), h = Math.floor(r / 3600), m = Math.floor(r % 3600 / 60), sc = r % 60; return (h ? h + ":" + pad2(m) : pad2(m)) + ":" + pad2(sc); };
     var fmtT = function (ms, tz) { var l = new Date(ms + tzOff(ms, tz)); return { hm: pad2(l.getUTCHours()) + ":" + pad2(l.getUTCMinutes()), d: l.getUTCDate() + "." + (l.getUTCMonth() + 1), w: HEB_DOW[l.getUTCDay()] }; };
     function flightTimes(f) {
       var A = f.from || {}, B = f.to || {}, T = f.times || {}, za = f._za, dep = f._dep, ev = [];
@@ -518,13 +520,13 @@
       if (cx.early_h && +cx.early_h > (+cx.open_h || 24)) ev.push({ k: "צ׳ק-אין מוקדם בתשלום נפתח", ms: dep - (+cx.early_h) * HR, z: za, ci: 1, nonext: 1 });
       ev.push({ k: "צ׳ק-אין אונליין חינם נפתח", ms: ci, z: za, txt: f.ci_txt, ci: 1, nonext: cdone });
       if (cx.url || cx.done || cx.open_h) ev.push({ k: "צ׳ק-אין אונליין נסגר", ms: cc, z: za, ci: 1, nonext: 1 });
-      ev.push({ k: f.leave_l || (tlv ? "יוצאים לנתב״ג" : "יוצאים לשדה"), ms: lv, z: za, lv: 1, sub: arrH ? "בשדה עד " + fmtT(dep - arrH * HR, za).hm : "" });
+      ev.push({ k: f.leave_l || (tlv ? "יוצאים לנתב״ג" : "יוצאים לשדה"), ms: lv, z: za, lv: 1, cl: "יציאה לשדה", sub: arrH ? "בשדה עד " + fmtT(dep - arrH * HR, za).hm : "" });
       ev.push({ k: "העלייה למטוס נפתחת", ms: bd, z: za });
-      ev.push({ k: "השער נסגר", ms: gt, z: za });
-      ev.push({ k: "ההמראה", ms: dep, z: za, big: 1 });
+      ev.push({ k: "השער נסגר", ms: gt, z: za, cl: "סגירת השער" });
+      ev.push({ k: "ההמראה", ms: dep, z: za, big: 1, cl: "המראה" });
       // personal reminders on a flight (Oren 8.12.2026): f.rem [{t:"HH:MM" on the flight date, h:"text"}], shown among the times and in "הבא"
       (Array.isArray(f.rem) ? f.rem : []).forEach(function (r) { var m = at(r && r.t); if (!isNaN(m) && r.h) ev.push({ k: String(r.h), ms: m, z: za, rem: 1 }); });
-      ev.push({ k: "הנחיתה", ms: f._arr, z: f._zb, big: 1, lbl: "שעון " + cityOf(B) });
+      ev.push({ k: "הנחיתה", ms: f._arr, z: f._zb, big: 1, cl: "נחיתה", lbl: "שעון " + cityOf(B) });
       return ev;
     }
     // true once the milestone that follows "leave for the airport" has passed: stage reminders (terminal etc.) are then hidden
@@ -563,7 +565,7 @@
           var trm = own ? "<span>טרמינל <b>" + esc(A.t || "?") + "</b> ← <b>" + esc(B.t || "?") + "</b></span>"
             : tA || tB ? "<span>" + (tA ? "טרמינל <b>" + esc(tA) + "</b>" : "") + (tA && tB ? " ← " : "") + (tB ? (tA ? "" : "נחיתה בטרמינל ") + "<b>" + esc(tB) + "</b>" : "") + "</span>" : "";
           var maps = !own ? [] : [P.map ? { u: P.map, l: "מפת מושבים" } : null, P.map2 ? { u: P.map2, l: P.map2_l || "עוד מפה" } : null].filter(function (x) { return x && url(x.u); });
-          var isNext = dyn && J.nextF === f, /*nm goes under the countdown*/ soon = isNext && f._dep - nowMs <= 24 * HR, xt = "", nm = "";
+          var isNext = dyn && J.nextF === f, /*nm goes under the countdown*/ soon = false /*collapsed by default, Oren 9.12.2026*/, xt = "", nm = "", cdn = "";
           // check-in (Oren 7.12.2026, every flight on every trip): f.ci {url, done, open_h (default 24), close_h (default 3)}.
           // not done: a link; open and not done: a small calm marker "צ׳ק-אין נפתח"; done (a matching confirmation mail exists): green tag, no link. Reminder push: sq-push tripCiTick.
           var cik = "", cib = "", ci = f.ci;
@@ -586,6 +588,9 @@
             evs.sort(function (a, b) { return a.ms - b.ms; });
             evs.forEach(function (e, i) { if (nk < 0 && e.ms > nowMs && !e.txt && !e.nonext) nk = i; });
             if (nk >= 0 && (dyn || !isNaN(nowMs))) { var NE = evs[nk], NT = fmtT(NE.ms, NE.z); nm = '<div class="tp-nm"><span>הבא</span><b>' + esc(NE.k) + "</b><i>" + esc(NT.w + " " + NT.d + " · " + NT.hm) + "</i></div>"; if (isNext) NM_HTML = nm; }
+            // a clearly labelled countdown to the next KEY moment (leave for the airport, gate closes, take-off, landing), only when it is under a day away, also in the air (Oren 9.12.2026)
+            var kn = null; evs.forEach(function (e) { if (!kn && e.cl && e.ms > rNow && e.ms - rNow < 24 * HR) kn = e; });
+            if (kn && !isNaN(nowMs)) cdn = '<div class="tp-cdn"><span>עוד</span><b dir="ltr" data-wfcd="' + kn.ms + '">' + cdFmt(kn.ms - rNow) + "</b><span>ל" + esc(kn.cl) + "</span></div>";
             xt = '<details class="tp-xt"' + (soon ? " open" : "") + '><summary><span class="i">' + ic("clock") + "</span><b>זמנים מדויקים</b>" + chev() + '</summary><ol class="tp-xtl">' +
               evs.map(function (e, i) {
                 var T = fmtT(e.ms, e.z), past = dyn && e.ms <= nowMs;
@@ -596,7 +601,7 @@
           return '<details class="tp-bp' + cik + '"' + (soon ? " open" : "") + '><summary><div class="tp-fs">' + mk +
             '<div class="tp-fsm"><b dir="ltr">' + esc(((f.air || "") + " " + (f.no || "")).trim()) + "</b><span>" + esc([f.dir, dShort(f.d)].filter(Boolean).join(" · ")) + "</span></div>" +
             '<div class="tp-fst"><b dir="ltr">' + esc(f.dep || "") + " → " + esc(f.arr || "") + "</b><span>" + esc(cityOf(A) + " ← " + cityOf(B)) + "</span></div>" +
-            chev() + '</div>' + "" + (cib ? '<div class="tp-ci">' + cib + "</div>" : "") +
+            chev() + '</div>' + cdn + (cib ? '<div class="tp-ci">' + cib + "</div>" : "") +
             "</summary><div class=\"tp-more tp-fmore\">" +
             (f.logo ? '<div class="tp-fwm"><img src="' + esc(img(base, f.logo)) + '" alt="' + esc(f.air || "") + '" loading="lazy"></div>' : "") +
             '<div class="tp-bpm"><div class="tp-ap"><b>' + esc(A.c) + "</b><span>" + esc(A.n) + "</span><i>" + esc(f.dep) + '</i></div><div class="tp-fly">' + plane + esc(f.dur || "") + '</div><div class="tp-ap r"><b>' + esc(B.c) + "</b><span>" + esc(B.n) + "</span><i>" + esc(f.arr) + "</i></div></div>" +
@@ -829,6 +834,22 @@
         cdq.d.textContent = String(Math.floor(r / 86400)); cdq.h.textContent = p2(Math.floor(r % 86400 / 3600)); cdq.m.textContent = p2(Math.floor(r % 3600 / 60)); cdq.s.textContent = p2(r % 60);
       };
       tick(); root._cdT = setInterval(tick, 1000);
+    }
+
+    // live ticking of the labelled countdowns; at zero the ticket is redrawn so the next milestone takes over
+    if (root._wfT) { clearInterval(root._wfT); root._wfT = 0; }
+    var wfEls = root.querySelectorAll("[data-wfcd]");
+    if (wfEls.length && !isNaN(nowMs)) {
+      var rT0 = Date.now(), wfTick = function () {
+        if (!root.isConnected) { clearInterval(root._wfT); root._wfT = 0; return; }
+        var cur = rNow + (Date.now() - rT0);
+        for (var i = 0; i < wfEls.length; i++) {
+          var d = +wfEls[i].getAttribute("data-wfcd") - cur;
+          if (d <= 0) { clearInterval(root._wfT); root._wfT = 0; try { render(root, t, o); } catch (e) {} return; }
+          var v = cdFmt(d); if (wfEls[i].textContent !== v) wfEls[i].textContent = v;
+        }
+      };
+      root._wfT = setInterval(wfTick, 1000);
     }
 
     var wxb = root.querySelector("[data-wxt]"), wxp = root.querySelector("[data-wxp]");
