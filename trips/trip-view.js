@@ -350,6 +350,29 @@
     });
   }
 
+
+  // ---- next stop + tips (Oren 9.12.2026, every trip): tips live as DATA on days[].items[].tips {how, enter, book, tips[], says, src[{l,u}]} ----
+  function isAirStep(it) { return !!(it.air || /✈|🛫|🛬/.test(it.e || "") || /airport|terminal|gate/i.test(it.q || "") || /נתב״ג|המראה|נוחתים|בשדה|לשדה/.test(it.h || "")); }
+  function tipsHtml(tp) {
+    if (!tp) return "";
+    var R = [["how", "איך מגיעים"], ["enter", "לאן להגיע, מאיזה צד להיכנס"], ["book", "הזמנה"]].map(function (r) { return tp[r[0]] ? '<div class="r"><b>' + r[1] + "</b><span>" + esc(tp[r[0]]) + "</span></div>" : ""; }).join("");
+    var L = Array.isArray(tp.tips) && tp.tips.length ? '<div class="r"><b>טיפים</b><ul>' + tp.tips.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
+    var S = tp.says ? '<div class="r"><b>מה אומרים בביקורות</b><span>' + esc(tp.says) + "</span></div>" : "";
+    var U = Array.isArray(tp.src) && tp.src.length ? '<div class="r src">' + tp.src.filter(function (x) { return x && /^https:\/\//.test(x.u || ""); }).map(function (x) { return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.l || "מקור") + "</a>"; }).join("") + "</div>" : "";
+    return R + L + S + U;
+  }
+  // the next point to reach in the multi-day plan (never an airport step like "go to the gate")
+  function nextStop(days, today, hm) {
+    var good = function (it) { return it && !isAirStep(it); };
+    var pick = function (arr, minT) { var a = (arr || []).filter(function (it) { return good(it) && (!minT || (it.t && it.t >= minT)); }); return a.filter(function (it) { return gq(it); })[0] || a[0] || null; };
+    var di = -1; days.forEach(function (d, i) { if (d.d === today) di = i; });
+    if (di < 0) return null;
+    var it = pick(days[di].items, hm);
+    if (it) return { it: it, d: days[di], later: false };
+    for (var j = di + 1; j < days.length; j++) { it = pick(days[j].items); if (it) return { it: it, d: days[j], later: true }; }
+    return null;
+  }
+
   function render(root, t, o) {
     o = o || {};
     var base = o.img || "img/", G = o.gfx || {}, own = o.mode === "edit";
@@ -409,8 +432,11 @@
     var nowBox = "";
     if (ph.k === "trip") {
       var dd = days.filter(function (d) { return d.d === ph.today; })[0], hm = nowHM(t.tz);
-      var nx = dd && (dd.items || []).filter(function (it) { return it.t && it.t >= hm; })[0];
-      nowBox = '<div class="tp-now"><span class="ic">' + em(nx ? nx.e || "⭐" : "🌙") + "</span><div><b>" + esc(nx ? "הבא: " + nx.t + " · " + nx.h : (dd ? dd.title : "יום בטיול")) + "</b><span>" + esc(nx ? nx.s || "" : "תהנו מהערב") + "</span></div></div>";
+      var ns = nextStop(days, ph.today, hm), nx = ns && ns.it;
+      var strip = '<div class="tp-now"><span class="ic">' + em(nx ? nx.e || "⭐" : "🌙") + "</span><div><b>" + esc(nx ? "התחנה הבאה: " + (nx.t ? (ns.later ? dowOf(ns.d.d) + " " : "") + nx.t + " · " : "") + nx.h : (dd ? dd.title : "יום בטיול")) + "</b><span>" + esc(nx ? nx.s || "" : "תהנו מהערב") + "</span></div></div>";
+      var nav = nx && gq(nx) ? '<a class="tp-nav" href="' + esc(gq(nx)) + '" target="_blank" rel="noopener">' + GMAPS + '<span>ניווט ב-<bdi dir="ltr">Google Maps</bdi></span></a>' : "";
+      var tb = nx && nx.tips ? '<details class="tp-tipd" open><summary>טיפים לתחנה</summary><div class="tb">' + tipsHtml(nx.tips) + "</div></details>" : "";
+      nowBox = nav || tb ? '<div class="tp-nsw">' + strip + '<div class="tp-nsb">' + nav + tb + "</div></div>" : strip;
     } else if (ph.k === "pre" && t.next_up) {
       nowBox = '<div class="tp-now"><span class="ic">' + em(t.next_up.e || "🧳") + "</span><div><b>" + esc(t.next_up.h) + "</b><span>" + esc(t.next_up.s || "") + "</span>" + gml(t.next_up, "lt") + "</div></div>";
     }
@@ -427,11 +453,14 @@
     if (own) (Array.isArray(t.gaps) ? t.gaps : []).forEach(function (g) { if (g && g.tid) seenT[g.tid] = 1; });
     (Array.isArray(t.alerts) ? t.alerts : []).forEach(function (a) { if (a && a.h && !(a.tid && seenT[a.tid])) notes.push({ i: a.e || "•", h: a.h, s: a.s || "", g: a.g, q: a.q }); });
     // "good to know" lives here now, only what is critical (crit:true) (Oren 21.11.2026)
-    (Array.isArray(t.notes) ? t.notes : []).forEach(function (n) { if (n && n.h && n.crit) notes.push({ i: n.e || "•", h: n.h, s: n.s || "", g: n.g, q: n.q, L: n.links }); });
-    if (notes.length) H[NOTES_I] = ('<section class="tp-notes" aria-label="חשוב לזכור"><div class="h">' + ic("pin") + 'חשוב לזכור</div>' + notes.map(function (n) {
+    (Array.isArray(t.notes) ? t.notes : []).forEach(function (n) { if (n && n.h && n.crit) notes.push({ i: n.e || "•", h: n.h, s: n.s || "", g: n.g, q: n.q, L: n.links, low: n.low, bad: n.bad }); });
+    var noteIt = function (n) {
       return '<div class="it"><span class="ic">' + em(n.i) + "</span><div><b>" + esc(n.h) + "</b>" + (n.s ? "<span>" + esc(n.s) + "</span>" : "") + gml(n) + (Array.isArray(n.L) && n.L.length ? '<span class="tp-nl">' + n.L.filter(function (x) { return x && /^https:\/\//.test(x.u || ""); }).map(function (x) { return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.l) + "</a>"; }).join("") + "</span>" : "") + "</div></div>";
-    }).join("") + "</section>");
-
+    };
+    // a status line that is fine (n.low, e.g. "no strike expected") sits at the BOTTOM of the ticket; it jumps to the top only when n.bad is true (Oren 9.12.2026)
+    var topN = notes.filter(function (n) { return !n.low || n.bad; }), lowN = notes.filter(function (n) { return n.low && !n.bad; });
+    if (topN.length) H[NOTES_I] = ('<section class="tp-notes" aria-label="חשוב לזכור"><div class="h">' + ic("pin") + 'חשוב לזכור</div>' + topN.map(noteIt).join("") + "</section>");
+    if (lowN.length) SEC.notesLow = '<section class="tp-notes low" aria-label="סטטוס">' + lowN.map(noteIt).join("") + "</section>";
     };
 
     // ---- a slideshow (deck) kept with the trip: one cover card, tap = full-screen swipe viewer (Oren 21.11.2026) ----
@@ -468,7 +497,7 @@
             '<div class="tp-dt"><small>' + esc((isT ? "היום · " : "") + "יום " + dowOf(d.d) + " " + dShort(d.d) + (d.city ? " · " + d.city : "")) + "</small><b>" + esc(d.title) + "</b>" + (d.sub ? "<span>" + esc(d.sub) + "</span>" : "") + "</div>" + chev() + "</summary>" +
             '<ul class="tp-tl">' + (d.items || []).map(function (it) {
               var nx = isT && !nextDone && it.t && it.t >= hm; if (nx) nextDone = true;
-              return '<li class="' + (it.open ? "open " : "") + (it.fx ? "fx " : "") + (nx ? "next" : "") + '"><span class="t">' + esc(it.t || "") + '<br>' + (it.fx ? '<i class="tp-fxl">' + ic("lock") + "נעוץ בלו״ז</i>" : '<i class="tp-sgl">הצעה</i>') + '</span><span class="e">' + esc(it.e || "•") + '</span><span class="x"><b>' + logos(base, it) + esc(it.h) + "</b>" + (it.s ? "<span>" + esc(it.s) + "</span>" : "") + gml(it) + "</span></li>";
+              return '<li class="' + (it.open ? "open " : "") + (it.fx ? "fx " : "") + (nx ? "next" : "") + '"><span class="t">' + esc(it.t || "") + '<br>' + (it.fx ? '<i class="tp-fxl">' + ic("lock") + "נעוץ בלו״ז</i>" : '<i class="tp-sgl">הצעה</i>') + '</span><span class="e">' + esc(it.e || "•") + '</span><span class="x"><b>' + logos(base, it) + esc(it.h) + "</b>" + (it.s ? "<span>" + esc(it.s) + "</span>" : "") + gml(it) + (it.tips ? '<details class="tp-tipd"><summary>טיפים</summary><div class="tb">' + tipsHtml(it.tips) + "</div></details>" : "") + "</span></li>";
             }).join("") + "</ul>" + (gq(d) ? '<div class="tp-dgl">' + gml(d) + "</div>" : "") + "</details>";
         }).join("") + "</div></section>");
     }
@@ -806,7 +835,7 @@
     else if (ph.k === "pre" || t.stage === "plan" || (dyn && !J.started)) ORD = ["flights", "hotels", "places", "prep", "music", "days", "moves", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
     else ORD = ["days", "hotels", "places", "flights", "moves", "prep", "music", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
     var seen = {}; ORD = ORD.filter(function (k) { return seen[k] ? 0 : (seen[k] = 1); });
-    ORD.concat(["share", "wa"]).forEach(function (k) { if (SEC[k]) H.push(SEC[k]); });
+    ORD.concat(["notesLow", "share", "wa"]).forEach(function (k) { if (SEC[k]) H.push(SEC[k]); });
     var sqf = /^Side Quests/i.test(t.foot || "");
     H.push('<div class="tp-foot">' + (sqf ? '<span class="tp-sqf"><img src="' + esc(img(base, "sq-logo.png")) + '" alt="" width="22" height="22">' + esc(t.foot) + "</span>" : esc(t.foot || "נבנה באהבה לטיול הזה") + '<div class="tp-credit">Side Quests</div>') + "</div></div>");
     // a re-render (e.g. after a list change) keeps what was open and the add box in focus
