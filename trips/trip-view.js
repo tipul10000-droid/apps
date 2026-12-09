@@ -355,9 +355,10 @@
   function isAirStep(it) { return !!(it.air || /✈|🛫|🛬/.test(it.e || "") || /airport|terminal|gate/i.test(it.q || "") || /נתב״ג|המראה|נוחתים|בשדה|לשדה/.test(it.h || "")); }
   function tipsHtml(tp) {
     if (!tp) return "";
-    var R = [["how", "איך מגיעים"], ["enter", "לאן להגיע, מאיזה צד להיכנס"], ["book", "הזמנה"]].map(function (r) { return tp[r[0]] ? '<div class="r"><b>' + r[1] + "</b><span>" + esc(tp[r[0]]) + "</span></div>" : ""; }).join("");
-    var L = Array.isArray(tp.tips) && tp.tips.length ? '<div class="r"><b>טיפים</b><ul>' + tp.tips.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
-    var S = tp.says ? '<div class="r"><b>מה אומרים בביקורות</b><span>' + esc(tp.says) + "</span></div>" : "";
+    // plain divs on purpose: inside the day timeline (ul.tp-tl) any li / b / span would inherit the timeline row rules
+    var R = [["how", "איך מגיעים"], ["enter", "לאן להגיע, מאיזה צד להיכנס"], ["book", "הזמנה"]].map(function (r) { return tp[r[0]] ? '<div class="r"><div class="k">' + r[1] + '</div><div class="v">' + esc(tp[r[0]]) + "</div></div>" : ""; }).join("");
+    var L = Array.isArray(tp.tips) && tp.tips.length ? '<div class="r"><div class="k">טיפים</div>' + tp.tips.map(function (x) { return '<div class="v li">' + esc(x) + "</div>"; }).join("") + "</div>" : "";
+    var S = tp.says ? '<div class="r"><div class="k">מה אומרים בביקורות</div><div class="v">' + esc(tp.says) + "</div></div>" : "";
     var U = Array.isArray(tp.src) && tp.src.length ? '<div class="r src">' + tp.src.filter(function (x) { return x && /^https:\/\//.test(x.u || ""); }).map(function (x) { return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.l || "מקור") + "</a>"; }).join("") + "</div>" : "";
     return R + L + S + U;
   }
@@ -403,7 +404,7 @@
     var fl0 = (Array.isArray(t.flights) ? t.flights : [])[0], cdAt = fl0 ? zEpoch(fl0.d, fl0.dep, "Asia/Jerusalem") : NaN;
     var cdOn = t.stage !== "plan" && ph.k === "pre" && !isNaN(cdAt) && cdAt > Date.now();
     var chips = '<div class="tp-chips">' + (cdOn ? "" : '<span class="tp-chip big">' + esc(cd) + "</span>") + '<span class="tp-chip" dir="ltr">' + esc(dShort(t.from) + " – " + dShort(t.to) + "." + String(t.to || "").slice(2, 4)) + "</span>" +
-      (t.who ? '<span class="tp-chip">' + esc(t.who) + "</span>" : "") + WXC + "</div>";
+      WXC + "</div>";
     if (isBan) H.push('<header class="tp-hero ban' + (hFull ? " full" : "") + '"><img src="' + esc(hero) + '" alt="' + esc(t.title) + '"><div class="in"><h1 class="tp-sr">' + esc(t.title) + "</h1>" + chips + "</div></header>");
     // no image yet (e.g. gfx.hero still waiting for its file) = a compact text header, no empty banner
     else H.push('<header class="tp-hero' + (hero ? "" : " noimg") + '">' + (hero ? '<img src="' + esc(hero) + '" alt="">' : "") + (t.snow ? '<div class="tp-snow"></div>' : "") +
