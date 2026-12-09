@@ -77,7 +77,7 @@ main{padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;
 </div>
 </main>
 <div class="ov" id="ov"><div class="pop">
- <div class="ph"><h3>📘 חזרה קצרה: כלכלה</h3><button class="x" id="cl" type="button" aria-label="סגירה">✕</button></div>
+ <div class="ph"><h3 id="pt">📘 חזרה קצרה: כלכלה</h3><button class="x" id="cl" type="button" aria-label="סגירה">✕</button></div>
  <div class="pb" id="pb">
 <section><h4>1. מה בחומר, ומה הכי חשוב?</h4>
  <p>החומר מדפי המחברת עוסק בשלושה נושאים של <b>יסודות הכלכלה</b>:</p>
@@ -118,7 +118,7 @@ main{padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;
 <section><h4>13. מי אומר מה? טבלת סיכום</h4>
  <div class="asp"><span><b>ערך</b></span><span>חירות</span><span>שוויון</span><span><b>מדינה</b></span><span>קטנה</span><span>גדולה</span><span><b>צביון</b></span><span>ימין</span><span>שמאל</span></div>
  <p>חירות · קטנה · ימין = <b>ניאו-ליברליזם</b>.<br>שוויון · גדולה · שמאל = <b>סוציאל-דמוקרטיה</b>.</p>
- <p>זהו! עכשיו לתרגול, ובסוף מבחן לדוגמה. 💪</p></section>
+ <p>זהו! עכשיו לשאלות של הנושא. 💪</p></section>
  </div>
  <div class="pf"><button id="pv" type="button">→ הקודם</button><span id="pn" dir="ltr"></span><button class="pr" id="pnx" type="button">הבא ←</button></div>
 </div></div>
@@ -129,7 +129,7 @@ main{padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;
 // כל התוכן מ-4 דפי מחברת של תלמיד/ה אחר/ת שאביתר צילם: תופעת המחסור, תחרות משוכללת, דילמות מרכזיות וגישות כלכליות-חברתיות. לא מתוך חומר המורה.
 // נבנה מהתבנית של evyatar/dem. מפתח: ev_econ2. שאלה = [שלב, שאלה, [נכונה, מסיח, מסיח, מסיח], הסבר במשפטים מלאים].
 // 📚 תרגול: 45 שאלות ב-5 שלבים, טעות = ההסבר והשאלה חוזרת אחרי 3 שאלות. 🎯 מבחן לדוגמה (TS): 15 שאלות חדשות בלי משוב באמצע, ציון בסוף ומעבר על הטעויות.
-// המבחן נעול עד סוף התרגול, חוץ מתצוגת בדיקה של הורה. 📘 חזרה קצרה = 13 עמודים (דגשים), נפתחת בכל כניסה עד "סיימתי ✓" (S.sm).
+// המבחן נעול עד סוף התרגול, חוץ מתצוגת בדיקה של הורה. 📘 חזרה = עמודים קצרים לפי נושא: לפני השאלות של כל נושא נפתחת החזרה שלו (S.rs), ואחריה השאלות. הכפתור למעלה פותח את החזרה של הנושא הנוכחי.
 const ST=["תופעת המחסור", "מוצרים ומשאבים", "גורמי ייצור", "שוק ותחרות משוכללת", "דילמות וגישות"];
 const QS=[
 [0, "מהי תופעת המחסור?", ["מצב שבו המשאבים העומדים לרשות החברה מוגבלים, בעוד הצרכים והרצונות של בני האדם אינם מוגבלים.", "מצב שבו יש בחברה יותר משאבים מאשר צרכים, ולכן חלק מהמוצרים שיוצרו נשארים בלי קונים.", "מצב שבו המדינה אוסרת על יצרנים לייצר מוצרים מסוימים, ולכן הצרכנים לא מצליחים לקנות אותם.", "מצב שבו מחירי המוצרים עולים מהר מאוד, ולכן רק אנשים עשירים יכולים לספק את הצרכים שלהם."], "תופעת המחסור היא הפער בין משאבים מוגבלים לבין צרכים ורצונות שאינם מוגבלים. בגלל הפער הזה אי אפשר לספק את כולם."],
@@ -234,6 +234,7 @@ function show(){answered=false;$('nx').disabled=true;$('nx').textContent='הבא
  cur=Q.shift();const q=QS[cur];
  draw([q[1],q[2]],S.rv?'🔁 חזרה על טעויות':'שלב '+(q[0]+1)+': '+ST[q[0]]);
  $('rt').classList.toggle('on',S.w[cur]>0&&!S.rv);
+ if(!S.rv&&!S.rs[q[0]])setTimeout(()=>rules(q[0],true),250);
  $('fb').textContent='בחר את התשובה הנכונה';bar();fit(q[3]);if(window.StudyGuess)StudyGuess.q()}
 // זיהוי ניחושים (אורן 13.11.2026): כמה טעויות מהירות מדי = ההודעה של הילה, והתשובה לא מתקבלת
 $('opts').onclick=e=>{const b=e.target.closest('.op');if(!b||answered)return;if(M==='t')return tPick(b);if(window.StudyGuess&&StudyGuess.chk(b.dataset.i==='0'))return;answered=true;const ok=b.dataset.i==='0',q=QS[cur];S.att++;
@@ -277,13 +278,15 @@ function mode(m){if(m==='t'&&!testOpen()){$('fb').className='fb';$('fb').textCon
 $('tmb').onclick=()=>mode(M==='t'?'p':'t');
 function report(){if(window.StudyTrack)StudyTrack.report({total:N,done:done(),learning:QS.filter((q,i)=>S.w[i]>0&&!S.d[i]).length,att:S.att,ok:S.okc,streak:S.st.c,best:S.st.b,first:Object.keys(S.f).length,stage:Math.max(0,stageOf())+1,mk:S.mk?S.mk.best:null,mkl:S.mk?S.mk.last:null})}
 // החזרה הקצרה בעמודים קצרים (כלל: הסבר ארוך = כמה עמודים קצרים). נפתחת בכל כניסה עד שקוראים עד העמוד האחרון.
-const PG=[...document.querySelectorAll('#pb section')];let pg=0;
-function page(i){pg=Math.max(0,Math.min(PG.length-1,i));PG.forEach((x,k)=>x.classList.toggle('on',k===pg));$('pn').textContent=(pg+1)+' / '+PG.length;$('pv').disabled=pg===0;$('pnx').textContent=pg===PG.length-1?'סיימתי ✓':'הבא ←'}
-function rules(){page(0);$('ov').classList.add('on')}
-const shut=()=>$('ov').classList.remove('on');
-$('rules').onclick=rules;$('cl').onclick=shut;$('ov').onclick=e=>{if(e.target===$('ov'))shut()};
-$('pv').onclick=()=>page(pg-1);$('pnx').onclick=()=>{if(pg<PG.length-1)page(pg+1);else{S.sm=1;save();shut()}};
-if(!S.sm)setTimeout(rules,300);
+const PGALL=[...document.querySelectorAll('#pb section')];const PMAP=[0, 0, 1, 1, 1, 2, 3, 3, 3, 4, 4, 4, 4];PGALL.forEach((x,i)=>x.dataset.s=PMAP[i]);
+S.rs=S.rs||{};let PG=PGALL,pg=0,rvSt=-1,rvAuto=false;
+function page(i){pg=Math.max(0,Math.min(PG.length-1,i));PGALL.forEach(x=>x.classList.remove('on'));PG[pg].classList.add('on');$('pn').textContent=(pg+1)+' / '+PG.length;$('pv').disabled=pg===0;$('pnx').textContent=pg===PG.length-1?(rvSt>=0?'לשאלות ←':'סיימתי ✓'):'הבא ←'}
+// חזרה לפי נושא (אורן 9.12.2026): רק עמודי הנושא הנוכחי, ואז השאלות שלו. בבוחן או אחרי סוף התרגול: כל העמודים.
+function rules(a,auto){const st=typeof a==='number'?a:(M==='t'||stageOf()<0)?-1:stageOf();rvSt=st;rvAuto=!!auto;
+ PG=st<0?PGALL:PGALL.filter(x=>+x.dataset.s===st);$('pt').textContent=st<0?'📘 חזרה קצרה: כלכלה':'📘 חזרה: '+ST[st];page(0);$('ov').classList.add('on')}
+function shut(){if(!$('ov').classList.contains('on'))return;$('ov').classList.remove('on');const au=rvAuto;if(rvSt>=0){S.rs[rvSt]=1;save()}rvAuto=false;if(au&&window.StudyGuess)StudyGuess.q()}
+$('rules').onclick=()=>rules();$('cl').onclick=shut;$('ov').onclick=e=>{if(e.target===$('ov'))shut()};
+$('pv').onclick=()=>page(pg-1);$('pnx').onclick=()=>{if(pg<PG.length-1)page(pg+1);else shut()};
 if(window.StudyGuess)StudyGuess.init('evyatar','econ2',{fast:3000});
 if(window.StudyTrack)StudyTrack.init('evyatar','econ2',['ev_econ2']);
 addEventListener('resize',fit);
