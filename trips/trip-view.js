@@ -304,7 +304,18 @@
   // כל מקום בטיול = קישור קטן ושקט לגוגל מפס עם סיכה וכיתוב "Google Maps" (אורן 19.11.2026).
   // x.g = קישור מוכן, x.q = מה לחפש בגוגל מפס. בלי אף אחד מהם = בלי קישור.
   function gq(x) { if (!x) return ""; var g = x.g ? url(x.g) : ""; return g || (x.q ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(x.q) : ""); }
-  function gml(x, cls) { var u = gq(x); return u ? '<a class="tp-gl' + (cls ? " " + cls : "") + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + GMAPS + '<span dir="ltr">Google Maps</span></a>' : ""; }
+  // Apple Maps + Waze (Oren 9.12.2026, all trips): destination text from x.q, else from the Google link (query= / destination=)
+  var APM = '<svg class="tp-am" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#34c759"/><path d="M6 17.5 17.8 6.4l-3.6 12-2.2-4.9z" fill="#fff"/></svg>';
+  var WZM = '<svg class="tp-am" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="12" fill="#33ccff"/><circle cx="9" cy="11" r="1.2" fill="#123"/><circle cx="15" cy="11" r="1.2" fill="#123"/><path d="M8.5 14.5c1.9 1.6 5.1 1.6 7 0" fill="none" stroke="#123" stroke-width="1.4" stroke-linecap="round"/></svg>';
+  function dest(x) { if (!x) return ""; if (x.q) return x.q; var g = x.g ? url(x.g) : ""; if (!g) return ""; try { var u = new URL(g); return u.searchParams.get("destination") || u.searchParams.get("query") || ""; } catch (e) { return ""; } }
+  function carMode(x) { return !!(x && (x.mode === "car" || x.drive === true || /ברכב|נסיעה ברכב|רכב שכור|מונית|taxi|uber/i.test((x.h || "") + " " + (x.s || "")))); }
+  function aplUrl(x, nav) { var q = dest(x); if (!q) return ""; return nav ? "https://maps.apple.com/?daddr=" + encodeURIComponent(q) + "&dirflg=" + (carMode(x) ? "d" : "w") : "https://maps.apple.com/?q=" + encodeURIComponent(q); }
+  function wazeUrl(x) { var q = dest(x); return q ? "https://waze.com/ul?q=" + encodeURIComponent(q) + "&navigate=yes" : ""; }
+  function gml(x, cls) {
+    var u = gq(x), a = aplUrl(x, false); if (!u) return "";
+    return '<span class="tp-mlk"><a class="tp-gl' + (cls ? " " + cls : "") + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + GMAPS + '<span dir="ltr">Google Maps</span></a>' +
+      (a ? '<a class="tp-gl' + (cls ? " " + cls : "") + '" href="' + esc(a) + '" target="_blank" rel="noopener">' + APM + '<span dir="ltr">Apple Maps</span></a>' : "") + "</span>";
+  }
   function img(base, k) { return k ? (/^(data:|https?:)/.test(k) ? k : base + k + (/\.(png|webp|svg|jpg)$/.test(k) ? "" : ".webp")) : ""; }
   // brand logo next to a name (Oren 19.11.2026): hotel, airline, chain. k = "logo-citizenm.png"
   function logo(base, k) { return k ? '<img class="tp-logo" src="' + esc(img(base, k)) + '" alt="" loading="lazy">' : ""; }
@@ -477,7 +488,13 @@
       var dd = days.filter(function (d) { return d.d === ph.today; })[0], hm = nowHM(t.tz);
       var ns = nextStop(days, ph.today, hm), nx = ns && ns.it;
       var strip = '<div class="tp-now"><span class="ic">' + em(nx ? nx.e || "⭐" : "🌙") + "</span><div><b>" + esc(nx ? "התחנה הבאה: " + (nx.t ? (ns.later ? dowOf(ns.d.d) + " " : "") + nx.t + " · " : "") + nx.h : (dd ? dd.title : "יום בטיול")) + "</b><span>" + esc(nx ? nx.s || "" : "תהנו מהערב") + "</span></div></div>";
-      var nav = nx && gq(nx) ? '<a class="tp-nav" href="' + esc(gq(nx)) + '" target="_blank" rel="noopener">' + GMAPS + '<span>ניווט ב-<bdi dir="ltr">Google Maps</bdi></span></a>' : "";
+      // split nav row (Oren 9.12.2026): walking = Google (the place: photos, reviews, hours) | Apple (walking nav, better with the watch); driving = Google | Apple | Waze (both straight to navigation)
+      var nav = "";
+      if (nx && (gq(nx) || dest(nx))) {
+        var car = carMode(nx), gB = gq(nx), aB = aplUrl(nx, true), wB = car ? wazeUrl(nx) : "";
+        var bt = function (h, ic2, a, b) { return h ? '<a class="tp-nb" href="' + esc(h) + '" target="_blank" rel="noopener">' + ic2 + "<b>" + a + "</b><small>" + b + "</small></a>" : ""; };
+        nav = '<div class="tp-nav3 n' + [gB, aB, wB].filter(Boolean).length + '">' + bt(gB, GMAPS, "Google", "המקום, תמונות, שעות") + bt(aB, APM, "Apple", car ? "ניווט ברכב" : "ניווט ברגל") + bt(wB, WZM, "Waze", "ניווט ברכב") + "</div>";
+      }
       var tb = nx && nx.tips ? '<details class="tp-tipd" open><summary>טיפים לתחנה</summary><div class="tb">' + tipsHtml(nx.tips) + "</div></details>" : "";
       nowBox = nav || tb ? '<div class="tp-nsw">' + strip + '<div class="tp-nsb">' + nav + tb + "</div></div>" : strip;
     } else if (ph.k === "pre" && t.next_up) {
