@@ -193,6 +193,7 @@
 
   // אייקונים נקיים בקו אחד (Lucide, ISC) במקום אימוג׳ים, בצבע הטקסט (אורן 19.11.2026).
   var ICP = {
+    local: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.8 5.4a2 2 0 0 1-1.28 1.28l-5.4 1.8 1.8-5.4a2 2 0 0 1 1.28-1.28z"/>',
     sos: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24M14.83 9.17l4.24-4.24M14.83 14.83l4.24 4.24M9.17 14.83l-4.24 4.24"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
@@ -260,6 +261,89 @@
     return '<section class="tp-sec"><details class="tp-sx" data-k="' + esc(k) + '"' + (open ? " open" : "") + '><summary class="tp-sh">' + ic(k, "e") + '<span class="tp-sht"><h2>' + title + "</h2>" + (sub || "") + "</span>" + (small ? "<small>" + small + "</small>" : "") + chev() + '</summary><div class="tp-sxb">' + body + "</div></details></section>";
   }
   function chev() { return '<span class="tp-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; }
+
+  // ---- 🧭 "להסתדר כמו המקומיים" (Oren 11.12.2026, EVERY trip abroad; prominent, right after the places list) ----
+  // One tidy place per country: how far to trust Google Maps (traffic light), how locals move, which apps they really use (public transport, taxi,
+  // parking, food delivery, weather, navigation, scooters/bikes) with pros/cons + store/region notes, money, local must-know rules and a prep checklist.
+  // Country from t.flag (same as SOS). New country = add an entry to LOCAL (research with sources; unverified facts get v:0 = "לאמת"). t.local {..} on the trip overrides fields.
+  // lvl: g = green (rely on it), o = orange (rely with care), r = red (do not rely).
+  var LOCAL = {
+    IT: { cn: "איטליה", at: "11.12.2026",
+      gm: { lvl: "o", sum: "אפשר להסתמך על המפה, לא על התחבורה הציבורית ושעות הפתיחה", rows: [
+        ["g", "ניווט ברגל וברכב", "מדויק. בערים העתיקות ברגל זה כמעט תמיד הכי מהיר."],
+        ["o", "רכבות בין ערים (Trenitalia, Italo)", "הלוחות בדרך כלל נכונים, אבל רציף, איחורים ושביתות רק מהאפליקציה של החברה או מהלוח בתחנה."],
+        ["o", "אוטובוסים בעיר (ברומא)", "זמני ההגעה בזמן אמת לא תמיד נכונים: אוטובוסים מאחרים, נעלמים ומגיעים ביחד. מטרו וחשמלית אמינים יותר."],
+        ["o", "שעות פתיחה", "אצל עסקים קטנים, בחגים, בימי ראשון ואחרי הצהריים גוגל יכול להראות פתוח כשסגור. לבדוק באתר או בטלפון, ובמסעדות להזמין מראש.", 0],
+        ["r", "אזורי ZTL (כניסה מוגבלת לרכב)", "גוגל לא מזהיר בצורה אמינה. מי שנוסע ונכנס מקבל קנס אחרי שבועות. בטיול בלי רכב זה לא משנה."]] },
+      move: "ברומא ובפירנצה מרכז העיר קומפקטי: רוב המקומיים והתיירים הולכים ברגל. לטווח ארוך יותר מטרו וחשמלית ברומא, חשמלית ואוטובוס בפירנצה. מונית לשדה ולערב מאוחר (מפיומיצ'ינו לרומא: מונית בתעריף קבוע, כ-55 €, או לאונרדו אקספרס, 32 דק׳). בין הערים רכבת מהירה. קורקינטים ואופניים להשכרה קיימים אבל לא הדרך המרכזית, ורחובות האבן לא נוחים להם.",
+      cats: [
+        { h: "תחבורה ציבורית", i: "train", apps: [
+          { n: "Moovit", u: "https://moovit.com/", pick: 1, pro: "בעברית. מאז ספטמבר 2025 אפשר לקנות ולאמת כרטיס ATAC (רומא) בתוך האפליקציה, ויש בה זמן אמת.", con: "הכרטיסים בתוכה הם רק של ATAC ברומא, לא של פירנצה." },
+          { n: "Citymapper", u: "https://citymapper.com/rome", pro: "מתכנן מסלול ברור לרומא, לפי נוסעים כאן הוא עובד טוב.", con: "מתכנן בלבד, בלי כרטיסים." },
+          { n: "Probus Rome (ATAC)", u: "https://apps.apple.com/us/app/id640500090", pro: "מיקום אוטובוסים על המפה. נמצא בחנות האמריקאית וגם בישראלית.", con: "רק רומא." },
+          { n: "תשלום בכרטיס אשראי (Tap&Go / Tip Tap)", pick: 1, pro: "ברומא מצמידים כרטיס או טלפון בכניסה לאוטובוס, חשמלית ומטרו, חלון של 100 דקות. בפירנצה Tip Tap באוטובוסי Autolinee Toscane, 90 דקות. בלי אפליקציה.", con: "לכל נוסע כרטיס משלו, ואותו כרטיס לכל ההצמדות בנסיעה. הצמדה בחשמלית בפירנצה לא נבדקה.", v: 0, u: "https://www.at-bus.it/en/tiptap" },
+          { n: "Trenitalia ו-Italo", u: "https://www.trenitalia.com/", pro: "הכרטיסים בין הערים כבר שלנו. מכאן מקבלים רציף, עיכובים וביטולים.", con: "ביום שביתה עדיף להסתמך עליהן ולא על גוגל." }] },
+        { h: "מוניות", i: "car", apps: [
+          { n: "IT Taxi", u: "https://apps.apple.com/us/app/it-taxi/id527559443", pick: 1, pro: "האפליקציה הכי מוכרת למוניות רשמיות, 95 ערים. משלמים באפליקציה או לנהג.", con: "בחנות הישראלית לא נבדק, לבדוק לפני הטיסה." },
+          { n: "FreeNow", u: "https://free-now.com/", pro: "פועלת ברומא, תשלום מראש באפליקציה, מחיר סביר לפי נוסעים.", con: "יש תוספת עומס (surge)." },
+          { n: "Uber", u: "https://www.uber.com/", pro: "קיימת ברומא ועובדת עם מוניות צהובות.", con: "הרבה פחות נפוצה מאפליקציות המוניות, פחות נהגים וזמני המתנה ארוכים." }],
+          note: "במונית ברחוב לבדוק שהמונה על Tariffa 1 (תעריף 2 או 3 רק מחוץ לחומות או לשדה). מוקד המוניות העירוני ברומא: 060609." },
+        { h: "חניה ו-ZTL", i: "pin", intro: "רלוונטי רק אם שוכרים רכב. בטיול הזה לא.", apps: [
+          { n: "EasyPark", u: "https://easypark.com/en-it", pick: 1, pro: "נפוצה ביותר, 700+ ערים. מתחילים ומאריכים חניה מהטלפון.", con: "צריך להכניס מספר רכב." },
+          { n: "MyCicero", u: "https://www.mycicero.it/", pro: "אפליקציה מקומית שנפוצה בערים רבות.", con: "בעיקר באיטלקית.", v: 0 }],
+          note: "קו כחול = חניה בתשלום, לבן = חינם (נדיר במרכז), צהוב = שמור לתושבים." },
+        { h: "משלוחי אוכל", i: "food", apps: [
+          { n: "Glovo", u: "https://glovoapp.com/it/en/", pick: 1, pro: "ב-50+ ערים, גם מכולת ותרופות, קודי הנחה למצטרפים חדשים.", con: "" },
+          { n: "Just Eat", u: "https://www.justeat.it/", pro: "מבחר גדול של פיצה, סושי, המבורגר. משלמים גם במזומן.", con: "" },
+          { n: "Deliveroo", u: "https://deliveroo.it/", pro: "קצת יותר פרימיום, מעקב בזמן אמת.", con: "" }],
+          note: "Uber Eats פרשה מאיטליה ב-15.7.2023, אין טעם להוריד." },
+        { h: "מזג אוויר", i: "sun", apps: [
+          { n: "iLMeteo.it", u: "https://apps.apple.com/us/app/-/id338851554", pro: "הנפוצה אצל האיטלקים, פרוגנוזה מפורטת. בחנות האמריקאית, באיטלקית.", con: "מלאה פרסומות." },
+          { n: "3B Meteo", u: "https://apps.apple.com/app/3b-meteo-weather-forecasts/id346004125", pro: "גם נפוצה, באיטלקית.", con: "", v: 0 },
+          { n: "Apple Weather", pro: "מספיק לטיול. כאן אין אפליקציה אחת שכל המדינה עובדת מולה, אז אפשר להישאר איתה.", con: "פחות פירוט מקומי על גשם והתראות." }] },
+        { h: "ניווט ופקקים", i: "car", apps: [
+          { n: "Google Maps", pick: 1, pro: "ברגל ובנהיגה אמין. נשמור את רשימת המקומות שלנו בו.", con: "ראו את הרמזור למעלה על תחבורה ושעות." },
+          { n: "Waze", u: "https://www.waze.com/", pro: "מדווח פקקים ומצלמות, כדאי לנהיגה.", con: "לא מצאתי נתון על מספר המשתמשים באיטליה, לכן לא ידוע כמה הדיווחים עשירים.", v: 0 }] },
+        { h: "קורקינטים ואופניים", i: "bike", apps: [
+          { n: "Lime, Dott", pro: "קיימות בערים הגדולות להשכרה קצרה.", con: "מגבלות עירוניות משתנות ורחובות האבן לא נוחים. לא נבדקה זמינות בפירנצה ובחנות הישראלית.", v: 0 }] }],
+      money: [["מטבע", "יורו (€), כמו שאר גוש האירו."], ["כרטיס מול מזומן", "כרטיסים מתקבלים כמעט בכל מקום (חוק מ-2022), אבל מכשירי סליקה לפעמים נופלים, ו-Amex נדחה יותר. כדאי כמה עשרות יורו מזומן לבר קטן, שוק ומונית."], ["קופרטו וטיפ", "קופרטו (כ-2 € לאדם) הוא תשלום קבוע על השולחן, לא טיפ. טיפ לא נהוג חובה, ומוסיפים רק על שירות טוב במיוחד."], ["שעות אוכל", "צהריים סביב 13:00, ארוחת ערב רק מ-20:00 בערך. מסעדה טובה בערב כדאי להזמין."]],
+      rules: [["🎫", "מאמתים כרטיס נייר מיד במכונה הצהובה או הכתומה, גם בלי מבקר. קנס 54.90 € במקום (כרטיס דיגיטלי או כרטיס אשראי שהוצמד לא צריכים אימות נוסף)."], ["⛲", "טרווי: מ-2026 כניסה קרובה למזרקה בתשלום של 2 € בשעות היום (9:00-21:00), לקנות מראש באינטרנט. התצפית מלמעלה חופשית. אסור להיכנס למים."], ["🪜", "אסור לשבת על המדרגות הספרדיות. קנס עד כ-250 €."], ["🥪", "בפירנצה אסור לאכול ברחוב בכמה מקומות במרכז (Via de' Neri, Piazzale degli Uffizi, Piazza del Grano, Via della Ninna) בין 12:00 ל-15:00 ובין 18:00 ל-22:00."], ["🍷", "ברומא אסור לשתות מזכוכית ברחוב ובתחבורה אחרי 22:00."], ["⛪", "בכנסיות כתפיים וברכיים מכוסות, גם בחורף.", 0], ["🚰", "ברזי ה-Nasoni ברומא שותים מהם, בלי שהפה ייגע בברז."], ["👜", "גנבים ביד קלה: בטרמיני, במטרו ובאוטובוסים עמוסים. תיק סגור מקדימה.", 0]],
+      before: ["להוריד: Moovit, Trenitalia, Italo, IT Taxi, FreeNow, Glovo ו-iLMeteo.", "לבדוק בחנות של כל אחד (אורן אמריקאית, ליאור ישראלית) שהאפליקציות מופיעות. אם אפליקציה חסרה אצל אחד, השני מזמין.", "להירשם מראש עם הטלפון הישראלי (+972) ולוודא שקוד האימות מגיע. לא מצאתי שדורשים מספר איטלקי, אבל לא אימתתי בכל אפליקציה.", "להוסיף כרטיס אשראי ל-Apple Pay ולוודא שמצמידים בלי PIN. כרטיס נפרד לכל נוסע לתשלום בתחבורה.", "להוריד מפות אופליין של רומא ופירנצה ב-Google Maps ולהכניס את כרטיסי הרכבת ל-Wallet.", "להכניס לטלפון eSIM או חבילת גלישה לפני הטיסה."],
+      during: ["לפני כל רכבת לבדוק את אפליקציית Trenitalia או Italo ואת לוח השביתות הרשמי.", "להתקשר או לבדוק באתר לפני שנוסעים למקום קטן, ולהזמין מסעדה לערב.", "לאמת כרטיס נייר מיד, ולשמור אותו עד סוף הנסיעה.", "במונית: מונה על Tariffa 1, ולהעדיף הזמנה באפליקציה."],
+      src: [["Italyplanner: אוטובוסי רומא", "https://italyplanner.com/rome-bus-guide.html"], ["Moovit ו-ATAC", "https://moovit.com/press-releases/moovit-atac-ticketing-partnership-rome/"], ["Autolinee Toscane: תשלום מגע", "https://www.at-bus.it/en/faq/contactless"], ["Lonely Planet: כללים לתיירים", "https://www.lonelyplanet.com/articles/italy-tourist-rules"], ["NPR: אגרת טרווי", "https://www.npr.org/2026/02/03/g-s1-108471/trevi-fountain-fee-takes-effect"], ["Boundless Roads: אפליקציות מוניות", "https://www.boundlessroads.com/taxi-apps-in-italy/"]] }
+  };
+  var LT = { g: ["ירוק", "אפשר להסתמך"], o: ["כתום", "להסתמך בזהירות"], r: ["אדום", "לא להסתמך"] };
+  function ltDot(l) { return '<span class="tp-lt ' + l + '" aria-hidden="true"></span>'; }
+  function localApp(a) {
+    var lk = a.u && url(a.u) ? '<a class="tp-pill" href="' + esc(url(a.u)) + '" target="_blank" rel="noopener">פתיחה</a>' : "";
+    return '<div class="tp-app"><div class="h">' + esc(a.n) + (a.pick ? '<span class="pk">מומלצת</span>' : "") + (a.v === 0 ? '<span class="vv">לאמת</span>' : "") + "</div>" +
+      (a.pro ? '<div class="a pro"><b>＋</b> ' + esc(a.pro) + "</div>" : "") + (a.con ? '<div class="a con"><b>－</b> ' + esc(a.con) + "</div>" : "") + (lk ? '<div class="lk">' + lk + "</div>" : "") + "</div>";
+  }
+  function localSection(t, own) {
+    var c = "", fl = String(t.flag || "").match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
+    if (t.sos && t.sos.c) c = t.sos.c; else if (fl) c = String.fromCodePoint.apply(null, Array.from(fl[0]).map(function (ch) { return ch.codePointAt(0) - 0x1F1E6 + 65; }));
+    var D = LOCAL[c] || null, ov = t.local && typeof t.local === "object" ? t.local : null;
+    if (!D && !ov) return own ? sx("local", "להסתדר כמו המקומיים", "", '<div class="tp-sosnote">עוד לא נאסף מידע למדינה הזו. לפני הטיול צריך לחקור ולהוסיף ל-LOCAL ב-trip-view.js: רמזור ל-Google Maps, אפליקציות מקומיות, מזומן מול כרטיס וכללים מקומיים.</div>', false) : "";
+    D = Object.assign({}, D || {}, ov || {});
+    var gm = D.gm || null, lv = gm ? gm.lvl : "";
+    var sub = gm ? '<span class="tp-ltl">' + ltDot(lv) + "Google Maps: " + LT[lv][0] + "</span>" : "";
+    var B = "";
+    if (gm) {
+      B += '<div class="tp-ltc ' + lv + '"><div class="th">' + ltDot(lv) + "<b>Google Maps: " + LT[lv][0] + "</b><span>" + esc(LT[lv][1]) + "</span></div><p>" + esc(gm.sum || "") + "</p>" +
+        (gm.rows || []).map(function (r) { return '<div class="r">' + ltDot(r[0]) + "<div><b>" + esc(r[1]) + (r[3] === 0 ? '<span class="vv">לאמת</span>' : "") + "</b><span>" + esc(r[2]) + "</span></div></div>"; }).join("") + "</div>";
+    }
+    if (D.move) B += '<div class="tp-sosi"><div class="h">איך זזים בעיר</div><div class="a">' + esc(D.move) + "</div></div>";
+    (D.cats || []).forEach(function (g) {
+      B += sosGroup(g.h, (g.intro ? '<div class="tp-sosnote">' + esc(g.intro) + "</div>" : "") + (g.apps || []).map(localApp).join("") + (g.note ? '<div class="tp-sosnote">' + esc(g.note) + "</div>" : ""), false);
+    });
+    if (D.money) B += sosGroup("כסף: מטבע, כרטיס ומזומן", D.money.map(function (m) { return '<div class="tp-sosi"><div class="h">' + esc(m[0]) + '</div><div class="a">' + esc(m[1]) + "</div></div>"; }).join(""), false);
+    if (D.rules) B += sosGroup("מה כל המקומיים יודעים", D.rules.map(function (m) { return '<div class="tp-sosi"><div class="a">' + esc(m[0]) + " " + esc(m[1]) + (m[2] === 0 ? '<span class="vv">לאמת</span>' : "") + "</div></div>"; }).join(""), false);
+    var ck = function (arr) { return arr.map(function (x) { return '<li>' + esc(x) + "</li>"; }).join(""); };
+    if (D.before || D.during) B += sosGroup("הכנות: לפני הטיסה ובמהלך הטיול", (D.before ? '<div class="tp-sosi"><div class="h">לפני הטיסה</div><ul class="tp-ck">' + ck(D.before) + "</ul></div>" : "") + (D.during ? '<div class="tp-sosi"><div class="h">במהלך הטיול</div><ul class="tp-ck">' + ck(D.during) + "</ul></div>" : ""), false);
+    var sr = (D.src || []).filter(function (s) { return url(s[1]); });
+    B += '<div class="tp-sosnote small">נאסף ' + esc(D.at || "") + " מאתרים ציבוריים" + (sr.length ? ": " + sr.map(function (s) { return '<a href="' + esc(url(s[1])) + '" target="_blank" rel="noopener">' + esc(s[0]) + "</a>"; }).join(" · ") : "") + '. פרט שמסומן "לאמת" לא נבדק מול המקום. מידע על חנות האפליקציות (אמריקאית מול ישראלית) כדאי לבדוק בטלפון לפני הטיסה.</div>';
+    return sx("local", "להסתדר כמו המקומיים", esc(D.cn || ""), B, false, sub);
+  }
 
   // ---- 🆘 essential info & emergency centre (Oren 9.12.2026, EVERY trip abroad, always the last section) ----
   // Public facts only (numbers, addresses of embassy / Chabad / synagogues). Country from t.flag (flag emoji) or t.sos.c; city from hotels[].city (Hebrew).
@@ -896,14 +980,15 @@
     // ---- order by mode (Oren 21.11.2026): planning = anticipation (flights, hotel, the destination first); trip = what happens today first ----
     var REST = ["moves", "prep", "music", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
     SEC.sos = sosSection(t, own, base);
+    SEC.local = localSection(t, own);
     var ORD;
     if (dyn && J.started && !J.over) {
       // in the middle of the trip (Oren 7.12.2026, a general SQ rule for every trip): what matters now leads. The Google Maps list and the days lead
       // most of the vacation; a flight within 24h or a hotel about to start jumps to the top; flights already flown and past hotels are gone.
-      ORD = [].concat(J.flightSoon ? ["flights"] : [], J.hotelTop ? ["hotels"] : [], ["places", "days", "hotels", "flights"], REST);
-    } else if (dyn && J.over) ORD = ["days", "places", "hotels", "flights"].concat(REST);
-    else if (ph.k === "pre" || t.stage === "plan" || (dyn && !J.started)) ORD = ["flights", "hotels", "places", "prep", "music", "days", "moves", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
-    else ORD = ["days", "hotels", "places", "flights", "moves", "prep", "music", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
+      ORD = [].concat(J.flightSoon ? ["flights"] : [], J.hotelTop ? ["hotels"] : [], ["places", "local", "days", "hotels", "flights"], REST);
+    } else if (dyn && J.over) ORD = ["days", "places", "local", "hotels", "flights"].concat(REST);
+    else if (ph.k === "pre" || t.stage === "plan" || (dyn && !J.started)) ORD = ["flights", "hotels", "places", "local", "prep", "music", "days", "moves", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
+    else ORD = ["days", "hotels", "places", "local", "flights", "moves", "prep", "music", "photos", "map", "ops", "costs", "dest", "links", "gaps", "deck"];
     var seen = {}; ORD = ORD.filter(function (k) { return seen[k] ? 0 : (seen[k] = 1); });
     ORD.concat(["notesLow", "share", "wa", "sos"]).forEach(function (k) { if (SEC[k]) H.push(SEC[k]); });
     var sqf = /^Side Quests/i.test(t.foot || "");
