@@ -6,7 +6,7 @@
 <script src="nozoom.js?v=3"></script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2E3A87">
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.KN_BUILD="2.1";window.SQ_DASH=/[?&]w=1/.test(location.search)?"work_knowledge":"knowledge";</script>
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.KN_BUILD="2.2";window.SQ_DASH=/[?&]w=1/.test(location.search)?"work_knowledge":"knowledge";</script>
 <script src="sq-db.js?v=11"></script>
 <title>ידע ותחומי עניין</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,6 +88,11 @@ section{margin-bottom:22px}
 .acts a,.acts button{display:flex;align-items:center;justify-content:center;color:inherit;text-decoration:none;flex:1;border:0;background:none;padding:10px 4px;font-weight:800;font-size:14.5px;cursor:pointer;min-height:44px;white-space:nowrap}
 .acts>*+*{border-inline-start:1px solid var(--line)}
 .acts .on{background:var(--good-soft);color:var(--good)}
+.kkey .card{border:2px solid var(--hi);background:var(--hi-soft)}
+.key{list-style:none;margin:0;padding:0}
+.key li{position:relative;padding:8px 2px 8px 0;padding-inline-start:22px;font-size:16.5px;font-weight:700;line-height:1.45}
+.key li+li{border-top:1px solid var(--line)}
+.key li::before{content:"";position:absolute;inset-inline-start:4px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--hi)}
 .tldr{background:var(--hi-soft);border-radius:14px;padding:12px 14px;font-size:16.5px;font-weight:700;line-height:1.5;margin-bottom:14px}
 .tldr b{display:block;font-family:var(--f-display);font-size:13px;color:var(--hi);margin-bottom:2px}
 .ins{list-style:none;margin:0;padding:0}
@@ -249,7 +254,7 @@ function heroTicket(x){const tp=topicOf(x.topic),ch=chatOf(x);
   <h1>${esc(x.icon||"💡")} ${esc(x.title)}</h1>
   ${appCard(x)}${banner(x)}${deckCard(x)}
   <a class="kchat" href="${esc(ch||safe(meta.chat_url)||CHAT_FALLBACK)}" target="_blank" rel="noopener"><span class="ic">💬</span><span>${ch?"השיחה על הטיקט הזה":"פתיחת שיחה על הטיקט"}<small>${ch?"לשאול, להעמיק ולהוסיף מקורות":"עוד אין שיחה משלה, נפתח בצ׳אט הכללי"}</small></span></a>
-  <p class="sub">${esc(x.summary||"")}</p>
+  ${(x.key||[]).length?"":`<p class="sub">${esc(x.summary||"")}</p>`}
   ${srcs(x).map((s,i,a)=>{const u=safe(s.url),inner=`<span style="font-size:22px">${u?"🔗":"📚"}</span><span>${a.length>1?"מקור "+(i+1):"למקור"}${s.author?": "+esc(s.author):""}${s.handle?" "+esc(s.handle):""}<small>${esc([PLAT[plat(s)],s.date?fmtD(s.date):"",s.label].filter(Boolean).join(" · "))}</small></span>`;
     return u?`<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="src">${inner}</div>`;}).join("")}`;}
 
@@ -286,14 +291,19 @@ function renderList(){const T=all("ticket").filter(x=>(ui.topic==="all"||(x.topi
   return `<section data-role="primary"><div class="sh"><h2>🎫 טיקטי מידע</h2><small>${T.length}</small></div>${body}<button class="addrow" data-add>＋ מלינק</button></section>`;}
 
 // ---------- ticket ----------
-function tabIns(x){let h="";
-  if(x.tldr)h+=`<div class="tldr"><b>בשורה אחת</b>${(W?bx:esc)(x.tldr)}</div>`;
-  if((x.images||[]).length)h+=`<section><div class="sh"><h2>🖼️ תמונות</h2></div><div class="card">${x.images.filter(m=>safe(m.url)).map(m=>`<figure class="kimg"><a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="${esc(m.caption||"")}" loading="lazy"></a>${m.caption?`<figcaption>${esc(m.caption)}</figcaption>`:""}</figure>`).join("")}</div></section>`;
-  if((x.insights||[]).length)h+=`<section data-role="primary"><div class="sh"><h2>💡 תובנות</h2></div><div class="card"><ul class="ins">${x.insights.map((i,n)=>W&&i.text?`<li><details class="fx"><summary><h3><span class="n">${n+1}</span><span>${bx(i.h||"")}</span><span class="mo">הסבר</span></h3></summary><div class="det">${bx(i.text)}</div></details></li>`:`<li><h3><span class="n">${n+1}</span><span>${esc(i.h||"")}</span></h3>${i.text?`<p>${esc(i.text)}</p>`:""}</li>`).join("")}</ul></div></section>`;
-  if((x.actions||[]).length)h+=`<section><div class="sh"><h2>🛠️ מה אפשר לעשות עם זה</h2></div><div class="card"><ul class="todo">${x.actions.map(a=>`<li><span>${(W?bx:esc)(typeof a==="string"?a:a.text)}</span></li>`).join("")}</ul></div></section>`;
-  if((x.caveats||[]).length)h+=`<section><div class="sh"><h2>⚖️ לקחת בעירבון מוגבל</h2></div><div class="warnbox"><ul>${x.caveats.map(c=>`<li>${(W?bx:esc)(c)}</li>`).join("")}</ul></div></section>`;
-  if((x.glossary||[]).length)h+=`<section><div class="sh"><h2>📖 מונחים</h2></div><div class="card"><ul class="glos">${x.glossary.map(g=>`<li><b>${esc(g.term)}</b>${g.en?` <span class="muted" dir="ltr">(${esc(g.en)})</span>`:""}: ${esc(g.text)}</li>`).join("")}</ul></div></section>`;
-  if((x.links||[]).length)h+=`<section><div class="sh"><h2>🔗 עוד מקורות</h2></div><div class="card">${x.links.filter(l=>safe(l.url)).map(l=>`<div style="padding:4px 0"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>${l.note?` <span class="muted">· ${esc(l.note)}</span>`:""}</div>`).join("")}</div></section>`;
+// 2.2 (Oren 11.12.2026): "העיקר" bullets first (x.key[]), insights collapse to their headline, the rest is reference (closed)
+function keyBox(x){const K=(x.key||[]).filter(Boolean);
+  if(K.length)return `<section class="kkey" data-role="act"><div class="sh"><h2>📌 העיקר</h2></div><div class="card"><ul class="key">${K.map(k=>`<li>${bx(k)}</li>`).join("")}</ul></div></section>`;
+  return x.tldr?`<div class="tldr"><b>בשורה אחת</b>${bx(x.tldr)}</div>`:"";}
+function tabIns(x){let h="";const hasK=(x.key||[]).length;
+  if((x.actions||[]).length)h+=`<section data-role="act"><div class="sh"><h2>🛠️ מה עושים עם זה</h2></div><div class="card"><ul class="todo">${x.actions.map(a=>`<li><span>${bx(typeof a==="string"?a:a.text)}</span></li>`).join("")}</ul></div></section>`;
+  if((x.insights||[]).length)h+=`<section data-role="primary"><div class="sh"><h2>💡 תובנות</h2></div><div class="card"><ul class="ins">${x.insights.map((i,n)=>i.text?`<li><details class="fx"><summary><h3><span class="n">${n+1}</span><span>${bx(i.h||"")}</span><span class="mo">הסבר</span></h3></summary><div class="det">${bx(i.text)}</div></details></li>`:`<li><h3><span class="n">${n+1}</span><span>${bx(i.h||"")}</span></h3></li>`).join("")}</ul></div></section>`;
+  if((x.images||[]).length)h+=`<section data-role="ref"><div class="sh"><h2>🖼️ תמונות</h2></div><div class="card">${x.images.filter(m=>safe(m.url)).map(m=>`<figure class="kimg"><a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="${esc(m.caption||"")}" loading="lazy"></a>${m.caption?`<figcaption>${esc(m.caption)}</figcaption>`:""}</figure>`).join("")}</div></section>`;
+  if(hasK&&x.summary)h+=`<section data-role="ref"><div class="sh"><h2>📝 רקע</h2></div><div class="card"><p style="margin:0;line-height:1.6">${bx(x.summary)}</p></div></section>`;
+  if((x.caveats||[]).length)h+=`<section data-role="ref"><div class="sh"><h2>⚖️ לקחת בעירבון מוגבל</h2></div><div class="warnbox"><ul>${x.caveats.map(c=>`<li>${bx(c)}</li>`).join("")}</ul></div></section>`;
+  if((x.glossary||[]).length)h+=`<section data-role="ref"><div class="sh"><h2>📖 מונחים</h2></div><div class="card"><ul class="glos">${x.glossary.map(g=>`<li><b>${esc(g.term)}</b>${g.en?` <span class="muted" dir="ltr">(${esc(g.en)})</span>`:""}: ${esc(g.text)}</li>`).join("")}</ul></div></section>`;
+  const L=(x.links||[]).filter(l=>safe(l.url)&&!/^שיחה/.test(l.label||"")&&!(x.app&&l.url===x.app.url));
+  if(L.length)h+=`<section data-role="ref"><div class="sh"><h2>🔗 עוד מקורות</h2></div><div class="card">${L.map(l=>`<div style="padding:4px 0"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>${l.note?` <span class="muted">· ${esc(l.note)}</span>`:""}</div>`).join("")}</div></section>`;
   return h||`<div class="empty">${x.status==="new"?"⏳ בעבודה":"אין עדיין תובנות."}</div>`;}
 function tabText(x){const P=x.parts||[];if(!P.length)return `<div class="empty">${x.status==="new"?"הטקסט המלא בדרך.":"אין טקסט מלא."}</div>`;
   const L=ui.lang;
@@ -306,7 +316,7 @@ function renderTicket(id){const x={id,...(items[id]||{})};if(!x.title){$("app").
   const tab=TB.some(t=>t[0]===ui.tab)?ui.tab:"ins";
   $("bar").innerHTML=`<div class="seg">${TB.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${l}</button>`).join("")}</div>`;
   const acts=`<div class="acts"><button data-fav class="${x.fav?"on":""}">${x.fav?"⭐ מועדף":"☆ מועדף"}</button><button data-share>📤 לשתף</button></div>`;
-  $("app").innerHTML=acts+(tab==="text"?tabText(x):tab==="guide"?tabGuide(x):tabIns(x));}
+  $("app").innerHTML=(tab==="ins"?keyBox(x):"")+acts+(tab==="text"?tabText(x):tab==="guide"?tabGuide(x):tabIns(x));}
 function eurF(n){return "€"+(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
 function rowCost(r){return (+r.eur||0)*(+r.qty||1);}
 function tabGuide(x){/* 1.5: guide[{h, icon, intro, img{url,caption}, rows[{k,v,note,cost (1.7: actual paid),more (1.6),tag: must|have|nice, 1.8: id, eur, qty, shop (Italian store), url}], steps[], list[], text}]; 1.8: x.cart {rowId: "cart"|"no"} = Oren's cart / archive */
