@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>מדד חוסן OECD</title>
+<style>
+:root{color-scheme:dark light;--bg:#0c1117;--card:#141b24;--line:#243040;--tx:#eaf0f7;--mu:#8b98aa;--ac:#4fd1c5;--bar:rgba(79,209,197,.30);--barend:rgba(79,209,197,.06);--onbg:#eaf0f7;--ontx:#0c1117;--il:rgba(96,165,250,.55);--il2:rgba(96,165,250,.16);--ilo:#60a5fa;--code:#0e141c;--star:#ffd34d}
+@media(prefers-color-scheme:light){:root{--bg:#f4f7fb;--card:#ffffff;--line:#dde5ee;--tx:#1b2433;--mu:#5f6f84;--ac:#0e9f8e;--bar:rgba(20,184,166,.30);--barend:rgba(20,184,166,.06);--onbg:#1b2433;--ontx:#ffffff;--il:rgba(59,130,246,.45);--il2:rgba(59,130,246,.12);--ilo:#3b82f6;--code:#eef2f7;--star:#d99a00}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);overflow-x:hidden;font-family:system-ui,-apple-system,"Segoe UI",Heebo,Arial,sans-serif}
+.wrap{max-width:430px;margin:0 auto;padding:8px 8px calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:15px;margin:0 2px 5px;display:flex;justify-content:space-between;align-items:baseline}
+h1 small{font-size:10px;color:var(--mu);font-weight:400}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:2px;margin-bottom:5px}
+.seg button{font:inherit;font-size:11.5px;border:0;background:none;color:var(--mu);border-radius:7px;height:24px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--onbg);color:var(--ontx);font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.chip{font:inherit;font-size:10.5px;line-height:1.1;border:1px solid var(--line);background:var(--card);color:var(--mu);border-radius:7px;padding:0 3px;height:25px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;text-align:center;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--bar);color:var(--tx);border-color:var(--ac);font-weight:600}
+.fl{font-size:9px;line-height:1}
+.dt{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}
+.g{background:#34d399}.y{background:#fbbf24}.rd{background:#fb7185}.na{background:#8b98aa}
+.lg{font-size:9px;color:var(--mu);margin:3px 2px 0;line-height:1.4}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:5px 2px;font-size:10.5px;color:var(--mu)}
+.bar button{font:inherit;font-size:10.5px;background:none;border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:2px 7px;margin-inline-start:3px;cursor:pointer}
+#list{display:grid;grid-auto-flow:column;grid-template-rows:repeat(19,21px);grid-template-columns:1fr 1fr;column-gap:6px}
+.r{display:flex;align-items:center;gap:3px;height:21px;padding:0 4px;border-radius:5px;font-size:11.5px;cursor:pointer;min-width:0;background:linear-gradient(to left,var(--bar) var(--w),transparent var(--w))}
+.r.sel{outline:1px solid var(--ac)}
+.r.il{background:linear-gradient(to left,var(--il) var(--w),var(--il2) var(--w));outline:1.5px solid var(--ilo);font-weight:700}
+.r.il .n::after{content:" ★";color:var(--star)}
+.k{width:15px;text-align:center;color:var(--mu);font-size:10px;font-weight:600;flex:none}
+.f{font-size:13px;flex:none;line-height:1}
+.n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s{flex:none;font-variant-numeric:tabular-nums;font-weight:700;font-size:11px}
+#det{min-height:30px;margin:6px 2px 0;font-size:10.5px;color:var(--mu);line-height:1.4}
+#det b{color:var(--tx)}
+details{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 10px}
+summary{font-size:12px;font-weight:600;cursor:pointer;list-style:none}
+summary::after{content:" ▾";color:var(--mu)}
+.fx{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--tx);background:var(--code);border-radius:6px;padding:6px 8px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.t{font-size:10.5px;color:var(--mu);line-height:1.5;margin:4px 0}
+.t li{margin-bottom:6px}
+.t b{color:var(--tx)}
+ul.t{padding-inline-start:16px;margin:4px 0}
+.none{grid-row:1/-1;grid-column:1/-1;color:var(--mu);font-size:12px;padding:20px 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>מדד חוסן OECD <small id="cnt"></small></h1>
+<div class="seg" role="group" aria-label="מצב ערכים"><button id="m-pc" aria-pressed="true">לנפש</button><button id="m-nom" aria-pressed="false">נומינלי</button></div>
+<div class="chips" id="chips"></div>
+<div class="lg">🇮🇱 + נקודה = מיקום ישראל בפרמטר: <span class="dt g"></span> עליון (1-13) <span class="dt y"></span> אמצע (14-25) <span class="dt rd"></span> תחתון (26-38) <span class="dt na"></span> אין נתון</div>
+<div class="bar"><span id="act"></span><span><button id="all">הכל</button><button id="two">2 בלבד</button><button id="none">נקה</button></span></div>
+<div id="list"></div>
+<div id="det">הקש על מדינה כדי לראות את הערכים שלה.</div>
+
+<details><summary>נוסחת החישוב</summary>
+<div class="fx" id="fx"></div>
+<p class="t" id="ftxt"></p>
+</details>
+
+<details open><summary>מה כל פרמטר מודד, ומקורות</summary>
+<ul class="t" id="src"></ul>
+<ul class="t" id="cav"></ul></details>
+</div>
+<script>
+const RAW=[{"n": "ישראל", "f": "🇮🇱", "pop": 9.26, "tfr": 2.87, "gdp": 60.3, "life": 83.2, "gii": 52.2, "cpi": 62.0, "pisa": 465.7, "debt": 68.5, "gpi": 3.124, "gini": 34.0, "hom": 3.718, "rd": 6.34589, "res": null, "pat": 1448.0, "nob": 14.0, "uni": 42.0, "emp": 69.3, "edu": 50.62, "hap": 7.187}, {"n": "לוקסמבורג", "f": "🇱🇺", "pop": 0.67, "tfr": 1.25, "gdp": 147.3, "life": 83.2, "gii": 46.6, "cpi": 78.0, "pisa": null, "debt": 27.0, "gpi": null, "gini": 32.91, "hom": 1.531, "rd": 1.07045, "res": 5359.06637, "pat": 119.0, "nob": 2.0, "uni": 4.0, "emp": 69.5, "edu": 51.49, "hap": 7.063}, {"n": "אירלנד", "f": "🇮🇪", "pop": 5.2, "tfr": 1.47, "gdp": 131.6, "life": 83.01, "gii": 50.1, "cpi": 76.0, "pisa": 504.0, "debt": 32.9, "gpi": 1.371, "gini": 30.29, "hom": 0.704, "rd": 1.58829, "res": 5752.79698, "pat": 68.0, "nob": 11.0, "uni": 9.0, "emp": 74.7, "edu": 54.39, "hap": 6.928}, {"n": "שווייץ", "f": "🇨🇭", "pop": 8.87, "tfr": 1.29, "gdp": 114.8, "life": 84.41, "gii": 66.7, "cpi": 80.0, "pisa": 498.0, "debt": 39.4, "gpi": 1.363, "gini": 33.82, "hom": 0.504, "rd": 3.22178, "res": 6107.95842, "pat": 1191.0, "nob": 27.0, "uni": 9.0, "emp": 79.8, "edu": 44.7, "hap": 7.018}, {"n": "נורווגיה", "f": "🇳🇴", "pop": 5.52, "tfr": 1.45, "gdp": 94.6, "life": 83.16, "gii": 48.5, "cpi": 81.0, "pisa": 474.3, "debt": 45.0, "gpi": 1.688, "gini": 29.48, "hom": 0.699, "rd": 1.85142, "res": 7450.59492, "pat": 732.0, "nob": 14.0, "uni": 5.0, "emp": 77.0, "edu": 48.1, "hap": 7.242}, {"n": "איסלנד", "f": "🇮🇸", "pop": 0.39, "tfr": 1.56, "gdp": 98.3, "life": 82.81, "gii": 46.3, "cpi": 77.0, "pisa": 447.3, "debt": 56.1, "gpi": 1.161, "gini": 26.27, "hom": 2.034, "rd": 2.64005, "res": 5952.52033, "pat": 38.0, "nob": 3.0, "uni": 1.0, "emp": 86.2, "edu": 43.56, "hap": 7.54}, {"n": "ארצות הברית", "f": "🇺🇸", "pop": 343.48, "tfr": 1.63, "gdp": 90.0, "life": 78.89, "gii": 62.3, "cpi": 64.0, "pisa": 489.3, "debt": 123.9, "gpi": 2.535, "gini": 39.79, "hom": 5.763, "rd": 3.44716, "res": 4937.49441, "pat": 270295.0, "nob": 426.0, "uni": 1126.0, "emp": 71.9, "edu": 50.02, "hap": 6.816}, {"n": "דנמרק", "f": "🇩🇰", "pop": 5.95, "tfr": 1.47, "gdp": 77.0, "life": 82.25, "gii": 57.7, "cpi": 89.0, "pisa": 490.7, "debt": 27.5, "gpi": 1.504, "gini": 28.47, "hom": 0.836, "rd": 3.04841, "res": 8837.51688, "pat": 987.0, "nob": 14.0, "uni": 2.0, "emp": 77.1, "edu": 42.08, "hap": 7.539}, {"n": "אוסטרליה", "f": "🇦🇺", "pop": 26.45, "tfr": 1.48, "gdp": 65.1, "life": 83.05, "gii": 49.6, "cpi": 76.0, "pisa": 497.3, "debt": 51.0, "gpi": 1.602, "gini": 34.33, "hom": 0.943, "rd": 1.85783, "res": 4568.56658, "pat": 2542.0, "nob": 15.0, "uni": 12.0, "emp": 77.1, "edu": 51.5, "hap": 6.916}, {"n": "הולנד", "f": "🇳🇱", "pop": 18.09, "tfr": 1.43, "gdp": 73.7, "life": 81.97, "gii": 58.4, "cpi": 78.0, "pisa": 480.0, "debt": 43.3, "gpi": 1.566, "gini": 26.04, "hom": 0.658, "rd": 2.26719, "res": 6563.33599, "pat": 1781.0, "nob": 22.0, "uni": 15.0, "emp": 82.4, "edu": 44.66, "hap": 7.223}, {"n": "שוודיה", "f": "🇸🇪", "pop": 10.55, "tfr": 1.43, "gdp": 63.1, "life": 84.06, "gii": 63.2, "cpi": 80.0, "pisa": 487.7, "debt": 34.9, "gpi": 1.732, "gini": 30.08, "hom": 0.867, "rd": 3.59978, "res": 8910.73864, "pat": 1851.0, "nob": 34.0, "uni": 8.0, "emp": 77.4, "edu": 48.53, "hap": 7.255}, {"n": "אוסטריה", "f": "🇦🇹", "pop": 9.13, "tfr": 1.31, "gdp": 62.9, "life": 82.0, "gii": 50.2, "cpi": 69.0, "pisa": 486.0, "debt": 80.5, "gpi": 1.421, "gini": 30.7, "hom": 0.987, "rd": 3.25517, "res": 6633.64894, "pat": 1676.0, "nob": 25.0, "uni": 2.0, "emp": 75.0, "edu": 35.55, "hap": 6.845}, {"n": "בלגיה", "f": "🇧🇪", "pop": 11.71, "tfr": 1.44, "gdp": 60.8, "life": 82.3, "gii": 48.5, "cpi": 69.0, "pisa": 486.3, "debt": 106.3, "gpi": 1.608, "gini": 26.7, "hom": 1.08, "rd": 3.27235, "res": 5990.12849, "pat": 647.0, "nob": 12.0, "uni": 7.0, "emp": 67.4, "edu": 45.77, "hap": 6.926}, {"n": "גרמניה", "f": "🇩🇪", "pop": 84.55, "tfr": 1.36, "gdp": 60.5, "life": 80.79, "gii": 56.8, "cpi": 77.0, "pisa": 482.3, "debt": 62.9, "gpi": 1.657, "gini": 30.64, "hom": 0.921, "rd": 3.1539, "res": 5926.07432, "pat": 40085.0, "nob": 116.0, "uni": 47.0, "emp": 77.1, "edu": 32.52, "hap": 6.882}, {"n": "פינלנד", "f": "🇫🇮", "pop": 5.6, "tfr": 1.25, "gdp": 56.1, "life": 82.34, "gii": 57.9, "cpi": 88.0, "pisa": 495.0, "debt": 89.3, "gpi": 1.478, "gini": 28.71, "hom": 0.928, "rd": 3.0938, "res": 8314.89822, "pat": 1770.0, "nob": 5.0, "uni": 5.0, "emp": 72.3, "edu": 42.64, "hap": 7.764}, {"n": "קנדה", "f": "🇨🇦", "pop": 39.3, "tfr": 1.25, "gdp": 55.7, "life": 82.11, "gii": 51.1, "cpi": 75.0, "pisa": 506.3, "debt": 113.5, "gpi": 1.525, "gini": 28.8, "hom": 1.983, "rd": 1.7908, "res": 5624.26883, "pat": 4304.0, "nob": 30.0, "uni": 30.0, "emp": 74.7, "edu": 62.74, "hap": 6.741}, {"n": "בריטניה", "f": "🇬🇧", "pop": 68.68, "tfr": 1.55, "gdp": 57.6, "life": 81.39, "gii": 59.6, "cpi": 70.0, "pisa": 494.3, "debt": 102.3, "gpi": 1.73, "gini": 34.24, "hom": 0.93, "rd": 2.67614, "res": 4472.69458, "pat": 11105.0, "nob": 143.0, "uni": 94.0, "emp": 74.5, "edu": 51.32, "hap": 6.694}, {"n": "ניו זילנד", "f": "🇳🇿", "pop": 5.17, "tfr": 1.57, "gdp": 49.6, "life": 82.01, "gii": 46.4, "cpi": 81.0, "pisa": 494.7, "debt": 54.7, "gpi": 1.343, "gini": 32.0, "hom": 1.461, "rd": 1.54848, "res": 5435.46099, "pat": 278.0, "nob": 3.0, "uni": 0.0, "emp": 78.6, "edu": 39.84, "hap": 6.995}, {"n": "צרפת", "f": "🇫🇷", "pop": 66.44, "tfr": 1.61, "gdp": 49.0, "life": 82.98, "gii": 54.0, "cpi": 66.0, "pisa": 478.3, "debt": 116.0, "gpi": 2.083, "gini": 31.63, "hom": 1.325, "rd": 2.17832, "res": 5368.63555, "pat": 12751.0, "nob": 78.0, "uni": 31.0, "emp": 69.6, "edu": 41.64, "hap": 6.586}, {"n": "מקסיקו", "f": "🇲🇽", "pop": 129.74, "tfr": 1.89, "gdp": 13.9, "life": 75.26, "gii": 30.6, "cpi": 27.0, "pisa": 406.7, "debt": 61.8, "gpi": 2.65, "gini": 44.01, "hom": 25.638, "rd": 0.25372, "res": 438.24497, "pat": 1172.0, "nob": 3.0, "uni": 10.0, "emp": 63.1, "edu": 20.64, "hap": 6.972}, {"n": "סלובניה", "f": "🇸🇮", "pop": 2.12, "tfr": 1.52, "gdp": 37.4, "life": 82.29, "gii": 41.1, "cpi": 58.0, "pisa": 484.7, "debt": 65.9, "gpi": 1.369, "gini": 24.28, "hom": 0.708, "rd": 2.13385, "res": 5616.34857, "pat": 154.0, "nob": 0.0, "uni": 0.0, "emp": 73.4, "edu": 40.11, "hap": 6.868}, {"n": "צ'כיה", "f": "🇨🇿", "pop": 10.81, "tfr": 1.36, "gdp": 35.9, "life": 79.98, "gii": 42.8, "cpi": 59.0, "pisa": 491.3, "debt": 44.6, "gpi": 1.517, "gini": 26.24, "hom": 0.615, "rd": 1.83369, "res": 4504.58395, "pat": 463.0, "nob": 6.0, "uni": 3.0, "emp": 76.0, "edu": 26.67, "hap": 6.821}, {"n": "דרום קוריאה", "f": "🇰🇷", "pop": 51.75, "tfr": 0.75, "gdp": 36.2, "life": 83.63, "gii": 61.4, "cpi": 63.0, "pisa": 523.3, "debt": 52.3, "gpi": 1.839, "gini": 33.1, "hom": 0.489, "rd": 4.94352, "res": 9471.82543, "pat": 195786.0, "nob": 3.0, "uni": 33.0, "emp": 69.9, "edu": 52.8, "hap": 6.04}, {"n": "יפן", "f": "🇯🇵", "pop": 124.37, "tfr": 1.15, "gdp": 36.0, "life": 84.04, "gii": 54.1, "cpi": 71.0, "pisa": 533.0, "debt": 206.5, "gpi": 1.489, "gini": 33.4, "hom": 0.229, "rd": 3.44125, "res": 5608.63075, "pat": 237169.0, "nob": 34.0, "uni": 11.0, "emp": 79.3, "edu": null, "hap": 6.13}, {"n": "אסטוניה", "f": "🇪🇪", "pop": 1.37, "tfr": 1.18, "gdp": 34.4, "life": 79.3, "gii": 50.4, "cpi": 76.0, "pisa": 515.7, "debt": 24.2, "gpi": 1.623, "gini": 31.95, "hom": 1.764, "rd": 1.83878, "res": 4800.4412, "pat": 27.0, "nob": 0.0, "uni": 4.0, "emp": 76.7, "edu": 42.1, "hap": 6.41}, {"n": "איטליה", "f": "🇮🇹", "pop": 59.5, "tfr": 1.18, "gdp": 43.3, "life": 83.95, "gii": 46.2, "cpi": 53.0, "pisa": 476.7, "debt": 137.1, "gpi": 1.712, "gini": 34.92, "hom": 0.566, "rd": 1.37935, "res": 2855.12509, "pat": 9120.0, "nob": 21.0, "uni": 2.0, "emp": 62.5, "edu": 20.32, "hap": 6.574}, {"n": "ספרד", "f": "🇪🇸", "pop": 47.91, "tfr": 1.1, "gdp": 38.6, "life": 83.89, "gii": 45.4, "cpi": 55.0, "pisa": 477.3, "debt": 100.4, "gpi": 1.654, "gini": 33.99, "hom": 0.728, "rd": 1.49362, "res": 3653.80306, "pat": 1160.0, "nob": 8.0, "uni": 4.0, "emp": 67.4, "edu": 41.11, "hap": 6.54}, {"n": "ליטא", "f": "🇱🇹", "pop": 2.85, "tfr": 1.11, "gdp": 33.0, "life": 77.2, "gii": 43.2, "cpi": 65.0, "pisa": 477.0, "debt": 39.8, "gpi": 1.62, "gini": 36.68, "hom": 2.658, "rd": 1.04977, "res": 3703.86273, "pat": 58.0, "nob": 3.0, "uni": 5.0, "emp": 75.1, "edu": 46.53, "hap": 6.704}, {"n": "פורטוגל", "f": "🇵🇹", "pop": 10.43, "tfr": 1.41, "gdp": 32.1, "life": 82.38, "gii": 44.5, "cpi": 56.0, "pisa": 477.7, "debt": 89.9, "gpi": 1.427, "gini": 34.59, "hom": 0.709, "rd": 1.69491, "res": 5983.27041, "pat": 743.0, "nob": 2.0, "uni": 8.0, "emp": 74.5, "edu": 31.48, "hap": 6.029}, {"n": "סלובקיה", "f": "🇸🇰", "pop": 5.52, "tfr": 1.46, "gdp": 28.5, "life": 78.37, "gii": 36.5, "cpi": 48.0, "pisa": 457.7, "debt": 61.6, "gpi": 1.661, "gini": 24.12, "hom": 1.071, "rd": 1.03359, "res": 3506.62001, "pat": 167.0, "nob": 0.0, "uni": 0.0, "emp": 72.2, "edu": 29.22, "hap": 6.255}, {"n": "הונגריה", "f": "🇭🇺", "pop": 9.69, "tfr": 1.41, "gdp": 25.9, "life": 76.72, "gii": 40.7, "cpi": 40.0, "pisa": 477.3, "debt": 75.2, "gpi": 1.538, "gini": 29.32, "hom": 0.703, "rd": 1.37748, "res": 4567.0829, "pat": 480.0, "nob": 16.0, "uni": 1.0, "emp": 75.4, "edu": 29.41, "hap": 5.937}, {"n": "טורקיה", "f": "🇹🇷", "pop": 87.27, "tfr": 1.48, "gdp": 18.6, "life": 77.42, "gii": 37.5, "cpi": 31.0, "pisa": 461.7, "debt": 23.5, "gpi": 2.605, "gini": 42.6, "hom": 2.412, "rd": 1.42224, "res": 2644.6573, "pat": 10004.0, "nob": 3.0, "uni": 5.0, "emp": 55.2, "edu": 25.0, "hap": 5.3}, {"n": "לטביה", "f": "🇱🇻", "pop": 1.88, "tfr": 1.24, "gdp": 26.3, "life": 76.43, "gii": 38.3, "cpi": 60.0, "pisa": 484.0, "debt": 46.9, "gpi": 1.589, "gini": 34.56, "hom": 2.778, "rd": 0.8236, "res": 2190.86637, "pat": 84.0, "nob": 1.0, "uni": 1.0, "emp": 72.7, "edu": 39.47, "hap": 6.365}, {"n": "פולין", "f": "🇵🇱", "pop": 38.76, "tfr": 1.14, "gdp": 28.4, "life": 78.41, "gii": 39.5, "cpi": 52.0, "pisa": 492.3, "debt": 58.8, "gpi": 1.615, "gini": 28.56, "hom": 0.677, "rd": 1.55525, "res": 3675.06022, "pat": 3363.0, "nob": 19.0, "uni": 1.0, "emp": 73.3, "edu": 33.92, "hap": 6.768}, {"n": "יוון", "f": "🇬🇷", "pop": 10.24, "tfr": 1.24, "gdp": 26.9, "life": 81.84, "gii": 38.2, "cpi": 50.0, "pisa": 436.3, "debt": 145.7, "gpi": 1.828, "gini": 33.25, "hom": 0.846, "rd": 1.4943, "res": 5283.3671, "pat": 366.0, "nob": 2.0, "uni": 1.0, "emp": 65.6, "edu": 35.1, "hap": 5.697}, {"n": "קוסטה ריקה", "f": "🇨🇷", "pop": 5.11, "tfr": 1.32, "gdp": 20.0, "life": 81.0, "gii": 29.8, "cpi": 56.0, "pisa": 403.7, "debt": 60.4, "gpi": 1.86, "gini": 47.15, "hom": 17.115, "rd": 0.33738, "res": 507.75814, "pat": 15.0, "nob": 1.0, "uni": 0.0, "emp": 61.0, "edu": 25.34, "hap": 7.439}, {"n": "צ'ילה", "f": "🇨🇱", "pop": 19.66, "tfr": 1.14, "gdp": 18.0, "life": 81.36, "gii": 33.8, "cpi": 63.0, "pisa": 434.7, "debt": 41.8, "gpi": 1.826, "gini": 44.5, "hom": 6.107, "rd": 0.39205, "res": 707.0557, "pat": 390.0, "nob": 2.0, "uni": 2.0, "emp": 64.2, "edu": 31.44, "hap": 6.302}, {"n": "קולומביה", "f": "🇨🇴", "pop": 52.32, "tfr": 1.63, "gdp": 8.6, "life": 77.91, "gii": 28.6, "cpi": 37.0, "pisa": 401.0, "debt": 59.9, "gpi": 2.735, "gini": 52.9, "hom": 24.354, "rd": 0.2894, "res": 90.24729, "pat": 270.0, "nob": 2.0, "uni": 1.0, "emp": 64.4, "edu": 28.27, "hap": 6.04}];
+const SW="גבוה עדיף";
+const P=[
+{id:"gdp",s:"תמ״ג",up:1,sw:1,u:["K$","מיליארד $"],d:[1,0],pc:r=>r.gdp,nom:r=>r.gdp*r.pop,
+ m:"סך התוצר חלקי מספר התושבים, בדולרים נוכחיים: עושר ורמת חיים ממוצעת. נומינלי: סך התוצר במיליארדי דולרים (תמ״ג לנפש כפול אוכלוסייה).",
+ src:"World Bank, GDP per capita (current US$), נתוני 2025. ציטוט: עמודה \"World Bank (2025)\" בטבלת Wikipedia: List of countries by GDP (nominal) per capita."},
+{id:"tfr",s:"פריון",up:1,u:[""],d:[2],pc:r=>r.tfr,
+ m:"ממוצע הילדים שאישה צפויה ללדת בחייה. מתחת ל-2.1 האוכלוסייה מתכווצת בלי הגירה.",
+ src:"World Bank, Total fertility rate (births per woman), 2024. ציטוט: \"2024 list by the World Bank\", עמודה \"Total fertility rate in 2024 (births/woman)\", Wikipedia: List of countries by total fertility rate."},
+{id:"life",s:"תוחלת חיים",up:1,u:[""],d:[1],pc:r=>r.life,
+ m:"שנות חיים צפויות מלידה: בריאות, תזונה ושירותי רפואה.",
+ src:"World Bank Group estimates, 2024 (Wikipedia: List of countries by life expectancy)."},
+{id:"gii",s:"חדשנות",up:1,u:[""],d:[1],pc:r=>r.gii,
+ m:"ציון מרוכב (0 עד 100) של WIPO שמשקלל כ-80 מדדי משנה בשתי קבוצות. תשומות: מוסדות, הון אנושי ומחקר, תשתיות, תחכום השוק והעסקים. תוצרים: ידע וטכנולוגיה, תוצרי יצירה. לכן הוא לא מודד רק כמה המצאות יש, אלא את כל המערכת, ומדינה עם סטארטאפים חזקים יכולה לצאת נמוכה יותר מכלכלה גדולה ועשירה.",
+ src:"WIPO Global Innovation Index, מהדורת 2026 (Wikipedia: Global Innovation Index)."},
+{id:"pisa",s:"חינוך",up:1,u:[""],d:[0],pc:r=>r.pisa,
+ m:"ממוצע ציוני בני 15 במתמטיקה, קריאה ומדעים ב-PISA 2022.",
+ src:"OECD PISA 2022, ממוצע שלושת התחומים (Wikipedia: Programme for International Student Assessment)."},
+{id:"edu",s:"תואר אקדמי",up:1,u:["%"],d:[1],pc:r=>r.edu,
+ m:"אחוז בני 25 עד 64 עם השכלה גבוהה (תואר). לא מציג כמה זכאים, אלא כמה בפועל סיימו.",
+ src:"OECD, \"Educational attainment amongst OECD countries (Age 25-64)\", עמודה \"Tertiary (%)\" (Wikipedia: List of countries by tertiary education attainment). השנה לא מצוינת בטבלה, ליפן אין ערך."},
+{id:"cpi",s:"שחיתות נמוכה",up:1,u:[""],d:[0],pc:r=>r.cpi,
+ m:"תפיסת השחיתות במגזר הציבורי לפי מומחים ואנשי עסקים, 0 עד 100. גבוה = פחות שחיתות.",
+ src:"Transparency International, Corruption Perceptions Index 2025 (Wikipedia: Corruption Perceptions Index)."},
+{id:"debt",cl:1,s:"חוב נמוך",up:0,u:["%"],d:[1],pc:r=>r.debt,
+ m:"חוב ברוטו של הממשלה באחוזים מהתוצר. נמוך עדיף.",
+ src:"IMF World Economic Outlook, אפריל 2026, נתוני 2025 (Wikipedia: List of countries by public debt)."},
+{id:"gini",s:"שוויון",up:0,u:[""],d:[1],pc:r=>r.gini,
+ m:"מדד Gini: אי-שוויון בהכנסה הפנויה, 0 (שוויון מלא) עד 100. נמוך = שוויוני יותר.",
+ src:"OECD, Gini של הכנסה פנויה, שנים 2018 עד 2022 לפי מדינה (Wikipedia: List of countries by income equality)."},
+{id:"gpi",s:"שלום",up:0,u:[""],d:[2],pc:r=>r.gpi,
+ m:"Global Peace Index: סכסוך, צבא, ביטחון פנים ופשיעה. נמוך = שליו יותר.",
+ src:"Institute for Economics & Peace, Global Peace Index 2026 (Wikipedia: Global Peace Index). ללוקסמבורג אין ערך."},
+{id:"hom",cl:1,s:"בטיחות",up:0,u:[""],d:[1],pc:r=>r.hom,
+ m:"רציחות מכוונות ל-100 אלף תושבים. נמוך עדיף.",
+ src:"UNODC, 2022 עד 2024 (Wikipedia: List of countries by intentional homicide rate)."},
+{id:"rd",s:"מו״פ",up:1,sw:1,u:["% מהתוצר","מיליארד $"],d:[2,1],pc:r=>r.rd,nom:r=>r.rd/100*r.gdp*r.pop,
+ m:"הוצאה על מחקר ופיתוח באחוזים מהתוצר (מצב \"לנפש\"), או בסך מיליארדי דולרים (נומינלי, מחושב מ-% מהתוצר כפול תוצר).",
+ src:"World Bank, \"Research and development expenditure (% of GDP)\", השנה האחרונה לכל מדינה (2020 עד 2024, ברובן 2023)."},
+{id:"res",s:"חוקרים",up:1,sw:1,u:["למיליון","אלפים"],d:[0,1],pc:r=>r.res,nom:r=>r.res*r.pop/1000,
+ m:"חוקרים במחקר ופיתוח למיליון תושבים (נומינלי: אלפי חוקרים, מחושב). הנתון בעייתי בהשוואה כי השנים משתנות.",
+ src:"World Bank, \"Researchers in R&D (per million people)\", 2010 עד 2024. לישראל אין ערך ב-World Bank."},
+{id:"pat",lg:1,s:"פטנטים",up:1,sw:1,u:["למיליון","בקשות"],d:[0,0],pc:r=>r.pat/r.pop,nom:r=>r.pat,
+ m:"בקשות פטנט שהגישו תושבי המדינה בשנה, למיליון תושבים או בסך הכל. מודד פעילות רישום, לא איכות הפטנט.",
+ src:"World Bank, \"Patent applications, residents\", 2024. לנפש: חלוקה באוכלוסיית UN 2023."},
+{id:"nob",lg:1,s:"נובל",up:1,sw:1,u:["למיליון","זוכים"],d:[1,0],pc:r=>r.nob/r.pop,nom:r=>r.nob,
+ m:"זוכי פרס נובל מצטבר היסטורי לפי מדינה (בכל הקטגוריות), למיליון תושבים או בסך הכל. מודד מצוינות מדעית לאורך זמן, לא את מצב היום.",
+ src:"Wikipedia: List of Nobel laureates by country, \"Number of Nobel laureates by country\" (ספירת זוכים בודדים, ללא תאריך בטבלה). לנפש: חלוקה באוכלוסיית UN 2023."},
+{id:"uni",lg:1,s:"יוניקורנים",up:1,sw:1,u:["למיליון","חברות"],d:[1,0],pc:r=>r.uni/r.pop,nom:r=>r.uni,
+ m:"סטארטאפים בשווי מעל מיליארד דולר לפי מדינה. מדד לכמות חברות-על שנוצרו (תחליף להון סיכון, שלא נמצא לו מקור פשוט). לנפש = למיליון תושבים.",
+ src:"CB Insights כפי שמצוטט ב-Wikipedia: List of unicorn startup companies, \"Table of the number of unicorn startups by country as of March, 2026\". לנפש: חלוקה באוכלוסיית UN 2023."},
+{id:"emp",s:"תעסוקה",up:1,u:["%"],d:[1],pc:r=>r.emp,
+ m:"אחוז המועסקים מבני 15 עד 64.",
+ src:"Wikipedia: List of countries by employment rate, \"Employment rate by country (ages 15–64)\". רוב הנתונים Q3 2025, חלקם 2024. לא כל השורות מתויגות OECD (טורקיה ILO)."},
+{id:"hap",s:"אושר",up:1,u:[""],d:[2],pc:r=>r.hap,
+ m:"World Happiness Report: הערכת חיים עצמית 0 עד 10, ממוצע 2023 עד 2025.",
+ src:"World Happiness Report 2026 (Wikipedia: World Happiness Report)."}
+];
+const POPSRC="אוכלוסייה (לחישוב לנפש ונומינלי): UN World Population Prospects 2024 Revision, 1.7.2023 (Wikipedia: List of countries by population (United Nations)).";
+let on=new Set(P.map(p=>p.id)),sel=-1,mode="pc";
+const IL=RAW.findIndex(r=>r.n==="ישראל");
+const $=id=>document.getElementById(id);
+const val=(p,r)=>{const v=(mode==="nom"&&p.sw)?p.nom(r):p.pc(r);return v==null||isNaN(v)?null:v};
+const uselog=p=>p.lg||(mode==="nom"&&p.sw);
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
+function prep(){P.forEach(p=>{
+ const v=RAW.map(r=>val(p,r)).filter(x=>x!=null).sort((a,b)=>a-b),n=v.length;
+ p.lgu=!!uselog(p);
+ let f=x=>x;
+ if(p.lgu){const m=med(v.filter(x=>x>0))||1;f=x=>Math.log(1+x/m)}
+ p.f=f;let lo=f(v[0]),hi=f(v[n-1]);if(p.cl)hi=f(v[Math.floor(.9*(n-1))]);
+ p.lo=lo;p.hi=hi;
+ const iv=val(p,RAW[IL]);
+ if(iv==null){p.ilr=null;p.col="na"}else{p.ilr=1+v.filter(x=>p.up?x>iv:x<iv).length;p.col=p.ilr<=13?"g":p.ilr<=25?"y":"rd"}
+})}
+function norm(p,x){if(x==null)return null;const t=(Math.min(Math.max(p.f(x),p.lo),p.hi)-p.lo)/(p.hi-p.lo)*100;return p.up?t:100-t}
+function calc(){const act=P.filter(p=>on.has(p.id));
+ return RAW.map((r,ix)=>{let s=0,w=0;act.forEach(p=>{const n=norm(p,val(p,r));if(n!=null){s+=n;w++}});return{ix,sc:w?s/w:null,r}}).filter(o=>o.sc!=null).sort((a,b)=>b.sc-a.sc)}
+const fmt=(p,v)=>{if(v==null)return"אין נתון";const i=mode==="nom"&&p.sw?1:0;const d=p.d[Math.min(i,p.d.length-1)];const u=p.u[Math.min(i,p.u.length-1)];return (d?v.toFixed(d):Math.round(v).toLocaleString("en"))+(u?(u[0]==="%"||u==="K$"?"":" ")+u:"")};
+function render(){
+ prep();
+ $("m-pc").setAttribute("aria-pressed",mode==="pc");$("m-nom").setAttribute("aria-pressed",mode==="nom");
+ const act=P.filter(p=>on.has(p.id)),res=calc();
+ $("chips").innerHTML=P.map(p=>`<button class="chip" data-id="${p.id}" aria-pressed="${on.has(p.id)}" title="${p.ilr?"ישראל: מקום "+p.ilr+" מתוך "+(RAW.filter(r=>val(p,r)!=null).length):"אין נתון לישראל"}">${p.s}<span class="fl">🇮🇱</span><span class="dt ${p.col}"></span></button>`).join("");
+ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const id=b.dataset.id;on.has(id)?on.delete(id):on.add(id);render()});
+ const ilp=res.findIndex(o=>o.ix===IL)+1;
+ $("act").textContent=act.length?`${act.length} פרמטרים · ${(100/act.length).toFixed(1).replace(".0","")}% כל אחד · 🇮🇱 מקום ${ilp||"-"}`:"לא נבחר פרמטר";
+ $("cnt").textContent=res.length+" מדינות · "+(mode==="pc"?"לנפש":"נומינלי");
+ const mx=Math.max(...res.map(o=>o.sc),1);
+ $("list").innerHTML=res.length?res.map((o,i)=>`<div class="r${o.ix===sel?" sel":""}${o.ix===IL?" il":""}" data-ix="${o.ix}" style="--w:${(o.sc).toFixed(0)}%"><span class="k">${i+1}</span><span class="f">${o.r.f}</span><span class="n">${o.r.n}</span><span class="s">${o.sc.toFixed(1)}</span></div>`).join(""):`<div class="none">בחר לפחות פרמטר אחד כדי לראות דירוג.</div>`;
+ document.querySelectorAll(".r").forEach(e=>e.onclick=()=>{sel=+e.dataset.ix;render()});
+ $("fx").textContent=act.length?"Score = ( "+act.map(p=>"n("+p.id+")").join(" + ")+" ) / "+act.length+"\nn(x) = (g(x) − min) / (max − min) · 100   (הפוך כשנמוך עדיף)\ng(x) = ln(1 + x/median) לפרמטרים מוטים: "+(act.filter(p=>p.lgu).map(p=>p.id).join(", ")||"אין")+"; אחרת g(x)=x\n\n"+act.map(p=>p.id+": "+(p.up?"גבוה עדיף":"נמוך עדיף")).join("\n"):"—";
+ $("ftxt").textContent="כל פרמטר מנורמל ל-0 עד 100 בין 38 המדינות. בפרמטרים שנקבעים לפי כמות (פטנטים, נובל, יוניקורנים, וכל פרמטר במצב נומינלי) עושים לוגריתם, כדי שארצות הברית או יפן לא ישטחו את כל השאר. ברצח ובחוב הערכים הגרועים נחתכים באחוזון 90. הציון הוא ממוצע משוקלל של הפרמטרים שנבחרו, משקל שווה. כשחסר ערך למדינה, הציון שלה מחושב מהפרמטרים הקיימים.";
+ $("src").innerHTML=P.map(p=>`<li><b>${p.s} ${p.col==="na"?"":""}</b> ${p.m}<br>מקור: ${p.src}</li>`).join("")+`<li>${POPSRC}</li>`;
+ $("cav").innerHTML=["הנתונים נקראו מדפי Wikipedia שמרכזים את המקורות הרשמיים, ומה-API של World Bank. השנים משתנות בין 2010 ל-2026, והמספרים צריכים אימות מול המקור לפני ציטוט.","חסרים ערכים: לוקסמבורג (PISA, GPI), ישראל (חוקרים), יפן (תואר אקדמי). המדינה מדורגת לפי הפרמטרים שיש לה.","נתוני הון סיכון לא נכללו: לא נמצא מקור פשוט ואמין לכל 38 המדינות. יוניקורנים משמשים כתחליף.","משקל שווה ובחירת הפרמטרים הם שיפוט, לא חוק טבע."].map(x=>`<li>${x}</li>`).join("");
+ detail();
+}
+function detail(){if(sel<0)return;const r=RAW[sel];$("det").innerHTML=`<b>${r.f} ${r.n}</b>: `+P.map(p=>{const t=fmt(p,val(p,r));return `${on.has(p.id)?"<b>":""}${p.s} ${t}${on.has(p.id)?"</b>":""}`}).join(" · ")}
+$("all").onclick=()=>{on=new Set(P.map(p=>p.id));render()};
+$("two").onclick=()=>{on=new Set(["gdp","tfr"]);render()};
+$("none").onclick=()=>{on=new Set();render()};
+$("m-pc").onclick=()=>{mode="pc";render()};$("m-nom").onclick=()=>{mode="nom";render()};
+render();
+</script>
+</body>
+</html>

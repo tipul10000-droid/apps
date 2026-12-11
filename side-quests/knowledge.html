@@ -6,7 +6,7 @@
 <script src="nozoom.js?v=3"></script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#2E3A87">
-<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.KN_BUILD="2.0";window.SQ_DASH=/[?&]w=1/.test(location.search)?"work_knowledge":"knowledge";</script>
+<script>window.SQ_APP="sidequests";window.SQ_PIN=true;window.KN_BUILD="2.1";window.SQ_DASH=/[?&]w=1/.test(location.search)?"work_knowledge":"knowledge";</script>
 <script src="sq-db.js?v=11"></script>
 <title>ידע ותחומי עניין</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,6 +121,8 @@ section{margin-bottom:22px}
 .kdeck .dh .v{margin-inline-start:auto;flex-shrink:0;font-family:var(--f-display);font-size:13px;padding:3px 9px;border-radius:20px;background:var(--accent);color:var(--accent-ink)}
 .kdeck .send{display:block;width:100%;margin-top:10px;min-height:44px;border:0;border-radius:12px;background:#fff;color:#0F3B66;font:800 15px var(--f-body);cursor:pointer}
 .kdeck .send[disabled]{opacity:.75;cursor:default}
+.kapp{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:#fff;color:#0F3B66!important;text-decoration:none;font-family:var(--f-display);font-weight:900;font-size:18px;box-shadow:0 6px 18px rgba(0,0,0,.28);min-height:64px}
+.kapp .ic{font-size:26px;flex:none}.kapp small{display:block;font-family:var(--f-body);font-weight:600;font-size:13px;opacity:.75;margin-top:2px}.kapp .go{margin-inline-start:auto;font-size:22px}
 .kdeck .st{margin-top:6px;min-height:18px;font-size:12.5px;color:var(--hero-muted);font-weight:600}
 .part .hd{font-family:var(--f-display);font-weight:800;font-size:13px;color:var(--hi);margin-bottom:4px}
 .part .he{font-size:16px;line-height:1.6;white-space:pre-line}
@@ -245,7 +247,7 @@ function heroTicket(x){const tp=topicOf(x.topic),ch=chatOf(x);
   const back=`<button class="sqhome sqsub" type="button" data-home data-title="${esc((x.icon||"💡")+" "+(x.short||x.title))}" data-chat="${esc(ch)}"><span class="ar">→</span><span class="em">${EMO}</span><span>${W?"כל ידע העבודה":"כל הידע"}</span></button>`;
   return `<div class="top">${back}<span class="back">${tp[2]} ${esc(tp[1])}</span></div>
   <h1>${esc(x.icon||"💡")} ${esc(x.title)}</h1>
-  ${banner(x)}${deckCard(x)}
+  ${appCard(x)}${banner(x)}${deckCard(x)}
   <a class="kchat" href="${esc(ch||safe(meta.chat_url)||CHAT_FALLBACK)}" target="_blank" rel="noopener"><span class="ic">💬</span><span>${ch?"השיחה על הטיקט הזה":"פתיחת שיחה על הטיקט"}<small>${ch?"לשאול, להעמיק ולהוסיף מקורות":"עוד אין שיחה משלה, נפתח בצ׳אט הכללי"}</small></span></a>
   <p class="sub">${esc(x.summary||"")}</p>
   ${srcs(x).map((s,i,a)=>{const u=safe(s.url),inner=`<span style="font-size:22px">${u?"🔗":"📚"}</span><span>${a.length>1?"מקור "+(i+1):"למקור"}${s.author?": "+esc(s.author):""}${s.handle?" "+esc(s.handle):""}<small>${esc([PLAT[plat(s)],s.date?fmtD(s.date):"",s.label].filter(Boolean).join(" · "))}</small></span>`;
@@ -256,6 +258,9 @@ const GFX={};let gfxAsk=new Set();
 function banner(x){const id=x.banner_gfx;if(!id)return "";const g=GFX[id];
   if(!g&&!gfxAsk.has(id)&&window.SQGfx){gfxAsk.add(id);SQGfx.get([id]).then(r=>{if(r&&r[id]&&r[id].data){GFX[id]=r[id];const y=scrollY;render();scrollTo(0,y);}});}
   return `<div class="kban">${g?`<img src="data:${esc(g.mime||"image/webp")};base64,${g.data}" alt="">`:""}</div>`;}
+// 2.1: x.app {title, sub, url} = the live tool of this ticket, a big card at the very top
+function appCard(x){const a=x.app;if(!a||!safe(a.url))return "";
+  return `<a class="kapp" href="${esc(safe(a.url))}" target="_blank" rel="noopener"><span class="ic">${esc(a.icon||"🚀")}</span><span>${esc(a.title||"פתיחת הדף")}${a.sub?`<small>${esc(a.sub)}</small>`:""}</span><span class="go">‹</span></a>`;}
 function dmy(t){const d=new Date(t);return isNaN(d)?"":d.toLocaleString("he-IL",{timeZone:"Asia/Jerusalem",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});}
 function deckCard(x){const d=x.deck;if(!d||!safe(d.url))return "";
   const sent=d.sent&&d.sent.at,req=d.req&&d.req.at,wait=req&&(!sent||req>sent);
