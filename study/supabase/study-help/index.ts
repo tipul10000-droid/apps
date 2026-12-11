@@ -8,7 +8,7 @@ const KN: Record<string, string> = { evyatar: "אביתר", dani: "דני", lia:
 const BOY: Record<string, boolean> = { evyatar: true, levi: true, shilo: true };
 // שם התוכן בהתראה (כמו NUDGE ב-study-push). תוכן חדש = שורה כאן (אחרת ההתראה בלי שם התוכן).
 const CN: Record<string, string> = {
-  "lia/math4": "חיזוק המתמטיקה 🚀 מסע בין הכוכבים", "dani/math6": "חיזוק המתמטיקה 🎤 סיבוב הופעות", "dani/spelling2": "ההכתבה החדשה באנגלית",
+  "lia/math4": "חיזוק המתמטיקה 🚀 מסע בין הכוכבים", "dani/math6": "חיזוק המתמטיקה 🎤 סיבוב הופעות", "dani/spelling2": "ההכתבה החדשה באנגלית", "dani/spelling3": "ההכתבה באנגלית: בכפר ובסופר",
   "dani/spelling": "ההכתבה באנגלית", "lia/mult": "לוח הכפל", "lia/phonics": "אותיות וצלילים באנגלית", "evyatar/past": "החזרה על past simple",
   "evyatar/econ": "הבוחן בכלכלה", "evyatar/pres": "ההכנה לבוחן באנגלית", "evyatar/argue": "בוחן בעברית איך לכתוב טיעון", "evyatar/dem": "הבוחן בהיסטוריה על הדמוקרטיה האמריקאית", "evyatar/econ2": "המבחן בכלכלה על מחסור ותחרות", "evyatar/hist": "הבוחן בהיסטוריה", "shilo/numbers": "המספרים של שילה",
   "shilo/letters": "האותיות של שילה", "levi/phonics": "אותיות וצלילים באנגלית", "dani/tanach": "ההכנה למבחן בתנ״ך", "evyatar/vocab": "אוצר המילים באנגלית",
