@@ -744,8 +744,9 @@
             P.cfg ? ["תצורת ישיבה", P.cfg] : null, P.age ? ["כמה חדש", P.age] : null, P.note ? ["טוב לדעת", P.note] : null].filter(Boolean) // the duration is on the boarding pass
             : [P.good ? ["מטוס", (P.t ? P.t + ": " : "") + P.good] : P.wide && P.t ? ["מטוס", P.t + " · רחב גוף"] : null].filter(Boolean); // the duration already shows on the boarding pass
           var tA = A.t && A.t !== "?" ? A.t : "", tB = B.t && B.t !== "?" ? B.t : "";
-          var trm = own ? "<span>טרמינל <b>" + esc(A.t || "?") + "</b> ← <b>" + esc(B.t || "?") + "</b></span>"
-            : tA || tB ? "<span>" + (tA ? "טרמינל <b>" + esc(tA) + "</b>" : "") + (tA && tB ? " ← " : "") + (tB ? (tA ? "" : "נחיתה בטרמינל ") + "<b>" + esc(tB) + "</b>" : "") + "</span>" : "";
+          // Oren 12.12.2026: each terminal names its own airport, never an arrow (RTL made "1 <- 3" unreadable and it was wrong data)
+          var trmP = function (lbl, p, t) { var code = esc(p.c || p.n || ""); return t || own ? lbl + ": " + (code ? "<bdi>" + code + "</bdi> " : "") + "טרמינל <b>" + esc(t || "?") + "</b>" : ""; };
+          var trm = (tA || tB || own) ? "<span>" + [trmP("יציאה", A, tA), trmP("נחיתה", B, tB)].filter(Boolean).join(" · ") + "</span>" : "";
           var maps = !own ? [] : [P.map ? { u: P.map, l: "מפת מושבים" } : null, P.map2 ? { u: P.map2, l: P.map2_l || "עוד מפה" } : null].filter(function (x) { return x && url(x.u); });
           var isNext = dyn && J.nextF === f, /*nm goes under the countdown*/ soon = false /*collapsed by default, Oren 9.12.2026*/, xt = "", nm = "", cdn = "";
           // check-in (Oren 7.12.2026, every flight on every trip): f.ci {url, done, open_h (default 24), close_h (default 3)}.
